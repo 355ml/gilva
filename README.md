@@ -1,86 +1,114 @@
 # gilva
 
-gilva 是一个用 AI 把英文书和长文译成中文的 skill，流程包括试译、翻译、审校、冷读和统稿。
+gilva 是一个把英文书和长文译成中文的 skill。skill 是提供给 AI 的工作说明，安装到 AI 编程工具中使用；gilva 目前用于 [Claude Code](https://claude.com/claude-code)。
 
-直接让 AI 翻译一整章，可能出现两类问题。一类是漏掉 may、most 这样的限定语，或者同一个术语前后译法不同，不对照原文很难发现。另一类是句子意思没错，中文读起来却别扭。
+直接用 AI 翻译长篇内容，容易出现两类问题：
 
-gilva 分两步检查。先由没有参与翻译的 AI 对照原文审校，它看不到译者的理由，以免受其影响。再由没有见过原文的 AI 只读中文，标出不通顺、不清楚的地方，这一步叫“冷读”。
+- **译文与原文不符**：例如漏译 may、most 等限定语，或同一术语前后译法不一致。不对照原文，很难发现。
+- **中文表达不自然**：意思没有错，但读起来不通顺。
 
-## 适合做什么
+gilva 在翻译之后安排两项检查，由没有参与翻译的 AI 分别完成：
 
-- 翻译整本书、其中几章，或者一篇要正式发表的长文
-- 接着译一本译到一半的书
+- **审校**：对照原文检查译文。审校时不提供译者的理由，以免影响判断。
+- **冷读**：不提供原文，只读中文，标出不通顺、不清楚的地方。
+
+## 适用范围
+
+gilva 适用于：
+
+- 翻译整本书、书中的部分章节，或准备正式发表的长文
+- 继续翻译尚未完成的书稿
 - 检查已有的中文译稿
 - 处理编辑的修改意见和排版后的校样
 
-如果只需要了解大意，或者翻译几句话、一封邮件，直接使用 AI 即可。gilva 步骤多、用量大，不适合这类任务。
+如果只需要了解大意，或翻译几句话、一封邮件，直接使用 AI 即可。gilva 步骤较多，用量较高，不适合这类任务。
 
-## 开始之前
+## 使用前须知
 
-skill 是给 AI 用的一套工作说明，要装进 AI 编程工具里才能用。目前只在 [Claude Code](https://claude.com/claude-code) 里试过，请先装好并登录。
+| 项目 | 要求或现状 |
+|---|---|
+| Claude Code | 需要安装并登录 |
+| Python | 需要 3.8 或更高版本，用于记录进度、检查漏译和核对译稿 |
+| 操作系统 | 仅在 macOS 上测试过，本文的命令也按 macOS 编写 |
+| 原文格式 | 仅测试过 Markdown（`.md`），EPUB、Word、PDF 等格式尚未测试 |
+| 用量 | 431 个英文词的短文采用精简流程，约用 47 万 tokens；约 1,900 词的教材采用完整流程，约用 120 万 tokens；整本书的用量尚未测试 |
+| 翻译授权 | 需要自行取得，gilva 只作提醒 |
 
-还需要 Python 3.8 或更新的版本。gilva 用它记录进度、检查漏译和核对成品，不需要另外安装 Python 的扩展包。在终端里运行下面的命令，确认显示的版本号不低于 3.8：
+token 是 AI 处理文字的计量单位，会计入 Claude 的使用额度或费用。建议先用一篇短文试用。
+
+## 安装
+
+以下命令都在“终端”中运行。终端是 macOS 自带的应用，按 Command + 空格，输入“终端”，再按回车键即可打开。每次复制一条命令，粘贴到终端，按回车键运行。
+
+### 1. 检查 Python
 
 ```bash
 python3 --version
 ```
 
-如果提示找不到命令，或者版本太旧，可以从 [Python 官网](https://www.python.org/downloads/)下载安装，也可以在 Claude Code 里输入“帮我安装 Python 3”，按提示操作。装好后重新打开终端，再运行一次上面的命令。
+显示的版本号不低于 3.8，即可进行下一步。如果提示找不到命令，或版本低于 3.8，请从 [Python 官网](https://www.python.org/downloads/)下载安装。安装完成后重新打开终端，再次运行上面的命令。
 
-gilva 目前只在 macOS 上试用过，下面的命令也按 macOS 编写。
+### 2. 下载 gilva
 
-gilva 的用量较大。一篇 431 个英文词的短文用了约 47 万 tokens（AI 处理文字的计量单位，会计入你的额度或费用）；一节约 1,900 词的教材走完整流程，用了约 120 万。篇幅越长，用量越大，整本书的用量还没有实测过。建议先用一篇短文试用。
+以下两种方法任选一种。
 
-## 安装
+**方法一：下载 ZIP 文件。** 打开 [gilva 的 GitHub 页面](https://github.com/355ml/gilva)，依次点击 Code、Download ZIP。在“下载”文件夹中双击 ZIP 文件解压，得到 `gilva-main` 文件夹；如果浏览器已自动解压，可跳过这一步。然后运行下面的命令，把文件夹移到用户目录，并改名为 `gilva`：
 
-1. 下载 gilva，两种方法选一种。
+```bash
+mv ~/Downloads/gilva-main ~/gilva
+```
 
-   **下载 ZIP**：在 [GitHub 页面](https://github.com/355ml/gilva)点 Code → Download ZIP，解压后得到 `gilva-main` 文件夹。把它移到用户目录，改名为 `gilva`，再进入这个文件夹：
+**方法二：使用 Git。** 适用于已安装 Git 的用户：
 
-   ```bash
-   mv ~/Downloads/gilva-main ~/gilva && cd ~/gilva
-   ```
+```bash
+git clone https://github.com/355ml/gilva.git ~/gilva
+```
 
-   **使用 Git**（已经安装 Git 的话）：
+### 3. 安装到 Claude Code
 
-   ```bash
-   git clone https://github.com/355ml/gilva.git ~/gilva && cd ~/gilva
-   ```
+```bash
+mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
+```
 
-2. 把 skill 链接到 Claude Code 的 skill 目录：
+这条命令让 Claude Code 从 `~/gilva` 读取 skill，因此安装后请勿移动或删除该文件夹。
 
-   ```bash
-   mkdir -p ~/.claude/skills && ln -s "$(pwd)/skills/gilva" ~/.claude/skills/gilva
-   ```
+### 4. 确认安装成功
 
-3. 重新打开 Claude Code，输入 `/gilva`。列表里出现 gilva，说明安装成功。
+在终端运行 `claude`，打开 Claude Code，然后输入 `/gilva`。列表中出现 gilva，即表示安装成功。如果安装前已经打开 Claude Code，请先退出再重新打开。
 
-第 2 步建立的是指向下载文件夹的链接，安装后请不要移动或删除该文件夹。
+## 翻译第一篇短文
 
-- **更新**：用 ZIP 安装的，先删除旧的 `~/gilva` 文件夹，再重做第 1 步；用 Git 安装的，在 `~/gilva` 里运行 `git pull`。
-- **卸载**：运行 `rm ~/.claude/skills/gilva`，然后可以删除 `~/gilva` 文件夹。
-
-## 译第一篇
-
-1. 为要译的书或文章新建一个文件夹，放在 gilva 文件夹之外：
+1. **新建项目文件夹。** 每本书或每篇文章使用一个单独的文件夹，不要放在 `~/gilva` 中：
 
    ```bash
    mkdir -p ~/译稿/第一篇
    ```
 
-2. 把原文文件放进这个文件夹。目前只试过 Markdown 格式（`.md`），EPUB、Word、PDF 等格式还没有试过。
+2. **放入原文。** 运行下面的命令，在“访达”中打开这个文件夹，再把原文文件放进去：
 
-3. 在这个文件夹里打开 Claude Code：
+   ```bash
+   open ~/译稿/第一篇
+   ```
+
+3. **在项目文件夹中打开 Claude Code：**
 
    ```bash
    cd ~/译稿/第一篇 && claude
    ```
 
-4. 输入任务说明，写清原文文件、译文用途和授权情况。例如：
+4. **输入任务说明**，写明原文的文件名、译文用途和授权情况。例如：
 
    > /gilva 把 essay.md 译成中文，准备发表在博客上，已取得作者授权。
 
-整本书的流程如下，橙色的两步需要你确认：
+5. **确认立项清单。** gilva 会列出目标读者、核心术语的译法、标点和数字的写法、交付格式等事项，并逐项给出建议。如果全部同意，回复“按建议来”；如有不同意见，逐项说明。约 5,500 个英文词以内的短文，清单会建议采用精简流程，省去部分审校环节，用量也较低。
+
+6. **确认译稿。** gilva 完成翻译、审校和冷读后，会请你确认全文初稿。对文风和译名的意见，请在这一步提出。
+
+7. **查看结果。** 交付说明保存在项目文件夹中，文件名为 `交付说明.md`，其中列出省略的环节和尚未确定的事项。译稿没有固定的文件名，如果找不到，可以在 Claude Code 中询问译稿的保存位置。
+
+## 翻译整本书
+
+准备工作与短文相同。区别在于，gilva 会先试译两章，待你确认后再翻译其余各章。图中橙色的两步需要你确认：
 
 ```mermaid
 %%{init: {"flowchart": {"rankSpacing": 28}}}%%
@@ -102,45 +130,53 @@ flowchart TD
     class brief,sample confirm
 ```
 
-两次确认的内容如下：
+- **立项清单**：内容与短文相同，另外包括索引、图片、书名页和作者简介等事项的处理方式。
+- **试译稿**：其余各章的文风和译名以试译稿为准，因此请在这一步提出修改意见。
 
-1. **确认立项清单。** 清单列出目标读者、核心术语的译法、标点和数字的写法、交付格式（Word 稿或电子书）等事项，每项都附有建议。全部同意，回复“按建议来”；有不同意见，逐项说明即可。同时需要确认是否已取得翻译授权。
-2. **确认试译稿。** 整本书先试译两章，后面的章节以此为准，所以文风和译名的意见请在这一步提出。全文只有一两章的，试译稿就是全文初稿。
+翻译过程中，如果遇到书名等需要你决定的事项，gilva 会再次询问。
 
-确认之后，gilva 会依次翻译、审校和修改，遇到书名等需要你决定的事项时再询问。完成后交付成品和一份交付说明，说明中列出省略的环节和尚未确定的事项。
+## 其他用法
 
-约 5,500 个英文词以内的短文，立项清单会建议采用精简流程，省去部分审校环节，用量也较小。
-
-## 继续未完成的项目
-
-进度保存在书的文件夹里，关闭 Claude Code 不会丢失。下次在同一个文件夹里打开 Claude Code，输入：
+**继续未完成的项目。** 进度保存在项目文件夹中，关闭 Claude Code 后不会丢失。再次在该文件夹中打开 Claude Code，输入：
 
 > /gilva 查看进度，继续翻译。
 
-也可以只做其中一步：
+**只审校，不修改译文：**
 
 > /gilva 只审校第三章，不要修改译文。
 
+**只检查中文是否通顺：**
+
 > /gilva 冷读这份中文稿，标出不通顺的地方。
 
-## 翻译授权
+## 更新与卸载
 
-翻译授权需要自行取得，gilva 只作提醒。
-
-## Codex（尚未测试）
-
-gilva 目前按 Claude Code 编写和试用。Codex 也能安装 skill，但 gilva 能否在 Codex 里完成翻译，还没有测试过，暂不建议用于正式翻译。
-
-如果想自行尝试，把安装的第 2 步换成下面的命令，再在任务说明里写上 `$gilva`：
+**更新。** 使用 ZIP 文件安装的，先把旧的 `~/gilva` 文件夹移到废纸篓，再重复安装的第 2 步。使用 Git 安装的，运行：
 
 ```bash
-mkdir -p ~/.agents/skills && ln -s "$(pwd)/skills/gilva" ~/.agents/skills/gilva
+git -C ~/gilva pull
 ```
 
-## 参与开发
+**卸载。** 运行下面的命令，然后把 `~/gilva` 文件夹移到废纸篓。项目文件夹中的译稿不受影响。
 
-入口文件是 [SKILL.md](skills/gilva/SKILL.md)；各阶段的详细规则在 [references](skills/gilva/references/)，脚本在 [scripts](skills/gilva/scripts/)。修改脚本后，运行 `python3 evals/test_scripts.py` 做回归测试。其他测试和已有结果见 [evals/README.md](evals/README.md)，历次改动见 [CHANGELOG.md](CHANGELOG.md)。
+```bash
+rm ~/.claude/skills/gilva
+```
 
-## 许可证
+## 其他信息
 
-gilva 采用 [MIT 许可证](LICENSE)。许可证只适用于 gilva 本身，译文能否发布取决于原作的授权。
+### Codex（尚未测试）
+
+gilva 按 Claude Code 编写和测试。Codex 也能安装 skill，但尚未测试 gilva 能否在其中完成翻译，暂不建议用于正式翻译。如需自行尝试，把安装的第 3 步换成下面的命令，并在任务说明中写上 `$gilva`：
+
+```bash
+mkdir -p ~/.agents/skills && ln -sfn ~/gilva/skills/gilva ~/.agents/skills/gilva
+```
+
+### 参与开发
+
+入口文件是 [SKILL.md](skills/gilva/SKILL.md)，各阶段的详细规则在 [references](skills/gilva/references/)，脚本在 [scripts](skills/gilva/scripts/)。修改脚本后，请运行 `python3 evals/test_scripts.py` 进行回归测试。其他测试和已有结果见 [evals/README.md](evals/README.md)，历次改动见 [CHANGELOG.md](CHANGELOG.md)。
+
+### 许可证
+
+gilva 采用 [MIT 许可证](LICENSE)。该许可证只适用于 gilva 本身，不包括原作或译文的授权。
