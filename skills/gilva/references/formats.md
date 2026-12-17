@@ -1,0 +1,144 @@
+# 块类型和文件格式
+
+## C.1 块类型
+
+`type` 只用下面这些值，脚本按它判断哪些块要译。
+
+| 类型 | `type` 取值 | 处理 |
+|---|---|---|
+| 标题、段落、引文、列表、图题、表题、表格、原注 | `heading` `paragraph` `quote` `list` `figure_caption` `table_caption` `table` `note` | 翻译 |
+| 图像、装饰、锚点、独立公式、代码 | `image` `decoration` `anchor` `formula` `code` | 不翻译（代码注释要译的，写进本书守则） |
+| 参考文献 | `reference` | 保留原文 |
+| 本书守则登记的例外（如保留原文的人名名单） | 原类型 | 保留原文，译文与原文一致，译文块标 `keep_original: true` |
+
+## C.2 目录
+
+```
+<书名>/
+  本书守则.md
+  立项清单.md
+  样板段落.md
+  交付说明.md
+  structure.json                       结构对照表：章—节—单元—起止块号
+  source/sections/<section>.json       原文块数据
+  translations/<unit>.json             当前译文
+  translations/<unit>.r<N>.json        第 N 次修订前的快照
+  notes/<unit>.chapter_notes.json      本单元按节写的论点
+  notes/<unit>.term_candidates.jsonl   本单元术语候选
+  notes/<unit>.decision_log.jsonl      本单元译法决策日志
+  notes/<unit>.issues.jsonl            本单元问题记录
+  notes/<unit>.waiver_requests.jsonl   本单元豁免申请
+  reviews/<unit>.A.json                A 审校记录
+  reviews/<unit>.B.json                B 审校记录
+  reviews/<unit>.verdicts.json         核验结论
+  reviews/<unit>.verdicts2.json        第二次核验结论
+  reviews/<unit>.responses.json        译者处理记录
+  reviews/<unit>.rejudge.json          驳回复判
+  reviews/<unit>.spotcheck.revised.<n>.json  第 n 次修订后抽查
+  reviews/<unit>.spotcheck.clean.<n>.json    第 n 次“无问题”块复审
+  reviews/<unit>.recheck.<n>.json      补查与漏查复核
+  reviews/<chapter>.coldread.json      冷读记录
+  reviews/final.consistency.json       全书一致性
+  reviews/final.readthrough.json       全书连读
+  work/                                export 导出的稿子，随时可重新生成
+  glossary.json                        术语表（含版本号）
+  decisions.md                         用户的决定
+  rulings.md                           你的裁定
+  issues.md                            问题记录（原书错误、待查专名、外部反馈判定等）
+  waivers.jsonl                        机械检查豁免
+  check_config.json                    机械检查的本书设置（长度基线、限定语词表、备注字样）
+  editor_responses.jsonl               编辑意见处理
+  proof_issues.jsonl                   校样问题单
+```
+
+## C.3 字段示例
+
+`source/sections/*.json`、审校、核验和处理记录的文件内容都是一个数组，每项如下例。
+
+原文块：
+
+```json
+{"id": "ch03-b0012", "section": "ch03", "type": "paragraph", "page": "57", "html": "<p>…</p>", "text": "…"}
+```
+
+块编号格式：`ch03-b0012`（第三章正文第 12 块）、`ch03-notes-n0001`（第三章原注第 1 条）。`page` 只在保留页码时填写。
+
+结构对照表：
+
+```json
+{"chapters": [{"chapter": "ch03", "sections": [{"section": "3.2", "first": "ch03-b0010", "last": "ch03-b0041", "unit": "ch03-r1"}]}]}
+```
+
+走精简流程的（`setup.md`），在最外层加 `"process": "精简"`；不写就是完整流程。章的顺序就是全书阅读顺序。原注也要列成 section，分给单元，否则会被报为未分配。
+
+译文：
+
+```json
+{"unit": "ch03-r1", "glossary_version": 12, "blocks": [{"id": "ch03-b0012", "zh": "…", "note": "改动依据或疑点说明"}]}
+```
+
+论点：
+
+```json
+{"unit": "ch03-r1", "sections": [{"section": "3.2", "first": "ch03-b0010", "last": "ch03-b0041", "argument": "…"}]}
+```
+
+术语表是 `{"version": 12, "terms": [条目]}`，条目：
+
+```json
+{"en": "…", "zh": "…", "banned": ["旧译法或禁用译法"], "context_rule": "本学科语境用此译法；日常义按字面译", "core": true, "status": "已定", "source": "实际查到的网址或资料名", "first_occurrence": "ch03-b0012", "gloss_at_first": "（原文）"}
+```
+
+`status` 取值：已定、待定、存疑。`gloss_at_first` 是首次出现处要加的括注；不需要括注的留空。
+
+审校记录（每块一条）：
+
+```json
+{"id": "ch03-b0012", "result": "有问题", "findings": [{"fid": "ch03-b0012-A-1", "category": "B1", "severity": "P2", "en_quote": "…", "zh_quote": "…", "problem": "…", "direction": "…"}]}
+```
+
+`result` 取值：有问题、无问题、存疑。
+
+核验、第二次核验、驳回复判：
+
+```json
+{"fid": "ch03-b0012-A-1", "verdict": "成立", "reason": "…"}
+```
+
+`verdict` 取值：成立、不成立、存疑，判的都是审校意见本身。驳回复判写“成立”，表示意见成立，译者须改。
+
+译者处理记录：
+
+```json
+{"fid": "ch03-b0012-A-1", "action": "已改", "reason": ""}
+```
+
+`action` 取值：已改、不改。不改时 `reason` 必填。冷读标记判为译文问题的，也在这里记一条，`fid` 写标记的 `mid`。
+
+冷读记录：
+
+```json
+{"chapter": "ch03", "marks": [{"mid": "ch03-b0012-R-1", "id": "ch03-b0012", "zh_quote": "…", "type": "读着绊", "note": "…", "resolution": "译文问题", "category": "C1", "severity": "P3"}], "summaries": [{"section": "3.2", "reader_summary": "…", "matches_notes": true}]}
+```
+
+`type` 取值：读不懂、读着绊、像是错了、不知是什么。“读着绊”的 `note` 以冷读提示词模板里对应的常见样子开头，如“长定语：……”。`resolution` 和 `matches_notes` 由回查后填写；`resolution` 取值：译文问题、原文本身就难、冷读误读，判为译文问题时 `category` 和 `severity` 必填。`matches_notes` 为 false 的，回查后在同一条写 `resolution`。
+
+抽查记录（每次抽查一个文件，内容是单个对象；同类以编号最大的为准）：
+
+```json
+{"kind": "revised", "sampled": ["ch03-b0012"], "findings": [], "passed": true}
+```
+
+`kind` 取值：`revised`（修订后抽查）、`clean`（“无问题”块复审）。`findings` 的写法同审校记录。
+
+豁免：
+
+```json
+{"id": "ch03-b0012", "check": "数字", "snippet": "1980", "verdict": "合理", "reason": "写成“二十世纪八十年代”", "date": "2026-01-01", "zh_hash": "…"}
+```
+
+检查设置（各项都可省略，省略即用默认值）：
+
+```json
+{"length_baseline": 1.6, "limiters": {"may": ["可能", "也许"]}, "work_notes": ["待核对", "底本"]}
+```
