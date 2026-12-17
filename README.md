@@ -21,24 +21,32 @@ gilva 分两步检查。先由没有参与翻译的 AI 对照原文审校，它�
 
 skill 是给 AI 用的一套工作说明，要装进 AI 编程工具里才能用。目前只在 [Claude Code](https://claude.com/claude-code) 里试过，请先装好并登录。
 
-还需要 Git 和 Python 3.8 或更新的版本。在终端里分别运行下面两条命令，能显示版本号，说明已经安装；Python 的版本号应不低于 3.8：
-
-```bash
-git --version
-```
+还需要 Python 3.8 或更新的版本。gilva 用它记录进度、检查漏译和核对成品，不需要另外安装 Python 的扩展包。在终端里运行下面的命令，确认显示的版本号不低于 3.8：
 
 ```bash
 python3 --version
 ```
 
+如果提示找不到命令，或者版本太旧，可以从 [Python 官网](https://www.python.org/downloads/)下载安装，也可以在 Claude Code 里输入“帮我安装 Python 3”，按提示操作。装好后重新打开终端，再运行一次上面的命令。
+
+gilva 目前只在 macOS 上试用过，下面的命令也按 macOS 编写。
+
 gilva 的用量较大。一篇 431 个英文词的短文用了约 47 万 tokens（AI 处理文字的计量单位，会计入你的额度或费用）；一节约 1,900 词的教材走完整流程，用了约 120 万。篇幅越长，用量越大，整本书的用量还没有实测过。建议先用一篇短文试用。
 
 ## 安装
 
-1. 下载到本机，并进入这个文件夹：
+1. 下载 gilva，两种方法选一种。
+
+   **下载 ZIP**：在 [GitHub 页面](https://github.com/355ml/gilva)点 Code → Download ZIP，解压后得到 `gilva-main` 文件夹。把它移到用户目录，改名为 `gilva`，再进入这个文件夹：
 
    ```bash
-   git clone https://github.com/355ml/gilva.git && cd gilva
+   mv ~/Downloads/gilva-main ~/gilva && cd ~/gilva
+   ```
+
+   **使用 Git**（已经安装 Git 的话）：
+
+   ```bash
+   git clone https://github.com/355ml/gilva.git ~/gilva && cd ~/gilva
    ```
 
 2. 把 skill 链接到 Claude Code 的 skill 目录：
@@ -49,7 +57,10 @@ gilva 的用量较大。一篇 431 个英文词的短文用了约 47 万 tokens�
 
 3. 重新打开 Claude Code，输入 `/gilva`。列表里出现 gilva，说明安装成功。
 
-第 2 步建立的是指向下载文件夹的链接，安装后请不要移动或删除该文件夹。更新时，在该文件夹里运行 `git pull`；卸载时，运行 `rm ~/.claude/skills/gilva`。
+第 2 步建立的是指向下载文件夹的链接，安装后请不要移动或删除该文件夹。
+
+- **更新**：用 ZIP 安装的，先删除旧的 `~/gilva` 文件夹，再重做第 1 步；用 Git 安装的，在 `~/gilva` 里运行 `git pull`。
+- **卸载**：运行 `rm ~/.claude/skills/gilva`，然后可以删除 `~/gilva` 文件夹。
 
 ## 译第一篇
 
