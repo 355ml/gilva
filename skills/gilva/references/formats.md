@@ -93,10 +93,10 @@
 术语表是 `{"version": 12, "terms": [条目]}`，条目：
 
 ```json
-{"en": "…", "zh": "…", "banned": ["旧译法或禁用译法"], "context_rule": "本学科语境用此译法；日常义按字面译", "core": true, "status": "已定", "source": "实际查到的网址或资料名", "first_occurrence": "ch03-b0012", "gloss_at_first": "（原文）"}
+{"en": "…", "zh": "…", "domain": "统计学", "banned": ["旧译法或禁用译法"], "context_rule": "本学科语境用此译法；日常义按字面译", "core": true, "status": "已定", "source": "实际查到的网址或资料名", "first_occurrence": "ch03-b0012", "gloss_at_first": "（原文）"}
 ```
 
-`status` 取值：已定、待定、存疑。`gloss_at_first` 是首次出现处要加的括注；不需要括注的留空。
+`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑。`gloss_at_first` 是首次出现处要加的括注；不需要括注的留空。
 
 审校记录（每块一条）：
 

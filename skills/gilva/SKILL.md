@@ -4,7 +4,7 @@ description: 把英文书和长文正式译成中文，流程包括立项、试�
 license: MIT
 compatibility: 需要能派子代理、读写本地文件、运行 Python 3.8+ 的环境
 metadata:
-  version: "0.16"
+  version: "0.17"
 ---
 
 # 图书翻译统筹
@@ -25,7 +25,7 @@ python3 <本 skill 目录>/scripts/book.py status <书目录>
 
 | 阶段 | 读 | 过关条件 |
 |---|---|---|
-| 立项、试译 | `references/setup.md` | 用户确认立项清单、翻译授权和试译稿；守则、术语表、长度基线已建立 |
+| 立项、试译 | `references/setup.md` | 领域已定，核心术语查过出处；用户确认立项清单、翻译授权和试译稿；守则、术语表、长度基线已建立 |
 | 单元循环、冷读 | `references/unit-cycle.md` | `status` 显示各单元“单元完成”、各章“完成” |
 | 统稿 | `references/finalize.md` | 术语、括注、机械检查清零；全书层面的问题已闭环 |
 | 交付、编辑意见、校样 | `references/delivery.md` | 回读校验通过；交付说明已写；意见和问题单都有结果 |

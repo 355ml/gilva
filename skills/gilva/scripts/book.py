@@ -646,7 +646,9 @@ def cmd_terms(book, a):
         if a.term and t["en"].lower() != a.term.lower():
             continue
         hits = [i for i in order if i in zh and re.search(rf"\b{re.escape(t['en'])}", book.src[i]["text"], re.I)]
-        miss = [i for i in hits if t["zh"] not in zh[i].get("zh", "") and not zh[i].get("keep_original")]
+        # 同一个词在几个领域各有译名时，用了其中任何一个都算用了定译；用得对不对由审校按语境规则判断
+        ok_zh = [x["zh"] for x in book.terms if x["en"].lower() == t["en"].lower()]
+        miss = [i for i in hits if not any(z in zh[i].get("zh", "") for z in ok_zh) and not zh[i].get("keep_original")]
         print(f"{t['en']} → {t['zh']}：原文出现 {len(hits)} 块，没用定译 {len(miss)} 块")
         if miss:
             n += 1

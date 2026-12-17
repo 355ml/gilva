@@ -69,6 +69,15 @@ class Status(Base):
         self.spot("revised", 2)
         self.assertIn("单元完成", self.status("--unit", "ch01-r1").stdout)
 
+    def test_same_term_in_two_domains(self):
+        g = self.read("glossary.json")
+        g["terms"][0]["domain"] = "会计学"
+        g["terms"].append({"en": "ledger", "zh": "枕木", "domain": "铁路工程", "status": "待定"})
+        self.write("glossary.json", g)
+        out = run("book.py", "terms", self.d).stdout
+        self.assertIn("ledger → 枕木：原文出现 2 块，没用定译 1 块", out)
+        self.assertIn("没用定译：ch01-b0004", out)
+
     def test_final_spotcheck_restores(self):
         self.finish_ch01()
         run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
