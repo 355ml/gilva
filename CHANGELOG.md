@@ -8,7 +8,7 @@
   - 新增 `prompt.py`（生成 E.1–E.7 的提示词）和 `readback.py`（回读 Markdown、HTML、EPUB、DOCX）
   - 触发说明改为包含要正式发表的长文，与精简流程一致
   - 翻译原则加 8 组对照例；写明各阈值的来历
-  - 新增脚本回归测试、触发测试和可核对的用例；支持 Codex 安装
+  - 新增脚本回归测试、触发测试和可核对的用例；补充 Codex 安装说明（尚未测试）
   - 旧项目：`spotcheck.json` 仍可读，但查不出抽查后有没有再改；0.14、0.15 写的 `spotcheck.revised.<n>.json` 要补 `hashes`；`本书守则.md` 要有“## 定位”一节
 - 0.15 之后：整理仓库：移走试译项目，删除旧 SOP，重写 README
 - 0.15 之后：skill 由 translation-sop 改名为 gilva（拉丁语，“蜜黄色”），仓库随后同名
