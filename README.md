@@ -170,9 +170,9 @@ rm ~/.claude/skills/gilva
 
 ## 其他信息
 
-### Codex（尚未测试）
+### 在 Codex 中使用
 
-gilva 按 Claude Code 编写和测试。Codex 也能安装 skill，但尚未测试 gilva 能否在其中完成翻译，暂不建议用于正式翻译。如需自行尝试，把安装的第 3 步换成下面的命令，并在任务说明中写上 `$gilva`：
+gilva 所依据的翻译方法曾在 Codex 中用于翻译前述两本英文书。整理成 skill 之后，目前只在 Claude Code 中测试过，尚未在 Codex 中测试，建议先用短文试用。安装时，把第 3 步换成下面的命令，并在任务说明中写上 `$gilva`：
 
 ```bash
 mkdir -p ~/.agents/skills && ln -sfn ~/gilva/skills/gilva ~/.agents/skills/gilva
