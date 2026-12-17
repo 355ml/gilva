@@ -80,7 +80,29 @@ gilva 的用量较大。一篇 431 个英文词的短文用了约 47 万 tokens�
 
    > /gilva 把 essay.md 译成中文，准备发表在博客上，已取得作者授权。
 
-全面开译之前，有两处需要你确认：
+整本书的流程如下，橙色的两步需要你确认：
+
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 28}}}%%
+flowchart TD
+    accTitle: gilva 的翻译流程
+    accDescr: 先确认立项清单，再试译两章；确认试译稿后，翻译其余各章，经审校、冷读和修改，最后统稿并交付。
+
+    brief([你确认立项清单]) --> trial[试译两章]
+    trial --> sample([你确认试译稿])
+    sample --> translate[翻译其余各章]
+    translate --> review[对照原文审校、修改]
+    review --> coldread[冷读中文稿、修改]
+    coldread --> unify[全书统稿]
+    unify --> deliver[交付译稿和交付说明]
+
+    classDef step fill:#ffffff,stroke:#687376,color:#2d3436
+    classDef confirm fill:#fbe9e4,stroke:#e17055,stroke-width:2px,color:#2d3436
+    class trial,translate,review,coldread,unify,deliver step
+    class brief,sample confirm
+```
+
+两次确认的内容如下：
 
 1. **确认立项清单。** 清单列出目标读者、核心术语的译法、标点和数字的写法、交付格式（Word 稿或电子书）等事项，每项都附有建议。全部同意，回复“按建议来”；有不同意见，逐项说明即可。同时需要确认是否已取得翻译授权。
 2. **确认试译稿。** 整本书先试译两章，后面的章节以此为准，所以文风和译名的意见请在这一步提出。全文只有一两章的，试译稿就是全文初稿。
