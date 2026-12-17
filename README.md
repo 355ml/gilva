@@ -1,6 +1,6 @@
 # gilva
 
-gilva 是一个把英文书和长文译成中文的 skill。skill 是提供给 AI 的工作说明，安装到 AI 编程工具中使用；gilva 目前用于 [Claude Code](https://claude.com/claude-code)。
+gilva 是一个把英文书和长文译成中文的 skill。skill 是提供给 AI 的工作说明，安装到 AI 编程工具中使用；gilva 目前用于 [Claude Code](https://claude.com/claude-code)。它所依据的翻译方法已用于翻译两本英文书，并根据译稿中发现的问题作了修订。
 
 直接用 AI 翻译长篇内容，容易出现以下问题：
 
@@ -32,8 +32,8 @@ gilva 适用于：
 | Claude Code | 需要安装并登录 |
 | Python | 需要 3.8 或更高版本，用于记录进度、检查漏译和核对译稿 |
 | 操作系统 | 仅在 macOS 上测试过，本文的命令也按 macOS 编写 |
-| 原文格式 | 仅测试过 Markdown（`.md`），EPUB、Word、PDF 等格式尚未测试 |
-| 用量 | 431 个英文词的短文采用精简流程，约用 47 万 tokens；约 1,900 词的教材采用完整流程，约用 120 万 tokens；整本书的用量尚未测试 |
+| 原文格式 | 使用过 EPUB 和 Markdown（`.md`）；Word、PDF 等格式尚未测试 |
+| 用量 | 431 个英文词的短文采用精简流程，约用 47 万 tokens；约 1,900 词的教材采用完整流程，约用 120 万 tokens；篇幅越长，用量越高 |
 | 翻译授权 | 需要自行取得，gilva 只作提醒 |
 
 token 是 AI 处理文字的计量单位，会计入 Claude 的使用额度或费用。建议先用一篇短文试用。
@@ -116,21 +116,24 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 %%{init: {"flowchart": {"rankSpacing": 28}}}%%
 flowchart TD
     accTitle: gilva 的翻译流程
-    accDescr: 先确认立项清单，再试译两章；确认试译稿后，翻译其余各章，经审校、冷读和修改，最后统稿并交付。
+    accDescr: 先读原文、定领域、查术语；确认立项清单后试译两章；确认试译稿后翻译其余各章，经审校、核验、修改、抽查和冷读，最后统稿并交付。
 
-    brief([你确认立项清单]) --> trial[试译两章]
+    domain[读原文、<br/>定领域、查术语] --> brief([你确认立项清单])
+    brief --> trial[试译两章]
     trial --> sample([你确认试译稿])
     sample --> translate[翻译其余各章]
-    translate --> review[对照原文审校、修改]
-    review --> coldread[冷读中文稿、修改]
+    translate --> review[审校、核验，<br/>修改后抽查]
+    review --> coldread[冷读中文稿、<br/>修改]
     coldread --> unify[全书统稿]
-    unify --> deliver[交付译稿和交付说明]
+    unify --> deliver[交付译稿<br/>和交付说明]
 
     classDef step fill:#ffffff,stroke:#687376,color:#2d3436
     classDef confirm fill:#fbe9e4,stroke:#e17055,stroke-width:2px,color:#2d3436
-    class trial,translate,review,coldread,unify,deliver step
+    class domain,trial,translate,review,coldread,unify,deliver step
     class brief,sample confirm
 ```
+
+图中只列出主要步骤。从审校到冷读逐章进行，检查不通过时会退回修改。核验是指由另一个 AI 对照原文，判断审校意见是否成立。
 
 - **立项清单**：内容与短文相同，另外包括索引、图片、书名页和作者简介等事项的处理方式。
 - **试译稿**：其余各章的文风和译名以试译稿为准，因此请在这一步提出修改意见。
