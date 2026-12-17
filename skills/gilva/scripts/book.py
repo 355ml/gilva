@@ -7,13 +7,17 @@
   quotes    [--unit U]   审校和冷读引用的片段能否在对应块里逐字找到（找不到退出码 1）
   baseline  --unit U...  中文字符数／英文词数的基线比值
   sample    --unit U --kind revised|clean [--since N] [--seed N]   抽查用的随机块
+  sample    --kind final [--seed N]   统稿改动的抽查块：各单元与自己最近的快照相比
   snapshot  --unit U     把当前译文另存为下一个 .r<N>.json
   export    --unit U... --as zh|pair [--since N] [--ids ID...]   导出给审校、抽查、冷读的稿子，不带译者备注
   terms     [--term EN]  每个术语在哪些块没用定译，以及首现块和括注出现处
 
+记录文件的字段和取值不合 formats.md 时，报出文件、条目和可用值，不往下算。
 退出码: 0 正常；1 查出问题；2 用法或文件错误。
+
+例: book.py status ~/books/ledger --unit ch03-r1
 """
-import argparse, hashlib, json, math, random, re, shutil, sys
+import argparse, collections, hashlib, json, math, random, re, shutil, sys
 from pathlib import Path
 
 TRANSLATE = {"heading", "paragraph", "quote", "list", "figure_caption", "table_caption", "table", "note"}
@@ -28,6 +32,12 @@ LIMITERS = {
     "about": ["大约", "约", "左右", "上下", "关于", "大概", "将近", "有关", "对", "谈", "讲"],
 }
 FORMS = {"seem": "seems?|seemed"}
+SEVERITY = {"P1", "P2", "P3"}
+VERDICT = {"成立", "不成立", "存疑"}
+CATEGORY = set("A1 A2 A3 A4 A5 B1 B2 B3 C1 C2 C3 C4 D1 D2 E1".split())
+# 一次最多打印的报警数：再多会被代理的工具输出截断，反而看不到末尾的合计
+MAX_ALARMS = 80
+STALE = "步骤5 抽查后译文又改过"
 WORK_NOTES = ["待核对", "底本", "待查", "待替换为现成译本", "原图跨页"]
 
 
@@ -52,8 +62,28 @@ def rows(path):
     """记录文件：约定是数组，也接受外面包了一层对象的写法。"""
     data = load(path, [])
     if isinstance(data, dict):
-        data = next((v for v in data.values() if isinstance(v, list)), [])
+        data = next((v for v in data.values() if isinstance(v, list)), None)
+    if not isinstance(data, list):
+        die(f"{path} 应是一个数组，格式见 formats.md")
     return data
+
+
+def verify(path, items, need, enums=None):
+    """逐条查必填字段和取值，一次报全。写错的取值若放过去，会被当成“没有这回事”。"""
+    bad = []
+    for n, x in enumerate(items, 1):
+        if not isinstance(x, dict):
+            bad.append(f"第 {n} 条不是对象")
+            continue
+        name = next((x[k] for k in ("fid", "mid", "id", "section", "en") if x.get(k)), "")
+        where = f"第 {n} 条{f'（{name}）' if name else ''}"
+        bad += [f"{where}缺字段 {k}" for k in need if x.get(k) is None]
+        bad += [f"{where}的 {k} 是 {x[k]!r}，可用值：{'、'.join(sorted(ok))}"
+                for k, ok in (enums or {}).items() if x.get(k) is not None and x[k] not in ok]
+    if bad:
+        more = f"\n  …… 共 {len(bad)} 处" if len(bad) > 10 else ""
+        die(f"{path} 不合格式（formats.md）：\n  " + "\n  ".join(bad[:10]) + more)
+    return items
 
 
 def zh_hash(zh):
@@ -68,21 +98,20 @@ class Book:
             die(f"{self.root}/structure.json 不存在；先完成立项（setup.md），格式见 formats.md")
         self.files, self.src = [], {}
         for f in sorted((self.root / "source/sections").glob("*.json")):
-            blocks = rows(f)
+            blocks = verify(f, rows(f), ["id", "type"], {"type": KNOWN})
+            verify(f, [b for b in blocks if b["type"] not in ("image", "decoration", "anchor")], ["text"])
             self.files.append([b["id"] for b in blocks])
             for b in blocks:
                 if b["id"] in self.src:
                     die(f"块编号重复：{b['id']}（{f.name}）")
-                if b.get("type") not in KNOWN:
-                    die(f"{b['id']} 的 type 是 {b.get('type')!r}，可用值：{', '.join(sorted(KNOWN))}")
                 self.src[b["id"]] = b
         self.process = st.get("process", "完整")
         if self.process not in ("完整", "精简"):
             die(f"structure.json 的 process 是 {self.process!r}，可用值：完整、精简")
         self.units, self.chapters = {}, []
-        for ch in st["chapters"]:
+        for ch in verify(self.root / "structure.json", st.get("chapters") or [], ["chapter", "sections"]):
             names = []
-            for s in ch["sections"]:
+            for s in verify(self.root / "structure.json", ch["sections"], ["section", "first", "last", "unit"]):
                 ids = self.span(s["first"], s["last"])
                 got = self.units.setdefault(s["unit"], [])
                 got += [i for i in ids if i not in got]
@@ -92,7 +121,10 @@ class Book:
         self.unit_of = {i: u for u, ids in self.units.items() for i in ids}
         self.cfg = load(self.root / "check_config.json", {})
         g = load(self.root / "glossary.json", {})
-        self.gver, self.terms = g.get("version"), g.get("terms", [])
+        self.gver = g.get("version")
+        self.terms = verify(self.root / "glossary.json", g.get("terms", []), ["en", "zh"], {"status": {"已定", "待定", "存疑"}})
+        self.waivers = verify(self.root / "waivers.jsonl", rows(self.root / "waivers.jsonl"), ["id", "check", "snippet"])
+        self._trans = {}
 
     def span(self, first, last):
         for ids in self.files:
@@ -110,11 +142,81 @@ class Book:
         return units or list(self.units)
 
     def trans(self, unit, folder="translations"):
-        data = load(self.root / folder / f"{unit}.json") or {}
-        return {b["id"]: b for b in data.get("blocks", [])}, data.get("glossary_version")
+        path = self.root / folder / f"{unit}.json"
+        if path not in self._trans:
+            data = load(path) or {}
+            if not isinstance(data, dict):
+                die(f"{path} 应是含 blocks 的对象，格式见 formats.md")
+            self._trans[path] = ({b["id"]: b for b in verify(path, data.get("blocks", []), ["id", "zh"])}, data.get("glossary_version"))
+        return self._trans[path]
+
+    def unit_hash(self, unit):
+        """整个单元译文的哈希，不含译者备注。抽查记录靠它证明抽查的就是现在这一稿。"""
+        tr = self.trans(unit)[0]
+        return zh_hash(json.dumps([[i, tr.get(i, {}).get("zh", "")] for i in self.need(unit)], ensure_ascii=False))
 
     def review(self, unit, name):
-        return rows(self.root / "reviews" / f"{unit}.{name}.json")
+        path = self.root / "reviews" / f"{unit}.{name}.json"
+        data = rows(path)
+        if name in ("A", "B"):
+            verify(path, data, ["id", "result"], {"result": {"有问题", "无问题", "存疑"}})
+            verify(path, [f for r in data for f in r.get("findings", [])], ["fid", "severity"], {"severity": SEVERITY, "category": CATEGORY})
+        elif name in ("verdicts", "verdicts2", "rejudge"):
+            verify(path, data, ["fid", "verdict"], {"verdict": VERDICT})
+        elif name == "responses":
+            verify(path, data, ["fid", "action"], {"action": {"已改", "不改"}})
+        return data
+
+    def findings(self, unit):
+        """{意见编号: 意见}，每条带上所在块的编号。"""
+        found = {}
+        for layer in "AB":
+            for r in self.review(unit, layer):
+                for f in r.get("findings", []):
+                    if f["fid"] in found:
+                        die(f"{unit} 的审校记录里意见编号重复：{f['fid']}；每条意见要有自己的编号")
+                    found[f["fid"]] = {"id": r["id"], **f}
+        return found
+
+    def judge(self, unit):
+        """按核验结论给意见分组：open 待核验，doubt 待二次核验，split 两次存疑待裁定，valid 成立。"""
+        # 精简流程只有 A 审校，意见不经核验，直接由译者回查
+        short = self.process == "精简"
+        v1, v2 = ({v["fid"]: v["verdict"] for v in self.review(unit, n)} for n in ("verdicts", "verdicts2"))
+        out = {"open": [], "doubt": [], "split": [], "valid": []}
+        for fid in self.findings(unit):
+            v = "成立" if short else v1.get(fid)
+            if v is None:
+                out["open"].append(fid)
+            elif v == "存疑" and fid not in v2:
+                out["doubt"].append(fid)
+            elif v == "存疑" and v2[fid] == "存疑":
+                out["split"].append(fid)
+            elif (v2[fid] if v == "存疑" else v) == "成立":
+                out["valid"].append(fid)
+        return out
+
+    def rejudge_needed(self, unit):
+        """译者不采纳、按规则要复判的意见。"""
+        valid, found = self.judge(unit)["valid"], self.findings(unit)
+        resp = {r["fid"]: r for r in self.review(unit, "responses")}
+        refused = [f for f in valid if resp.get(f, {}).get("action") == "不改"]
+        every = valid and self.process != "精简" and len(refused) / len(valid) >= 0.3
+        return [f for f in refused if every or found[f]["severity"] in ("P1", "P2")]
+
+    def coldread(self, chapter):
+        path = self.root / "reviews" / f"{chapter}.coldread.json"
+        data = load(path)
+        if data is None:
+            return None
+        if not isinstance(data, dict):
+            die(f"{path} 应是含 marks 和 summaries 的对象，格式见 formats.md")
+        marks = verify(path, data.get("marks", []), ["mid", "id", "type"], {
+            "type": {"读不懂", "读着绊", "像是错了", "不知是什么"}, "severity": SEVERITY, "category": CATEGORY,
+            "resolution": {"译文问题", "原文本身就难", "冷读误读"}})
+        verify(path, [m for m in marks if m.get("resolution") == "译文问题"], ["category", "severity"])
+        verify(path, data.get("summaries", []), ["section", "reader_summary"])
+        return data
 
     def snapshots(self, unit):
         found = []
@@ -134,8 +236,8 @@ class Book:
         return {b["id"]: b.get("zh", "") for b in load(snaps[n if n is not None else min(snaps)])["blocks"]}
 
     def spots(self, unit):
-        """每类抽查的最后一次记录。旧项目把各次记录追加在同一个 spotcheck.json 里，也认。"""
-        last = {s.get("kind"): s for s in self.review(unit, "spotcheck")}
+        """每类抽查的最后一次记录。旧项目把各次记录追加在同一个 spotcheck.json 里，也认，标上 old。"""
+        last = {s.get("kind"): {**s, "old": True} for s in self.review(unit, "spotcheck")}
         found = []
         for p in (self.root / "reviews").glob(f"{unit}.spotcheck.*.json"):
             m = re.fullmatch(re.escape(unit) + r"\.spotcheck\.(revised|clean)\.(\d+)\.json", p.name)
@@ -143,10 +245,29 @@ class Book:
                 die(f"{p.name} 的文件名不对，应为 {unit}.spotcheck.revised.<n>.json 或 .clean.<n>.json")
             found.append((int(m[2]), m[1], p))
         for _, kind, p in sorted(found):
-            last[kind] = load(p)
-            if not isinstance(last[kind], dict):
-                die(f"{p.name} 应是单个对象，格式见 formats.md")
+            last[kind] = self.spot(p, kind)
+            if kind == "revised" and unit not in last[kind]["hashes"]:
+                die(f"{p.name} 的 hashes 里没有 {unit}")
         return last
+
+    def spot(self, path, kind):
+        s = load(path)
+        if not isinstance(s, dict):
+            die(f"{path.name} 应是单个对象，格式见 formats.md")
+        verify(path, [s], ["kind", "sampled", "findings", "passed"] + (["hashes"] if kind != "clean" else []), {"kind": {kind}})
+        fs = [f for f in verify(path, s["findings"], ["severity"], {"severity": SEVERITY}) if f.get("introduced", True)]
+        p1, p2 = (sum(f["severity"] == x for f in fs) for x in ("P1", "P2"))
+        if s["passed"] is True and (p1 or p2 > (1 if kind == "clean" else 2)):
+            die(f"{path.name} 写着通过，但列了 {p1} 条 P1、{p2} 条 P2，超过通过标准（unit-cycle.md 步骤 5）")
+        if s["passed"] not in (True, False):
+            die(f"{path.name} 的 passed 应是 true 或 false")
+        return s
+
+    def final_spot(self):
+        """统稿改动抽查的最后一次记录。"""
+        found = [(int(m[1]), p) for p in (self.root / "reviews").glob("final.spotcheck.*.json")
+                 if (m := re.fullmatch(r"final\.spotcheck\.(\d+)\.json", p.name))]
+        return self.spot(max(found)[1], "final") if found else {}
 
 
 MATH = re.compile(r"https?://[^\s)）]+|\$[^$]+\$|:(?:eqref|numref|citet|citep|ref):`[^`]+`")
@@ -182,39 +303,28 @@ def progress(book, unit):
     if not (book.root / "translations" / f"{unit}.json").exists():
         return "步骤1 待翻译", []
     zh = book.trans(unit)[0]
-    ok = {(w["id"], w["snippet"], w.get("zh_hash")) for w in rows(book.root / "waivers.jsonl") if w["check"] == "缺译"}
+    ok = {(w["id"], w["snippet"], w.get("zh_hash")) for w in book.waivers if w["check"] == "缺译"}
     bad = [(i, why) for i, why in untranslated(book, unit) if (i, why, zh_hash(zh.get(i, {}).get("zh", ""))) not in ok]
     if bad:
         return "步骤1 翻译不全", [f"{i} {why}" for i, why in bad]
-    # 精简流程只有 A 审校，意见不经核验，直接由译者回查
     short = book.process == "精简"
-    need, findings, missing = set(book.need(unit)), {}, []
+    need, missing = set(book.need(unit)), []
     for layer in "A" if short else "AB":
         recs = book.review(unit, layer)
         missing += [f"{i} 缺 {layer} 审校结论" for i in sorted(need - {r["id"] for r in recs})]
-        for r in recs:
-            if r.get("result") != "无问题" and not r.get("findings"):
-                missing.append(f"{r['id']} {layer} 审校标了{r.get('result')}，但没有写意见")
-            for f in r.get("findings", []):
-                findings[f["fid"]] = f
+        missing += [f"{r['id']} {layer} 审校标了{r['result']}，但没有写意见" for r in recs
+                    if r["result"] != "无问题" and not r.get("findings")]
+    findings = book.findings(unit)
     if missing:
         return "步骤2 待审校", missing
-    v1, v2, again = ({v["fid"]: v["verdict"] for v in book.review(unit, n)} for n in ("verdicts", "verdicts2", "rejudge"))
     rul = book.root / "rulings.md"
     rulings = rul.read_text(encoding="utf-8") if rul.exists() else ""
     resp = {r["fid"]: r for r in book.review(unit, "responses")}
-    todo, valid = [], []
-    for fid in findings:
-        v = "成立" if short else v1.get(fid)
-        if v is None:
-            todo.append(f"{fid} 待核验")
-        elif v == "存疑" and fid not in v2:
-            todo.append(f"{fid} 待第二次核验")
-        elif v == "存疑" and v2[fid] == "存疑":
-            if fid not in rulings:
-                todo.append(f"{fid} 两次存疑，待统筹裁定（裁定写进 rulings.md，注明 fid）")
-        elif (v2[fid] if v == "存疑" else v) == "成立":
-            valid.append(fid)
+    again = {v["fid"]: v["verdict"] for v in book.review(unit, "rejudge")}
+    got = book.judge(unit)
+    valid = got["valid"]
+    todo = [f"{f} 待核验" for f in got["open"]] + [f"{f} 待第二次核验" for f in got["doubt"]]
+    todo += [f"{f} 两次存疑，待统筹裁定（裁定写进 rulings.md，注明 fid）" for f in got["split"] if f not in rulings]
     if todo:
         return "步骤3 待核验", todo
     todo = [f"{f} 没有处理记录" for f in valid if f not in resp]
@@ -223,7 +333,7 @@ def progress(book, unit):
     todo += [f"{f} 复判意见成立，须修改" for f in refused if again.get(f) == "成立"]
     now = book.trans(unit)[0]
     before = [{b["id"]: b.get("zh") for b in load(p)["blocks"]} for _, p in book.snapshots(unit)]
-    owner = {f["fid"]: r["id"] for layer in "AB" for r in book.review(unit, layer) for f in r.get("findings", [])}
+    owner = {f: x["id"] for f, x in findings.items()}
     for f in valid:
         if resp.get(f, {}).get("action") == "已改":
             quote = findings[f].get("zh_quote")
@@ -233,21 +343,27 @@ def progress(book, unit):
             elif all(s.get(owner[f]) == now.get(owner[f], {}).get("zh") for s in before):
                 todo.append(f"{f} 写着已改，但 {owner[f]} 的译文与快照相同{still}")
     revise = bool(todo)
-    every = valid and not short and len(refused) / len(valid) >= 0.3
-    todo += [f"{f} 不改，待复判" for f in refused
-            if again.get(f) in (None, "存疑") and f not in rulings and (every or findings[f]["severity"] in ("P1", "P2"))]
+    todo += [f"{f} 不改，待复判" for f in book.rejudge_needed(unit) if again.get(f) in (None, "存疑") and f not in rulings]
     if todo:
         return "步骤4 待修订" if revise else "步骤4 待复判", todo
     spots = book.spots(unit)
     todo = [f"{label}{'未通过' if k in spots else '未做'}" for k, label in
             (("revised", "修订后抽查"), ("clean", "“无问题”块复审")) if not (short and k == "clean") and not spots.get(k, {}).get("passed")]
-    return ("步骤5 待抽查", todo) if todo else ("单元完成", [])
+    if todo:
+        return "步骤5 待抽查", todo
+    if not spots["revised"].get("old"):
+        final, h = book.final_spot(), book.unit_hash(unit)
+        if h not in (spots["revised"]["hashes"][unit], final.get("passed") and final["hashes"].get(unit)):
+            return STALE, ["译文和抽查时的不一致：改动再抽查一次（sample --kind revised --since <改动前的快照>）"]
+    return "单元完成", []
 
 
 def chapter_progress(book, ch, units):
-    if any(progress(book, u)[0] != "单元完成" for u in units):
+    stages = {u: progress(book, u)[0] for u in units}
+    cr = book.coldread(ch)
+    # 冷读回查本来就要改译文，改后到抽查前，仍要看得到还没回查的标记
+    if any(s != "单元完成" and not (s == STALE and cr) for s in stages.values()):
         return "单元未完成", []
-    cr = load(book.root / "reviews" / f"{ch}.coldread.json")
     if not cr or not cr.get("summaries"):
         return "待冷读", []
     todo = []
@@ -262,6 +378,7 @@ def chapter_progress(book, ch, units):
             todo.append(f"{s['section']} 复述未与 chapter_notes 对照")
         elif s["matches_notes"] is False and not s.get("resolution"):
             todo.append(f"{s['section']} 复述对不上，待回查（回查后在该条写 resolution）")
+    todo += [f"{u} 改动待抽查" for u, s in stages.items() if s == STALE]
     return ("待回查", todo) if todo else ("完成", [])
 
 
@@ -281,6 +398,8 @@ def cmd_status(book, a):
             s, t = progress(book, u)
             old = book.trans(u)[1]
             stale = f"；术语表版本 {old}，当前 {book.gver}" if old is not None and book.gver is not None and old != book.gver else ""
+            if s == "单元完成" and book.spots(u)["revised"].get("old"):
+                stale += "；抽查记录是旧格式，查不出抽查后有没有再改"
             print(f"  {u}: {s}{f'（{len(t)} 项）' if t else ''}{stale}")
     return 1 if lost else 0
 
@@ -350,28 +469,35 @@ def alarms(book, unit):
 
 
 def cmd_check(book, a):
-    waived = {(w["id"], w["check"], w["snippet"], w.get("zh_hash")) for w in rows(book.root / "waivers.jsonl")}
-    n = 0
+    waived = {(w["id"], w["check"], w["snippet"], w.get("zh_hash")) for w in book.waivers}
+    n, kinds = 0, collections.Counter()
+
+    def show(check, **row):
+        nonlocal n
+        n += 1
+        kinds[check] += 1
+        if n <= MAX_ALARMS:
+            print(json.dumps({**row, "check": check}, ensure_ascii=False))
+
     units = [u for u in book.pick(a.unit) if (book.root / "translations" / f"{u}.json").exists()]
     for u in units:
         tr, _ = book.trans(u)
         for i, check, snippet in alarms(book, u):
             h = zh_hash(tr.get(i, {}).get("zh", ""))
             if (i, check, snippet, h) not in waived:
-                n += 1
-                print(json.dumps({"unit": u, "id": i, "check": check, "snippet": snippet, "zh_hash": h}, ensure_ascii=False))
+                show(check, unit=u, id=i, snippet=snippet, zh_hash=h)
     for ch, names in book.chapters:
         if set(names) <= set(units):
             en = sum(book.src[i]["text"].count(";") for u in names for i in book.need(u))
             zh = sum(b.get("zh", "").count("；") for u in names for b in book.trans(u)[0].values())
             if zh > en:
-                n += 1
-                print(json.dumps({"chapter": ch, "check": "分号", "snippet": f"中文 {zh} 个，原文 {en} 个"}, ensure_ascii=False))
+                show("分号", chapter=ch, snippet=f"中文 {zh} 个，原文 {en} 个")
     if not a.unit:
         for t in book.terms:
             if t.get("status") == "已定" and not t.get("source"):
-                n += 1
-                print(json.dumps({"term": t["en"], "check": "术语出处", "snippet": "状态已定但出处为空"}, ensure_ascii=False))
+                show("术语出处", term=t["en"], snippet="状态已定但出处为空")
+    if n > MAX_ALARMS:
+        print(f"只列了前 {MAX_ALARMS} 条，其余用 --unit 分单元看。各项合计：{dict(kinds)}", file=sys.stderr)
     print(f"检查 {len(units)} 个单元，未豁免报警 {n} 条", file=sys.stderr)
     return 1 if n else 0
 
@@ -403,7 +529,7 @@ def cmd_quotes(book, a):
                     test(f["fid"], r["id"], None if f.get("category") == "A4" and not zh else zh or "", f.get("en_quote") or None)
     for ch, names in book.chapters:
         if set(names) & set(units):
-            for m in (load(book.root / "reviews" / f"{ch}.coldread.json") or {}).get("marks", []):
+            for m in (book.coldread(ch) or {}).get("marks", []):
                 test(m["mid"], m["id"], m.get("zh_quote") or "")
     print(f"核对片段 {total} 条，找不到 {bad} 条", file=sys.stderr)
     return 1 if bad else 0
@@ -424,8 +550,33 @@ def cmd_baseline(book, a):
     return 0
 
 
+def tell_hashes(book, units):
+    h = json.dumps({u: book.unit_hash(u) for u in units})
+    print(f"译文哈希，照抄进抽查记录的 hashes：{h}", file=sys.stderr)
+
+
+def sample_final(book, a):
+    changed, units = [], book.pick(a.unit)
+    for u in units:
+        snaps = book.snapshots(u)
+        if not snaps:
+            die(f"{u} 没有快照，看不出统稿改了哪些块；统稿动手前要先 snapshot")
+        before, now = book.snapshot(u, snaps[-1][0]), book.trans(u)[0]
+        changed += [i for i in book.need(u) if now.get(i, {}).get("zh") != before.get(i)]
+    n = min(len(changed), max(10, math.ceil(len(changed) * 0.05)))
+    picked = set(random.Random(a.seed).sample(changed, n))
+    print(*(i for i in changed if i in picked), sep="\n")
+    print(f"统稿改过 {len(changed)} 块，抽 {n} 块", file=sys.stderr)
+    tell_hashes(book, units)
+    return 0
+
+
 def cmd_sample(book, a):
+    if a.kind == "final":
+        return sample_final(book, a)
     u = book.pick(a.unit)[0]
+    if a.kind == "revised":
+        tell_hashes(book, [u])
     ids = book.need(u)
     if a.kind == "clean":
         flagged = {r["id"] for n in "AB" for r in book.review(u, n) if r.get("result") != "无问题"}
@@ -517,17 +668,17 @@ def main():
     p.add_argument("command", choices=["status", "check", "quotes", "baseline", "sample", "snapshot", "export", "terms"])
     p.add_argument("book")
     p.add_argument("--unit", nargs="+")
-    p.add_argument("--kind", choices=["revised", "clean"])
+    p.add_argument("--kind", choices=["revised", "clean", "final"])
     p.add_argument("--as", dest="as_", choices=["zh", "pair"])
     p.add_argument("--since", type=int, metavar="N", help="与快照 r<N> 比较；sample 默认取最早的快照")
     p.add_argument("--ids", nargs="+")
     p.add_argument("--seed", type=int)
     p.add_argument("--term")
     a = p.parse_args()
-    if a.command in ("baseline", "sample", "snapshot", "export") and not a.unit:
+    if a.command in ("baseline", "sample", "snapshot", "export") and not a.unit and a.kind != "final":
         p.error(f"{a.command} 需要 --unit")
     if a.command == "sample" and not a.kind:
-        p.error("sample 需要 --kind revised 或 clean")
+        p.error("sample 需要 --kind revised、clean 或 final")
     if a.command == "export" and not a.as_:
         p.error("export 需要 --as zh 或 pair")
     sys.exit(globals()[f"cmd_{a.command}"](Book(a.book), a))

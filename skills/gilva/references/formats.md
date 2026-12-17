@@ -1,5 +1,11 @@
 # 块类型和文件格式
 
+字段名和取值照抄，脚本读到缺字段或别的取值会报错停下。
+
+- C.1 块类型：哪些块要译，哪些保留
+- C.2 目录：每个文件叫什么、放在哪
+- C.3 字段示例：原文块、结构对照表、译文、论点、术语表、审校记录、核验、译者处理记录、冷读记录、抽查记录、豁免、检查设置
+
 ## C.1 块类型
 
 `type` 只用下面这些值，脚本按它判断哪些块要译。
@@ -38,9 +44,10 @@
   reviews/<unit>.spotcheck.clean.<n>.json    第 n 次“无问题”块复审
   reviews/<unit>.recheck.<n>.json      补查与漏查复核
   reviews/<chapter>.coldread.json      冷读记录
+  reviews/final.spotcheck.<n>.json     第 n 次统稿改动抽查
   reviews/final.consistency.json       全书一致性
   reviews/final.readthrough.json       全书连读
-  work/                                export 导出的稿子，随时可重新生成
+  work/                                导出的稿子和提示词，随时可重新生成
   glossary.json                        术语表（含版本号）
   decisions.md                         用户的决定
   rulings.md                           你的裁定
@@ -126,10 +133,10 @@
 抽查记录（每次抽查一个文件，内容是单个对象；同类以编号最大的为准）：
 
 ```json
-{"kind": "revised", "sampled": ["ch03-b0012"], "findings": [], "passed": true}
+{"kind": "revised", "sampled": ["ch03-b0012"], "hashes": {"ch03-r1": "5fdec5ad50f5"}, "findings": [], "passed": true}
 ```
 
-`kind` 取值：`revised`（修订后抽查）、`clean`（“无问题”块复审）。`findings` 的写法同审校记录。
+`kind` 取值：`revised`（修订后抽查）、`clean`（“无问题”块复审）、`final`（统稿改动抽查）。`hashes` 是抽查时各单元译文的哈希，由 `prompt.py` 或 `sample` 给出，照抄；`clean` 不用写。`findings` 的写法同审校意见，另加 `introduced`：这次改动新引入的写 `true`，原来就有的写 `false`；不写按 `true` 算。
 
 豁免：
 

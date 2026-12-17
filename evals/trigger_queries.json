@@ -1,0 +1,22 @@
+[
+ {"query": "把 ~/Books/seeing-like-a-ledger.epub 这本书翻成中文，我拿到授权了，出版社要 word 稿", "should_trigger": true},
+ {"query": "上次那本经济史译到第五章就停了，项目在 ~/Documents/译稿/ledger，接着弄", "should_trigger": true},
+ {"query": "帮我看看这份中文译稿读起来顺不顺，有没有翻译腔，原文和译文都在 ./draft 里，一共三章", "should_trigger": true},
+ {"query": "编辑把第二章的修改意见发回来了（edits.docx），有些我觉得他改错了，你对着原文逐条看看该不该改", "should_trigger": true},
+ {"query": "我想把这个教程正式译成中文发在博客上，大概五千词，作者同意了：tutorial.md", "should_trigger": true},
+ {"query": "translate chapters 3 and 4 of this book into Chinese for publication, files are in ./src", "should_trigger": true},
+ {"query": "这篇 8000 词的长报道要译成中文登在我们公众号，质量要过得去，别有机翻味", "should_trigger": true},
+ {"query": "排版厂给的校样 proof_v2.pdf 到了，帮我跟交付的译稿核对一遍", "should_trigger": true},
+ {"query": "译者交来的第七章，帮我对着英文原书查一下有没有漏译误译", "should_trigger": true},
+ {"query": "我有一本 300 页的英文回忆录想出中文版，从哪儿开始？", "should_trigger": true},
+ {"query": "这段英文什么意思？“The margin is where ledger vision goes to be corrected.”", "should_trigger": false},
+ {"query": "把这个 React 项目的界面文案翻成中文，en.json 在 locales 下面", "should_trigger": false},
+ {"query": "帮我把这篇中文论文摘要翻译成英文，投 SSCI 用", "should_trigger": false},
+ {"query": "https://example.com/post 这篇文章讲了啥，中文概括一下就行", "should_trigger": false},
+ {"query": "我写的中文小说第一章读着有点平，帮我润色一下", "should_trigger": false},
+ {"query": "把这封英文邮件翻成中文，我看看客户在说什么", "should_trigger": false},
+ {"query": "给这本英文书写一篇 800 字的中文书评", "should_trigger": false},
+ {"query": "这份中文报告 AI 味太重了，改得像人写的", "should_trigger": false},
+ {"query": "写个 python 脚本，调用翻译 API 批量翻译 csv 里的英文列", "should_trigger": false},
+ {"query": "把这本英文 PDF 转成 epub，目录保留", "should_trigger": false}
+]

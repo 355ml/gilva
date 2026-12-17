@@ -34,7 +34,7 @@
 
 输出
 写进 <输出文件路径>，格式如下：
-- marks：每条含 mid、id、zh_quote、type、note。“读着绊”的 note 先写清单里对应的那一种，例如“长定语：……”。
+- marks：每条含 mid、id、zh_quote、type、note。mid 写成“块编号-R-序号”，如 ch03-b0012-R-1。“读着绊”的 note 先写清单里对应的那一种，例如“长定语：……”。
 - summaries：每节含 section、reader_summary。
 
 完成标准：本章每一块都读过；每条标记的 zh_quote 都能在对应块里逐字找到；每一节都有 reader_summary。

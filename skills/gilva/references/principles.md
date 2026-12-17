@@ -72,3 +72,20 @@
    - 事实、年代、引文错误：正文照译，加译者注说明；
    - 有争议的：正文照译，写进问题记录并标“交用户”。
    对照版里的英文原文一律不改，排印错误也照原样保留。
+
+## 8. 对照例
+
+例句都是自拟的。看的是改法，不是词：同样的毛病换了句子也要认得出。
+
+| 毛病 | 原文 | 差 | 好 |
+|---|---|---|---|
+| 丢限定语 | The drought may have hastened some of these departures. | 干旱加速了人们的离开。 | 干旱可能让其中一些人走得更早。 |
+| 分母不清 | The first 10% of applicants were twice as likely to be approved. | 前10%的申请者获批率高一倍。 | 最早递交申请的那10%的人，获批的可能性是其他人的两倍。 |
+| 倍数 | The new mill used three times less water. | 新磨坊用水少了三倍。 | 新磨坊的用水量只有原来的三分之一。 |
+| 长定语 | the letters that a clerk who had never left the county wrote to a brother he barely remembered | 一个从未离开过本郡的文书写给他几乎不记得的兄弟的信 | 那些信出自一个文书之手。他从没离开过本郡，收信的兄弟他也几乎记不得了。 |
+| 名物化 | The abandonment of the canal led to a reduction in trade. | 运河的废弃导致了贸易的减少。 | 运河废弃以后，生意少了。 |
+| 照搬语序 | He refused to sign, although he had drafted the agreement himself. | 他拒绝签字，尽管协议是他自己起草的。 | 协议是他自己起草的，他却不肯签字。 |
+| 分号吞掉因果 | The bridge was never finished; the money had gone to the war. | 桥从未完工；钱已经去了战争。 | 桥一直没修完，因为钱都拿去打仗了。 |
+| 磨平语气 | The committee, with its usual speed, replied eleven years later. | 委员会在十一年后作出了答复。 | 委员会以其一贯的神速，于十一年后作了答复。 |
+
+“差”的一栏有的单看也通顺，比如末一行：译稿丢了讽刺，只有对照原文才看得出。反过来，原文没有毛病、中文也读得顺的句子，不要为了套用这张表去改。

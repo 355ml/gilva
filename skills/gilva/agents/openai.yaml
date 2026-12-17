@@ -1,0 +1,4 @@
+interface:
+  display_name: "gilva 英译中"
+  short_description: "把英文书和长文译成可以出版的中文：翻译、审校、冷读、统稿、交付"
+  default_prompt: "用 $gilva 把这本英文书译成中文，先帮我起草立项清单。"

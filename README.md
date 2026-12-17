@@ -1,18 +1,26 @@
 # gilva
 
-把英文书译成中文的 AI skill。它让一个统筹代理和你对话，派相互隔离的子代理翻译、审校、核验和冷读，再统稿、交付。你只需要确认立项、授权、试译稿和少数有争议的地方。
+把英文书和长文译成中文的 AI skill。它让一个统筹代理和你对话，派相互隔离的子代理翻译、审校、核验和冷读，再统稿、交付。你只需要确认立项、授权、试译稿和少数有争议的地方。
 
-适合整本书、书中几章，或者审校、冷读已有的中文书稿。只译几段文字或一个网页，用不着它。
+适合整本书、书中几章、要正式发表的长文，也能审校、冷读已有的中文译稿。只求看懂大意、翻几句话或界面文案，用不着它。
 
 ## 安装
 
 需要能派子代理、读写本地文件、运行 Python 3.8+ 的环境，例如 Claude Code。脚本只用标准库。
 
-在仓库目录下运行：
+在仓库目录下运行。Claude Code：
 
 ```bash
 mkdir -p ~/.claude/skills && ln -s "$(pwd)/skills/gilva" ~/.claude/skills/gilva
 ```
+
+Codex：
+
+```bash
+mkdir -p ~/.agents/skills && ln -s "$(pwd)/skills/gilva" ~/.agents/skills/gilva
+```
+
+Codex CLI 从 0.176 起，默认只让模型看到 skill 的名字。`gilva` 这个名字看不出用途，所以在那里要输入 `$gilva` 点名调用。Codex 下还没有实际跑过。
 
 ## 使用
 
@@ -42,12 +50,15 @@ mkdir -p ~/.claude/skills && ln -s "$(pwd)/skills/gilva" ~/.claude/skills/gilva
 | `skills/gilva/SKILL.md` | 入口：判断走到哪一步，该读哪份规则 |
 | `skills/gilva/references/` | 各阶段的规则，用到时才读 |
 | `skills/gilva/scripts/book.py` | 查进度、机械检查、抽样、快照、导出 |
-| `evals/` | 测试用例和测试用小书的生成脚本 |
+| `skills/gilva/scripts/prompt.py` | 生成子代理的提示词和稿子，模板在 `assets/prompts.md` |
+| `skills/gilva/scripts/readback.py` | 交付前回读成品，查缺块、错位和残留标记 |
+| `skills/gilva/agents/openai.yaml` | 在 ChatGPT 和 Codex 里显示的名称和简介 |
+| `evals/` | 脚本回归测试、触发测试、测试用例 |
 | `CHANGELOG.md` | 版本记录 |
 
 ## 现有局限
 
 - 只完整试译过一节教材（约 1,900 个英文词），还没有译完过整本书。
-- 精简流程、还原测试和“不要报的”清单还没有在真实翻译里验证。
+- 0.16 的精简流程只用一篇 431 词的自拟随笔跑过一遍（5 个子代理，约 47 万 tokens）；核验、复判和多章流程的提示词只测过生成，没有派代理实际跑过。
 - 完整流程耗费较大：那一节从试译到定稿用了 11 个子代理，约 120 万 tokens。
 - 译文质量没有请人盲评过。
