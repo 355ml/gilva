@@ -296,6 +296,54 @@ class Readback(Base):
         self.assertIn("残留的字面标记", self.check("a.epub", self.zh + ["**重点**"]).stdout)
 
 
+class Edits(Readback):
+    """用户改过的稿子：比对出改动，归类后统计。"""
+
+    def edits(self, *a):
+        return run("edits.py", self.d, *a)
+
+    def test_compare_and_stats(self):
+        zh = list(self.zh)
+        first = self.read("translations/ch02-r1.json")["blocks"]
+        zh[5] = "用户把这一块整个重写了。"
+        zh[7], zh[8] = "连着改的第一块，", "和第二块并成了一段。"
+        merged = zh[:7] + [zh[7] + zh[8]] + zh[9:] + ["用户在末尾另加的一段话。"]
+        (self.d / "改.md").write_text("\n\n".join(merged), encoding="utf-8")
+        out = self.edits(self.d / "改.md", "--version", "v1").stdout
+        self.assertIn("改过 2 处，新记下 2 条", out)
+        self.assertIn("另加的文字 1 处", out)
+        rows = [json.loads(l) for l in (self.d / "user_edits.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([len(x["ids"]) for x in rows], [1, 2])
+        self.assertEqual((rows[0]["after"], rows[0]["version"]), ("用户把这一块整个重写了。", "v1"))
+        # 同一份稿子再比一次，不重复记
+        self.assertIn("新记下 0 条", self.edits(self.d / "改.md").stdout)
+        # 没归类时统计退出 1
+        r = self.edits()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("还没归类 2 条", r.stdout)
+        rows[0].update(kind="译文问题", category="A5", severity="P1")
+        rows[1].update(kind="用户偏好")
+        (self.d / "user_edits.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+        r = self.edits()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("译文问题 1 条", r.stdout)
+        self.assertIn("落在审校没提过成立意见的块上：1 条", r.stdout)
+        self.assertIn("Accuracy 1", r.stdout)
+
+    def test_bad_record(self):
+        (self.d / "user_edits.jsonl").write_text(json.dumps({"ids": ["ch02-b0001"], "before": "a", "after": "b", "kind": "译文问题"}) + "\n", encoding="utf-8")
+        r = self.edits()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("要填 category 和 severity", r.stderr)
+        (self.d / "user_edits.jsonl").write_text(json.dumps({"ids": ["ch02-b0001"], "before": "a", "after": "b", "kind": "不喜欢"}) + "\n", encoding="utf-8")
+        self.assertIn("可用值", self.edits().stderr)
+
+    def test_unchanged(self):
+        (self.d / "原样.md").write_text("\n\n".join(self.zh), encoding="utf-8")
+        self.assertIn("改过 0 处", self.edits(self.d / "原样.md").stdout)
+        self.assertIn("还没有记录", self.edits().stdout)
+
+
 class Regression(Base):
     """evals/regression 的两个脚本：把错误植入样本，再拿审校记录和答案表比对。"""
     SEEDS = [

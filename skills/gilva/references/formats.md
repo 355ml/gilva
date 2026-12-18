@@ -55,6 +55,7 @@
   waivers.jsonl                        机械检查豁免
   check_config.json                    机械检查的本书设置（长度基线、限定语词表、备注字样）
   editor_responses.jsonl               编辑意见处理
+  user_edits.jsonl                     用户交付后自己改动的记录
   proof_issues.jsonl                   校样问题单
 ```
 
@@ -149,3 +150,11 @@
 ```json
 {"length_baseline": 1.6, "limiters": {"may": ["可能", "也许"]}, "work_notes": ["待核对", "底本"]}
 ```
+
+用户交付后的改动（`user_edits.jsonl`，每行一条，由 `edits.py` 追加，后四个字段由你填）：
+
+```json
+{"ids": ["ch03-b0012"], "before": "交付时的译文", "after": "用户改成的样子", "version": "v1", "date": "2026-01-01", "kind": "译文问题", "category": "A5", "severity": "P2", "reason": "原文是 insist on，原译读成了“坚持”"}
+```
+
+`ids` 通常只有一块；连着改了几块又分不清边界的，几块合成一条。`after` 为空表示这一块被删掉了。`kind` 取值：译文问题、用户偏好、其他；判为译文问题时 `category` 和 `severity` 必填。
