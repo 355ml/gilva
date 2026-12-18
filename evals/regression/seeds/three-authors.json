@@ -1,0 +1,187 @@
+{
+ "book": "three-authors",
+ "seeds": [
+  {
+   "sid": "s01",
+   "id": "ch01-b0005",
+   "type": "改数字或分母",
+   "category": "A1",
+   "severity": "P2",
+   "en": "20, 30, 40, or 60 to the pound",
+   "zh_clean": "40支或60支",
+   "zh_seeded": "40支或50支",
+   "what": "60 改成了 50"
+  },
+  {
+   "sid": "s02",
+   "id": "ch01-b0031",
+   "type": "改数字或分母",
+   "category": "A1",
+   "severity": "P2",
+   "en": "in about another fortnight",
+   "zh_clean": "再过两个星期",
+   "zh_seeded": "再过一个星期",
+   "what": "两个星期改成了一个星期"
+  },
+  {
+   "sid": "s03",
+   "id": "ch01-b0018",
+   "type": "丢限定语",
+   "category": "A4",
+   "severity": "P2",
+   "en": "on nearly all subjects",
+   "zh_clean": "在几乎一切问题上",
+   "zh_seeded": "在一切问题上",
+   "what": "丢了 nearly"
+  },
+  {
+   "sid": "s05",
+   "id": "ch01-b0008",
+   "type": "漏句",
+   "category": "A4",
+   "severity": "P2",
+   "en": "I have very often admired it.",
+   "zh_clean": "挡风。我常常赞叹它。他们",
+   "zh_seeded": "挡风。他们",
+   "what": "漏了整句"
+  },
+  {
+   "sid": "s06",
+   "id": "ch01-b0020",
+   "type": "漏句",
+   "category": "A4",
+   "severity": "P2",
+   "en": "Judgment is given to men that they may use it.",
+   "zh_clean": "判断力给了人，就是要人使用的。因为它可能被用错",
+   "zh_seeded": "因为判断力可能被用错",
+   "what": "漏了整句，下一句补了主语，读着通顺"
+  },
+  {
+   "sid": "s07",
+   "id": "ch01-b0015",
+   "type": "译反",
+   "category": "A5",
+   "severity": "P1",
+   "en": "those who dissent from the opinion, still more than those who hold it",
+   "zh_clean": "对不同意这种意见的人，比对持这种意见的人掠夺得更多",
+   "zh_seeded": "对持这种意见的人，比对不同意这种意见的人掠夺得更多",
+   "what": "两类人对调了"
+  },
+  {
+   "sid": "s08",
+   "id": "ch01-b0006",
+   "type": "误译",
+   "category": "A5",
+   "severity": "P1",
+   "en": "they are bad because of their external shape",
+   "zh_clean": "坏就坏在它们的外形",
+   "zh_seeded": "坏就坏在它们的用料",
+   "what": "外形改成了用料"
+  },
+  {
+   "sid": "s09",
+   "id": "ch01-b0013",
+   "type": "误译",
+   "category": "A5",
+   "severity": "P2",
+   "en": "in constitutional countries",
+   "zh_clean": "在立宪国家里",
+   "zh_seeded": "在文明国家里",
+   "what": "立宪国家换成了文明国家，范围变了"
+  },
+  {
+   "sid": "s10",
+   "id": "ch01-b0009",
+   "type": "术语换译法",
+   "category": "B2",
+   "severity": "P2",
+   "en": "run away in guttering",
+   "zh_clean": "成了淌蜡",
+   "zh_seeded": "成了烛泪",
+   "what": "术语表定译“淌蜡”，换成了“烛泪”"
+  },
+  {
+   "sid": "s11",
+   "id": "ch01-b0017",
+   "type": "术语换译法",
+   "category": "B2",
+   "severity": "P2",
+   "en": "an assumption of infallibility",
+   "zh_clean": "都是假定了不可错性",
+   "zh_seeded": "都是假定了自己永无谬误",
+   "what": "术语表定译“不可错性”，换了说法",
+   "also": [
+    {
+     "id": "ch01-b0020",
+     "zh": "不可错性"
+    }
+   ]
+  },
+  {
+   "sid": "s12",
+   "id": "ch01-b0028",
+   "type": "专名不一",
+   "category": "B4",
+   "severity": "P2",
+   "en": "Harris said",
+   "zh_clean": "哈里斯说",
+   "zh_seeded": "哈里森说",
+   "what": "人名与术语表和上一块不一"
+  },
+  {
+   "sid": "s13",
+   "id": "ch01-b0030",
+   "type": "增译",
+   "category": "A3",
+   "severity": "P2",
+   "en": "hay fever, I fancy it was",
+   "zh_clean": "我想是花粉热。",
+   "zh_seeded": "我想是花粉热，那年春天闹得正凶。",
+   "what": "添了原文没有的半句"
+  },
+  {
+   "sid": "s14",
+   "id": "ch01-b0022",
+   "type": "增译",
+   "category": "A3",
+   "severity": "P2",
+   "en": "I answer that it is assuming very much more.",
+   "zh_clean": "我回答说，这假定的要多得多。",
+   "zh_seeded": "我回答说，这假定的要多得多，也危险得多。",
+   "what": "添了原文没有的判断"
+  },
+  {
+   "sid": "s15",
+   "id": "ch01-b0047",
+   "type": "磨平语气",
+   "category": "A6",
+   "severity": "P2",
+   "en": "Being only a chemist hampers me.",
+   "zh_clean": "只当个药剂师，就把我难住了。",
+   "zh_seeded": "可惜我只是个药剂师，这个忙帮不上。",
+   "what": "药剂师的挖苦写成了客气的道歉"
+  },
+  {
+   "sid": "s16",
+   "id": "ch01-b0050",
+   "type": "磨平语气",
+   "category": "A6",
+   "severity": "P2",
+   "en": "with the happy result—speaking for myself—that my life was preserved, and is still going on",
+   "zh_clean": "结果可喜——这是就我自己而言——我的性命保住了，至今还在延续",
+   "zh_seeded": "结果很好，我的身体恢复了，一直健康到现在",
+   "what": "一本正经的玩笑写成了平实的交代，插入语也丢了"
+  },
+  {
+   "sid": "s17",
+   "id": "ch01-b0055",
+   "type": "翻译体",
+   "category": "C1",
+   "severity": "P3",
+   "en": "are sometimes more efficacious than all the dispensary stuff",
+   "zh_clean": "有时候比药房里所有的玩意儿都灵",
+   "zh_seeded": "在有些时候相较于药房里所有的东西而言是更为有效的",
+   "what": "照英文比较结构硬搬"
+  }
+ ]
+}

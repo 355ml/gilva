@@ -1,0 +1,12 @@
+{"id": "ch01-b0002", "en": "departments of philosophy", "zh": "哲学各个门类", "reason": "法拉第说的 philosophy 即自然哲学；术语表规定 natural philosophy 照译、不改成“科学”，这里同理保留“哲学”，b0003 的 philosophically、b0011 的 philosophers 也照此译作“合乎哲学”“哲学家”。"}
+{"id": "ch01-b0007", "en": "light the top of the wick", "zh": "把灯芯的顶端点着", "reason": "这一句说的是油灯，按术语表 wick 的语境规则译“灯芯”；b0009 说蜡烛处译“烛芯”。机械检查报禁用译法，已申请豁免。"}
+{"id": "ch01-b0009", "en": "the fluid", "zh": "流体", "reason": "b0007 以 solid 与 fluid 对举，译“固体／流体”；b0009 的 fluid 沿用“流体”，不改“液体”，保持同一词根。"}
+{"id": "ch01-b0009", "en": "cup", "zh": "杯子", "reason": "法拉第的比喻兼术语，直译“杯子”，不改成“凹池”之类的解释性说法。"}
+{"id": "ch01-b0017", "en": "they are not infallible", "zh": "他们并非不会错", "reason": "按术语表语境规则：infallible 作谓语译“不会错”，名词 infallibility 译“不可错性”；fallible／fallibility 同理。"}
+{"id": "ch01-b0020", "en": "(such reasoners may say) / it may be said", "zh": "（这样推理的人可能会说）／有人可能会说", "reason": "b0020–b0021 是密尔转述的反对意见，保留两处插入语，让读者看得出不是作者自己的主张；may 译出。"}
+{"id": "ch01-b0031", "en": "in a modified form", "zh": "一种减轻了的类型", "reason": "医学旧用法里 modified 指症状减轻的变型，上下文是“因此还能活好些年”，取“减轻”义。"}
+{"id": "ch01-b0033", "en": "walk the hospitals … walk round me", "zh": "“走医院”……绕着我走一圈", "reason": "walk the hospitals 是医学生到医院见习的旧说法，下句拿 walk 作文章。译成带引号的“走医院”，保住两个“走”的呼应；守则规定译者不自行加注。"}
+{"id": "ch01-b0036", "en": "What a doctor wants is practice", "zh": "医生需要的是练手的机会", "reason": "practice 兼有“行医业务”和“练习”两义，中文无法双关，取“练手”保住荒唐的口气。"}
+{"id": "ch01-b0041", "en": "he opened me and looked down me", "zh": "他把我打开，朝我里面往下瞧了瞧", "reason": "原文故意把人说成物件，照字面译，不补成“让我张开嘴”。"}
+{"id": "ch01-b0049", "en": "1 ten-mile walk … 1 bed at 11 sharp", "zh": "步行10英里，1次……上床，1次", "reason": "处方把散步和睡觉也按药量开，保留每项前的“1”；英制单位按守则不换算。"}
+{"id": "ch01", "en": "；", "zh": "；", "reason": "机械检查报中文分号多于原文（48 比 40）。原文用冒号或逗号、初稿译成分号的9处已改成句号或逗号（b0002、b0008、b0015、b0018 两处、b0021 两处、b0022、b0024），现为39个。"}

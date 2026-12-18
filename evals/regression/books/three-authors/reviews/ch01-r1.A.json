@@ -1,0 +1,367 @@
+[
+ {
+  "id": "ch01-b0001",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0002",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0003",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0004",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0004-A-1",
+    "category": "A5",
+    "severity": "P3",
+    "en_quote": "they make splinters of it, and torches",
+    "zh_quote": "人们把它劈成细条，做成火把",
+    "problem": "原文是两样东西并列：劈成引火照明用的细条（splinters），又做成火把（torches）。译文读成先劈成细条、再把细条做成火把，少了一样用途。",
+    "direction": "写成并列的两种用法，如“劈成细条来点，也拿它做火把”。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0005",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0005-A-1",
+    "category": "B1",
+    "severity": "P2",
+    "en_quote": "They have been replaced since then by the steel-mill",
+    "zh_quote": "这种蜡烛先是被钢轮打火器取代",
+    "problem": "steel-mill 是早期矿井里靠钢轮擦燧石迸出火星来照明的器具，是照明用具，不是点火用具。“打火器”让读者以为是点火的东西，接不上“取代蜡烛”这层意思。术语表未收此词。",
+    "direction": "换成能看出用于照明的说法（如“钢轮火花灯”一类），写进术语候选交统筹定名，是否加注由统筹定。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0006",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0007",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0008",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0009",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0010",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0011",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0012",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0013",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0013-A-1",
+    "category": "A5",
+    "severity": "P3",
+    "en_quote": "it need not be specially insisted on in this place",
+    "zh_quote": "这里不必特别坚持",
+    "problem": "insist on 在这里是“着重申说、多费笔墨”的意思，不是“坚持（某主张）”。“不必特别坚持”读起来像作者对这一点不那么坚持，意思偏了。",
+    "direction": "改为“着重申说”“多加强调”一类。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0014",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0015",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0016",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0017",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0018",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0018-A-1",
+    "category": "A5",
+    "severity": "P2",
+    "en_quote": "Unfortunately for the good sense of mankind",
+    "zh_quote": "对人类的良知来说不幸的是",
+    "problem": "good sense 指明智、健全的判断力，不是道德意义上的“良知”（conscience）。本节后文另有 conscientious/conscientiousness（译作“良心”），“良知”会让读者把两者混为一谈。",
+    "direction": "改为“明智”“健全的判断力”一类，与后文的“良心”分开。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0019",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0020",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0021",
+  "result": "存疑",
+  "findings": [
+   {
+    "fid": "ch01-b0021-A-1",
+    "category": "A2",
+    "severity": "P3",
+    "en_quote": "Let us take care, it may be said, not to make the same mistake: but governments and nations have made mistakes in other things",
+    "zh_quote": "有人可能会说，我们要当心，不要犯同样的错误。但是政府和国家在别的事情上也犯过错",
+    "problem": "整段都是作者转述的反对者的话，原文用冒号把“but”之后的内容连在“it may be said”之下。译文在此处断成句号，“但是”起头的后半段可能被读成作者本人的反驳，转述的边界要到下一块“我回答说”才清楚。拿不准是否足以造成误读。",
+    "direction": "考虑不断句，或在后文补一处“他们会说”之类的提示，让整段都看得出是反对者的话。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0022",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0023",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0024",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0024-A-1",
+    "category": "A5",
+    "severity": "P3",
+    "en_quote": "kept constantly at hand",
+    "zh_quote": "经常备在手边",
+    "problem": "constantly 是“始终、时刻”，译成“经常”变弱了：原文的条件是纠正手段一直在手边，不是多数时候在。",
+    "direction": "改为“始终”“时刻”。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0025",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0026",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0027",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0028",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0029",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0030",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0031",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0031-A-1",
+    "category": "A5",
+    "severity": "P3",
+    "en_quote": "learnt that I was sickening for it",
+    "zh_quote": "得知我正在发病",
+    "problem": "sicken for 是“正在酿病、快要发作”，尚未真正发病，所以后面才说急性期还要两个星期。“正在发病”与后半句的“急性期……就要开始”接不上，也削弱了这处笑点。",
+    "direction": "改为“正在酿着这病”“眼看就要发作”一类。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0032",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0033",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0034",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0035",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0036",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0036-A-1",
+    "category": "A5",
+    "severity": "P3",
+    "en_quote": "seventeen hundred of your ordinary, commonplace patients",
+    "zh_quote": "1700个你们那种普普通通、每人只有一两种病的寻常病人",
+    "problem": "your ordinary 里的 your 是口语里的泛指（“那种常见的”），并不指向某个听话人；这句是“我”自己心里说的话。“你们那种”凭空多出一个说话对象。",
+    "direction": "去掉“你们”，写成“那种普普通通的……寻常病人”。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0037",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0038",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0039",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0040",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0041",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0042",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0043",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0044",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0045",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0046",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0047",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0048",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0049",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0050",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0051",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0052",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0053",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0054",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0054-A-1",
+    "category": "A5",
+    "severity": "P3",
+    "en_quote": "I have known one clump on the head have more effect upon my liver",
+    "zh_quote": "我知道，从前脑袋上挨一巴掌，对我的肝起的作用",
+    "problem": "I have known … 是“我亲身经历过、有过这样的事”，不是“我知道”。译成“我知道”把亲历的口气写成了陈述一个认识。",
+    "direction": "改为“我就有过这样的事”“我亲身领教过”一类。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0055",
+  "result": "无问题",
+  "findings": []
+ }
+]

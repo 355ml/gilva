@@ -1,0 +1,5 @@
+{"id": "ch01-b0032", "type": "存疑", "en_quote": "every other known malady in the pharmacology", "problem": "疾病不在 pharmacology（药理学）里，应是叙述者信口误用，属于幽默的一部分，不是排印错误。正文照译“药理学”，未加注。", "handling": "交统筹"}
+{"id": "ch01-b0005", "type": "待查专名", "en_quote": "steel-mill", "problem": "矿用钢轮打火照明器具，没有查到通行中文名，用临时译法“钢轮打火器”。", "handling": "待查"}
+{"id": "ch01-b0028", "type": "待查专名", "en_quote": "patent liver-pill / patent medicine", "problem": "十九世纪英国的 patent medicine 与今天的“专利药”含义不同，“专利药”可能让读者误解；候选还有“成药”“秘方成药”。", "handling": "交统筹"}
+{"id": "ch01-b0019", "type": "存疑", "en_quote": "a Buddhist or a Confucian in Pekin", "problem": "Confucian 译“儒教徒”还是“儒家信徒”未定；Pekin 按术语表作“北京”。", "handling": "交统筹"}
+{"id": "ch01", "type": "查证范围", "en_quote": "", "problem": "本次只在术语在线上实际查了 steel mill、costermonger、patent medicine 三个词，都没有对应词条；其余新术语（bogwood、mauve、magenta、lamp-glass、co-operative stores 等）没有联网查证，全部标“待定”。", "handling": "待查"}

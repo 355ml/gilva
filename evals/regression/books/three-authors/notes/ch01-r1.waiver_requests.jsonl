@@ -1,0 +1,8 @@
+{"id": "ch01-b0006", "check": "限定语", "snippet": "most", "verdict": "合理", "reason": "most beautifully shaped 的 most 是程度副词，不是数量限定，已译“美极了”", "date": "2026-12-18", "zh_hash": "53b9ba93b1bd"}
+{"id": "ch01-b0007", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about the burning of a candle / about a candle 的 about 是介词“关于”，不是“大约”", "date": "2026-12-18", "zh_hash": "dff90f0848c9"}
+{"id": "ch01-b0007", "check": "术语", "snippet": "wick 用了禁用译法“灯芯”，应为“烛芯”", "verdict": "合理", "reason": "这一句说的是油灯（lamp），术语表语境规则写明说油灯时译“灯芯”，不受禁用限制", "date": "2026-12-18", "zh_hash": "dff90f0848c9"}
+{"id": "ch01-b0024", "check": "限定语", "snippet": "some", "verdict": "合理", "reason": "make some approach to knowing 已译“多少接近于了解”，“多少”对应 some", "date": "2026-12-18", "zh_hash": "f58a388be9e4"}
+{"id": "ch01-b0028", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "nervous about it 的 about 是介词，已译“为此”", "date": "2026-12-18", "zh_hash": "d696672afe2f"}
+{"id": "ch01-b0032", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "hurt about this 的 about 是介词，已译“为此”", "date": "2026-12-18", "zh_hash": "a7b3e1039631"}
+{"id": "ch01-b0036", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "talks about the weather 的 about 是介词，已译“聊聊天气”", "date": "2026-12-18", "zh_hash": "519b248bdbf7"}
+{"id": "ch01-b0054", "check": "限定语", "snippet": "may", "verdict": "合理", "reason": "strange as it may appear 是让步套语，已译“说来也怪”，may 不表示对主张的把握程度", "date": "2026-12-18", "zh_hash": "b8a490d9179d"}

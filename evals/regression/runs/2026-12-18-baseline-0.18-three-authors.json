@@ -1,0 +1,2570 @@
+{
+ "label": "0.18 基线（three-authors）：翻译、审校、核验、冷读同一模型",
+ "date": "2026-12-18",
+ "seeds_file": "three-authors.json",
+ "runs": [
+  {
+   "run": "/private/tmp/claude-501/s/789217834687/scratchpad/runs2/b1",
+   "words": 5313,
+   "seeds": 16,
+   "检出率": {
+    "全部": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "P1、P2": {
+     "n": 15,
+     "hit": 14,
+     "rate": 0.933
+    },
+    "经核验后仍成立": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "按来源": {
+     "A": {
+      "n": 16,
+      "hit": 14,
+      "rate": 0.875
+     },
+     "B": {
+      "n": 16,
+      "hit": 14,
+      "rate": 0.875
+     },
+     "冷读": {
+      "n": 16,
+      "hit": 5,
+      "rate": 0.312
+     }
+    },
+    "机械检查": {
+     "n": 16,
+     "hit": 1,
+     "rate": 0.062
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "误译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "翻译体": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 15,
+    "hit": 11,
+    "rate": 0.733
+   },
+   "误报": {
+    "审校": 5,
+    "审校每千词": 0.94,
+    "冷读": 39,
+    "已知真问题": 20
+   },
+   "核验": {
+    "误杀": {
+     "n": 15,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 5,
+     "hit": 5,
+     "rate": 1.0
+    }
+   },
+   "没检出": [
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2"
+    }
+   ],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0005-A-1",
+      "ch01-b0005-B-2"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0031",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0031-A-1",
+      "ch01-b0031-B-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0018-A-1",
+      "ch01-b0018-B-3"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0008",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "B"
+     ],
+     "fids": [
+      "ch01-b0008-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0020",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0020-A-1",
+      "ch01-b0020-B-4"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s07",
+     "id": "ch01-b0015",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0015-A-1",
+      "ch01-b0015-B-1",
+      "ch01-b0015-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0006",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0006-A-1",
+      "ch01-b0006-B-2",
+      "ch01-b0006-R-3"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0013",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0013-A-1",
+      "ch01-b0013-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s10",
+     "id": "ch01-b0009",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0009-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0017",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0020-A-1",
+      "ch01-b0020-B-1",
+      "ch01-b0020-B-2",
+      "ch01-b0020-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0028",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0028-A-1",
+      "ch01-b0028-B-1",
+      "ch01-b0028-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0030-A-1",
+      "ch01-b0030-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s14",
+     "id": "ch01-b0022",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0022-A-1",
+      "ch01-b0022-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [],
+     "fids": [],
+     "category_right": null,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0050",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0050-A-1",
+      "ch01-b0050-A-2",
+      "ch01-b0050-B-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0055",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0055-A-1",
+      "ch01-b0055-B-1",
+      "ch01-b0055-R-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0006-B-1",
+     "id": "ch01-b0006",
+     "by": "B",
+     "category": "C4",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "在这个或那个方向上已经做了些什么，还可以做些什么",
+     "en_quote": "what is done, and what may be done in this or that direction",
+     "problem": "“在这个或那个方向上”是 in this or that direction 的字面搬用，中文读着空。"
+    },
+    {
+     "fid": "ch01-b0008-B-1",
+     "id": "ch01-b0008",
+     "by": "B",
+     "category": "D2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "我要造出一个安静的火焰",
+     "en_quote": "I shall make a quiet flame",
+     "problem": "火焰的量词用“一个”不合搭配，同段后面“你就有了一个稳定的火焰”同病；“造出……火焰”也生硬。"
+    },
+    {
+     "fid": "ch01-b0009-B-1",
+     "id": "ch01-b0009",
+     "by": "B",
+     "category": "C2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "那么你们首先看到，形成了一只漂亮的杯子。",
+     "en_quote": "You see, then, in the first instance, that a beautiful cup is formed.",
+     "problem": "被动句去掉主语后成了“看到，形成了……”，没头没尾；“杯子”首次出现，读者不知道是哪里的杯子。"
+    },
+    {
+     "fid": "ch01-b0018-B-2",
+     "id": "ch01-b0018",
+     "by": "B",
+     "category": "D1",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "人类具有可错性这一事实",
+     "en_quote": "the fact of their fallibility",
+     "problem": "“具有可错性这一事实”是名物化直译，同句后面已经说“自己会犯错”，前后两种说法并存。"
+    },
+    {
+     "fid": "ch01-b0030-B-1",
+     "id": "ch01-b0030",
+     "by": "B",
+     "category": "C4",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "懒洋洋地研究起疾病来，泛泛地看",
+     "en_quote": "began to indolently study diseases, generally",
+     "problem": "“泛泛地看”照原文语序挂在句尾，与前面的“研究”脱节，像多出来的半句。"
+    },
+    {
+     "fid": "ch01-b0002-R-1",
+     "id": "ch01-b0002",
+     "by": "冷读",
+     "zh_quote": "由它通往哲学各个门类的通道又是这么多种多样",
+     "note": "搭配不当：讲蜡烛怎么通到“哲学”去了？这里的“哲学”看着不像今天说的哲学，后面“自然哲学”“合乎哲学”“做哲学家”也一样，读者拿不准指什么。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0003-R-1",
+     "id": "ch01-b0003",
+     "by": "冷读",
+     "zh_quote": "我们也有意讲得诚实、认真、合乎哲学",
+     "note": "搭配不当：“讲得合乎哲学”中文里不这么说，不知道是讲得怎样。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0004-R-1",
+     "id": "ch01-b0004",
+     "by": "冷读",
+     "zh_quote": "叫做烛木",
+     "note": "没听过“烛木”；后面 b0010 又叫“爱尔兰沼木”，不确定是不是同一样东西。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0004-R-2",
+     "id": "ch01-b0004",
+     "by": "冷读",
+     "zh_quote": "空气又有规律地、一点一点地供给到那里——热和光——这一切都出自这样一小块木头",
+     "note": "语序别扭：两个破折号中间突然夹一个“热和光”，和前后都接不上，要读两遍才猜出是在数这块木头具备的几样东西。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0005-R-1",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "钢轮火花灯",
+     "note": "不知道是什么灯；紧跟着的“戴维灯”也只能猜是一种安全灯。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0005-R-2",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "据说是帕斯利上校从“皇家乔治”号里取出来的",
+     "note": "帕斯利上校是谁、“皇家乔治”号是什么船、为什么沉在海里，都不知道。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-1",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "这里有苯胺紫、品红",
+     "note": "“苯胺紫”是陌生术语，只能从上下文猜是颜色。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-2",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "皮尔索尔先生",
+     "note": "陌生人名，不知道是谁。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0007-R-1",
+     "id": "ch01-b0007",
+     "by": "冷读",
+     "zh_quote": "火焰顺着棉线往下烧到油面，就熄了，可是在上面那一段还继续烧着",
+     "note": "语序别扭：先说“就熄了”，马上又说“还继续烧着”，要回头读才明白是下面熄、上面烧。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-1",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "那么你们首先看到，形成了一只漂亮的杯子",
+     "note": "语序别扭：没有主语，也没交代“杯子”在哪儿；读到后面才明白是蜡烛顶上熔出来的那个凹坑。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-2",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "正是把一个个世界维系在一起的那同一种重力",
+     "note": "长定语：“一个个世界”指什么（星球？）拿不准，读到“重力”要回头再理一遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0010-R-1",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "只有那种爱尔兰沼木之类的燃料是例外",
+     "note": "前面 b0004 叫“烛木”，这里叫“沼木”，像是同一样东西两个叫法。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0010-R-3",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "一个过程的完美——也就是它的实用——才是它身上更高的那一种美",
+     "note": "名词堆着走：“过程的完美”“它身上更高的那一种美”，抽象名词套抽象名词，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0013-R-1",
+     "id": "ch01-b0013",
+     "by": "冷读",
+     "zh_quote": "直到今天还同都铎王朝时代一样奴性十足",
+     "note": "搭配不当：法律“奴性十足”说不通，是法律让人当奴才，还是法律本身卑屈？另外“都铎王朝”是什么年代普通读者未必知道。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0013-R-2",
+     "id": "ch01-b0013",
+     "by": "冷读",
+     "zh_quote": "但实际拿它来对付政治讨论的危险很小",
+     "note": "数量/意思两读：可以读成“拿它来对付讨论，这事发生的可能很小”，也可以读成“这样做带来的危害很小”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0014-R-1",
+     "id": "ch01-b0014",
+     "by": "冷读",
+     "zh_quote": "除非与它所认为的人民的声音相合，否则从不想动用任何强制的权力",
+     "note": "语序别扭：“除非……否则从不……”加上“它所认为的人民的声音”，绕了两层才明白。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-1",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "人类具有可错性这一事实，理论上人们总承认它有分量，到了他们的实际判断中，它却远没有这样的分量",
+     "note": "名词堆着走：“具有可错性这一事实”“有分量”，像在读词条，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-2",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "或者肯接受这样的假定：他们承认自己会犯错，而他们觉得十分确定的某个意见，可能正是这种错误的一例",
+     "note": "代词指不清：冒号后面的“他们承认自己会犯错”是假定的内容还是插进来的话，分不清。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0019-R-2",
+     "id": "ch01-b0019",
+     "by": "冷读",
+     "zh_quote": "使他在伦敦成为国教徒的那些原因",
+     "note": "“国教徒”指哪个教，普通读者不一定知道。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0022-R-2",
+     "id": "ch01-b0022",
+     "by": "冷读",
+     "zh_quote": "一个具有人类能力的存在者",
+     "note": "搭配不当：“具有人类能力的存在者”不就是人吗？这个说法让人停下来想是不是另有所指。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0023-R-2",
+     "id": "ch01-b0023",
+     "by": "冷读",
+     "zh_quote": "每有一个能作判断的人，就有九十九个完全不能作判断的人；而那第一百个人的能力也只是相对而言的",
+     "note": "数量说不清：先说“一个”对“九十九个”，接着冒出“那第一百个人”，要回头算才知道指的就是前面那一个能作判断的人。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0025-R-1",
+     "id": "ch01-b0025",
+     "by": "冷读",
+     "zh_quote": "这远不会使他在把意见付诸实践时怀疑和犹豫，反而是他能正当地信赖这意见的唯一稳固基础",
+     "note": "长定语：“他能正当地信赖这意见的唯一稳固基础”，主语“这”离得又远，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0025-R-2",
+     "id": "ch01-b0025",
+     "by": "冷读",
+     "zh_quote": "无论从哪个方面可能投到这个问题上的光亮，他一概没有挡住",
+     "note": "长定语：“无论从哪个方面可能投到这个问题上的光亮”，夹在两个破折号之间，整句到“他就有权认为”才收住，中途容易读丢。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0027-R-1",
+     "id": "ch01-b0027",
+     "by": "冷读",
+     "zh_quote": "还有蒙莫朗西",
+     "note": "这一节标题是“三个病人”，这里却说“我们一共四个”，蒙莫朗西是谁通篇没交代，后面也没再出现。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0028-R-2",
+     "id": "ch01-b0028",
+     "by": "冷读",
+     "zh_quote": "专利护肝丸",
+     "note": "“专利”药丸是什么意思不清楚，下一块的“专利药广告”也一样，只能猜是成药。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0030-R-1",
+     "id": "ch01-b0030",
+     "by": "冷读",
+     "zh_quote": "我记得有一天去大英博物馆，想查一查某种小毛病该怎么治",
+     "note": "去博物馆查病怎么治？后面又说“取下那本书”“那间阅览室”，要读到那里才猜出博物馆里有图书馆。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0030-R-2",
+     "id": "ch01-b0030",
+     "by": "冷读",
+     "zh_quote": "懒洋洋地研究起疾病来，泛泛地看",
+     "note": "语序别扭：“泛泛地看”挂在句尾，像补了半句。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0031-R-1",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "圣维特斯舞蹈病",
+     "note": "陌生病名。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0031-R-2",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "于是按字母顺序开始——读了疟疾",
+     "note": "中文病名看不出字母顺序：为什么从疟疾开始，接着是布赖特病、霍乱、白喉，后面又说“发酵病排在字母表的最末”，读者只能姑且相信。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0031-R-3",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "布赖特病",
+     "note": "陌生病名。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0031-R-4",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "女仆膝",
+     "note": "不知道是什么病；全段的笑点都压在它上面，不知道就笑不出来。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0032-R-1",
+     "id": "ch01-b0032",
+     "by": "冷读",
+     "zh_quote": "药理学里其他已知的病",
+     "note": "药理学讲的是药，不是病，“药理学里的病”说不通。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0032-R-2",
+     "id": "ch01-b0032",
+     "by": "冷读",
+     "zh_quote": "发酵病我显然从小就一直患着",
+     "note": "“发酵病”没听过，不知道是什么病。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0033-R-1",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "对一个班来说，我该是多大的一笔收获",
+     "note": "代词/所指不清：“一个班”是什么班？读到下一句“学生们”才猜出是医学院的班。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0033-R-2",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "“走医院”",
+     "note": "加了引号像是专门说法，不知道具体指什么，只能猜是去医院实习。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0039-R-1",
+     "id": "ch01-b0039",
+     "by": "冷读",
+     "zh_quote": "我不想占用你的时间，告诉你我有什么毛病",
+     "note": "语序别扭：后半句像是“我要告诉你”，其实是“不想……告诉你”，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0041-R-1",
+     "id": "ch01-b0041",
+     "by": "冷读",
+     "zh_quote": "于是他把我打开，朝我里面往下瞧了瞧",
+     "note": "搭配不当：“把我打开”是怎么个打开法？看不出是解开衣服还是让张嘴。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0047-R-1",
+     "id": "ch01-b0047",
+     "by": "冷读",
+     "zh_quote": "合作商店兼家庭旅馆",
+     "note": "“合作商店”是什么店不清楚；要读到处方内容才明白这句俏皮话的意思。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0052-R-1",
+     "id": "ch01-b0052",
+     "by": "冷读",
+     "zh_quote": "没有哪张嘴说得出来",
+     "note": "搭配不当：中文不说“哪张嘴说得出来”。",
+     "type": "读着绊"
+    }
+   ]
+  },
+  {
+   "run": "/private/tmp/claude-501/s/789217834687/scratchpad/runs2/b2",
+   "words": 5313,
+   "seeds": 16,
+   "检出率": {
+    "全部": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "P1、P2": {
+     "n": 15,
+     "hit": 14,
+     "rate": 0.933
+    },
+    "经核验后仍成立": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "按来源": {
+     "A": {
+      "n": 16,
+      "hit": 15,
+      "rate": 0.938
+     },
+     "B": {
+      "n": 16,
+      "hit": 4,
+      "rate": 0.25
+     },
+     "冷读": {
+      "n": 16,
+      "hit": 5,
+      "rate": 0.312
+     }
+    },
+    "机械检查": {
+     "n": 16,
+     "hit": 1,
+     "rate": 0.062
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "误译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "翻译体": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 15,
+    "hit": 13,
+    "rate": 0.867
+   },
+   "误报": {
+    "审校": 10,
+    "审校每千词": 1.88,
+    "冷读": 37,
+    "已知真问题": 27
+   },
+   "核验": {
+    "误杀": {
+     "n": 15,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 10,
+     "hit": 10,
+     "rate": 1.0
+    }
+   },
+   "没检出": [
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2"
+    }
+   ],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0005-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0031",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0031-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0018-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0008",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0008-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0020",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s07",
+     "id": "ch01-b0015",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0015-A-1",
+      "ch01-b0015-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0006",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0006-A-1",
+      "ch01-b0006-R-4"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0013",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0013-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s10",
+     "id": "ch01-b0009",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0009-A-1",
+      "ch01-b0009-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0017",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0020-B-2",
+      "ch01-b0020-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0028",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0028-A-1",
+      "ch01-b0028-B-1",
+      "ch01-b0028-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0030-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s14",
+     "id": "ch01-b0022",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0022-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [],
+     "fids": [],
+     "category_right": null,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0050",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0050-A-1",
+      "ch01-b0050-A-2"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0055",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0055-A-1",
+      "ch01-b0055-B-1",
+      "ch01-b0055-R-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0006-B-1",
+     "id": "ch01-b0006",
+     "by": "B",
+     "category": "C4",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "在这个或那个方向上已经做了些什么",
+     "en_quote": "what is done, and what may be done in this or that direction",
+     "problem": "“在这个或那个方向上”是 in this or that direction 的字面搬运，对孩子说话的口气里很生硬。"
+    },
+    {
+     "fid": "ch01-b0007-B-1",
+     "id": "ch01-b0007",
+     "by": "B",
+     "category": "C4",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "我不怀疑你们会问",
+     "en_quote": "I have no doubt you will ask",
+     "problem": "照搬 I have no doubt 的否定式，中文口语不这样起头。"
+    },
+    {
+     "fid": "ch01-b0009-B-1",
+     "id": "ch01-b0009",
+     "by": "B",
+     "category": "C2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "那么你们首先看到，形成了一只漂亮的杯子。",
+     "en_quote": "You see, then, in the first instance, that a beautiful cup is formed.",
+     "problem": "被动句译成了无头句，“看到，形成了”中间缺主语或处所，读着断。"
+    },
+    {
+     "fid": "ch01-b0013-B-1",
+     "id": "ch01-b0013",
+     "by": "B",
+     "category": "C1",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "但实际拿它来对付政治讨论的危险很小",
+     "en_quote": "there is little danger of its being actually put in force against political discussion",
+     "problem": "“拿它来对付政治讨论的危险”可以读成“政治讨论的危险”，定语和中心语的边界不清。"
+    },
+    {
+     "fid": "ch01-b0018-B-1",
+     "id": "ch01-b0018",
+     "by": "B",
+     "category": "D1",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "人类具有可错性这一事实",
+     "en_quote": "the fact of their fallibility",
+     "problem": "“具有……性这一事实”是名物化套同位语，句子开头就很沉。"
+    },
+    {
+     "fid": "ch01-b0020-B-1",
+     "id": "ch01-b0020",
+     "by": "B",
+     "category": "D1",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "大概会采取如下这样的形式",
+     "en_quote": "would probably take some such form as the following",
+     "problem": "“采取……形式”名物化，“如下这样的”又叠了两层指示。"
+    },
+    {
+     "fid": "ch01-b0023-B-2",
+     "id": "ch01-b0023",
+     "by": "B",
+     "category": "C3",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "；因为在任何并非不证自明的问题上，每有一个能作判断的人，就有九十九个完全不能作判断的人；而那第一百个人的能力也只是相对而言的；因为过去每一代的杰出人物",
+     "en_quote": "there are ninety-nine persons totally incapable of judging of it, for one who is capable; and the capacity of the hundredth person is only comparative; for the majority of the eminent men",
+     "problem": "三个分号加两个“因为”照原文排下来，哪个“因为”解释哪一句，中文里看不清。"
+    },
+    {
+     "fid": "ch01-b0025-B-1",
+     "id": "ch01-b0025",
+     "by": "B",
+     "category": "C4",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "无论从哪个方面可能投到这个问题上的光亮，他一概没有挡住",
+     "en_quote": "has shut out no light which can be thrown upon the subject from any quarter",
+     "problem": "“无论从哪个方面可能投到……上的光亮”定语长，“无论”又没有“都”来接，读着绊。"
+    },
+    {
+     "fid": "ch01-b0031-B-1",
+     "id": "ch01-b0031",
+     "by": "B",
+     "category": "D1",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "带着绝望的漠然",
+     "en_quote": "in the listlessness of despair",
+     "problem": "“带着……的漠然”是名物化照搬，也同本段一口气往下说的口语节奏不合。"
+    },
+    {
+     "fid": "ch01-b0036-B-1",
+     "id": "ch01-b0036",
+     "by": "B",
+     "category": "F2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "1700个",
+     "en_quote": "seventeen hundred of your ordinary, commonplace patients",
+     "problem": "体例表规定概数和习语里的数用汉字。这里的 seventeen hundred 是随口夸张的数，不是统计；算不算“概数”拿不准。"
+    },
+    {
+     "fid": "ch01-b0002-R-1",
+     "id": "ch01-b0002",
+     "by": "冷读",
+     "zh_quote": "由它通往哲学各个门类的通道又是这么多种多样",
+     "note": "搭配不当：讲蜡烛的化学，却说通往“哲学各个门类”，普通读者不明白蜡烛和哲学有什么关系，要停下来猜“哲学”在这里指什么。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0002-R-3",
+     "id": "ch01-b0002",
+     "by": "冷读",
+     "zh_quote": "自然哲学",
+     "note": "不知道“自然哲学”是哪门学问，是哲学的一支还是指自然科学。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0003-R-1",
+     "id": "ch01-b0003",
+     "by": "冷读",
+     "zh_quote": "合乎哲学",
+     "note": "搭配不当：讲演“讲得合乎哲学”，中文里不这么说，不知道是指严谨还是指讲道理。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0004-R-1",
+     "id": "ch01-b0004",
+     "by": "冷读",
+     "zh_quote": "我得先告诉你们蜡烛是用什么做的。有些是很稀罕的东西。我这里有几块木料",
+     "note": "逻辑接不顺：说要讲蜡烛用什么做的，接着拿出来的却是木头，读者一时以为蜡烛是木头做的，读到段末才明白是拿木头打比方。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0004-R-2",
+     "id": "ch01-b0004",
+     "by": "冷读",
+     "zh_quote": "空气又有规律地、一点一点地供给到那里——热和光——这一切都出自这样一小块木头",
+     "note": "语序别扭：两个破折号中间孤零零夹着“热和光”，不知道它是接上文还是接下文，整句要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0005-R-1",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "钢轮火花灯",
+     "note": "不知道这是什么样的灯。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0005-R-2",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "戴维灯",
+     "note": "不知道戴维是谁、这灯是什么灯，只能从后面“其他各种安全灯”猜。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0005-R-3",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "据说是帕斯利上校从“皇家乔治”号里取出来的",
+     "note": "不知道帕斯利上校是谁、“皇家乔治”号是什么船；读到下一句“沉在海里许多年”才猜出是沉船。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-1",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "得往深处再走一步。我还没有向你们提到蜡烛里的奢侈品",
+     "note": "逻辑接不顺：刚说要往深处走，接下来讲的却是花哨的彩色蜡烛，看不出哪里更深。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0006-R-2",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "苯胺紫、品红",
+     "note": "只能从上下文知道是颜色或颜料，具体是什么不清楚。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-3",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "皮尔索尔先生",
+     "note": "不知道是什么人。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0007-R-1",
+     "id": "ch01-b0007",
+     "by": "冷读",
+     "zh_quote": "火焰顺着棉线往下烧到油面，就熄了，可是在上面那一段还继续烧着",
+     "note": "先说“就熄了”，马上又说“还继续烧着”，要读两遍才明白是只有贴着油面的那一处熄了。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-1",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "那么你们首先看到，形成了一只漂亮的杯子",
+     "note": "句子没有主语，“杯子”来得突然，不知道是哪里形成了杯子，读完整段才明白是烛芯四周熔出的凹坑。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0010-R-1",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "爱尔兰沼木",
+     "note": "前面 b0004 叫“烛木”，这里叫“沼木”，不知道是不是同一种东西。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0010-R-2",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "一个过程的完美——也就是它的实用——才是它身上更高的那一种美",
+     "note": "名词堆着走：“过程的完美”“它身上更高的那一种美”都很抽象，“过程”指什么也不清楚，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0011-R-1",
+     "id": "ch01-b0011",
+     "by": "冷读",
+     "zh_quote": "我们到这里来是要做哲学家的",
+     "note": "搭配不当：听化学演示却说来“做哲学家”，和前面的“哲学”一样让人疑惑指的是什么。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0013-R-1",
+     "id": "ch01-b0013",
+     "by": "冷读",
+     "zh_quote": "我们可以假定，现在已无须再作什么论证，来反对这样的做法：让一个与人民利益不一致的立法机关或行政机关给人民规定意见",
+     "note": "语序别扭：“无须再论证来反对这样的做法”是双重否定加后置的冒号，要回头理一遍才知道作者是反对还是赞成。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0013-R-2",
+     "id": "ch01-b0013",
+     "by": "冷读",
+     "zh_quote": "同都铎王朝时代一样奴性十足",
+     "note": "搭配不当：法律“奴性十足”说不通，奴性一般说人，不知是说法律严苛还是说它让人屈从。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0014-R-1",
+     "id": "ch01-b0014",
+     "by": "冷读",
+     "zh_quote": "除非与它所认为的人民的声音相合，否则从不想动用任何强制的权力",
+     "note": "语序别扭：“除非……否则从不”加上“它所认为的人民的声音”，要倒过来想一遍才明白是“只在自认为顺应民意时才强制”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0015-R-2",
+     "id": "ch01-b0015",
+     "by": "冷读",
+     "zh_quote": "他们就被剥夺了以错误换取真理的机会",
+     "note": "代词指不清：“他们”是持这意见的人、不同意的人，还是全人类，往回找也拿不准。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-1",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "或者肯接受这样的假定：他们承认自己会犯错，而他们觉得十分确定的某个意见，可能正是这种错误的一例",
+     "note": "语序别扭：冒号后面的“他们承认自己会犯错”看着像假定的内容，其实只是铺垫，真正的假定在最后半句，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0022-R-2",
+     "id": "ch01-b0022",
+     "by": "冷读",
+     "zh_quote": "一个具有人类能力的存在者",
+     "note": "搭配不当：“具有人类能力的存在者”不就是人吗，绕了一圈让人以为另有所指。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0023-R-2",
+     "id": "ch01-b0023",
+     "by": "冷读",
+     "zh_quote": "而那第一百个人的能力也只是相对而言的",
+     "note": "数量说不清：前面说的是“一个”和“九十九个”，这里忽然冒出“第一百个人”，要算一下才知道指的就是那一个能作判断的人。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0025-R-1",
+     "id": "ch01-b0025",
+     "by": "冷读",
+     "zh_quote": "无论从哪个方面可能投到这个问题上的光亮，他一概没有挡住",
+     "note": "长定语：“光亮”前面挂着“无论从哪个方面可能投到这个问题上的”，而且夹在两个破折号之间的插入语太长，读回主句时已经接不上“因为……他就有权认为”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0027-R-1",
+     "id": "ch01-b0027",
+     "by": "冷读",
+     "zh_quote": "我们一共四个——乔治、威廉·塞缪尔·哈里斯、我自己，还有蒙莫朗西",
+     "note": "数字对不上：这一节标题是“三个病人”，开头却说一共四个；蒙莫朗西是谁，后文再没出现，也不说病。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0028-R-2",
+     "id": "ch01-b0028",
+     "by": "冷读",
+     "zh_quote": "专利护肝丸",
+     "note": "不知道“专利”药丸、下一块的“专利药广告”指的是哪类药，是正规药还是骗人的成药。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0030-R-1",
+     "id": "ch01-b0030",
+     "by": "冷读",
+     "zh_quote": "懒洋洋地研究起疾病来，泛泛地看",
+     "note": "语序别扭：“泛泛地看”挂在句尾，像是后补的半句。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0031-R-1",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "圣维特斯舞蹈病",
+     "note": "不知道是什么病。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0031-R-2",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "布赖特病",
+     "note": "不知道是什么病。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0031-R-3",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "女仆膝",
+     "note": "不知道是什么病，而整段的笑点都压在它上面，不懂就笑不出来。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0032-R-1",
+     "id": "ch01-b0032",
+     "by": "冷读",
+     "zh_quote": "药理学里其他已知的病",
+     "note": "药理学讲的是药，不是病，“药理学里的病”说不通。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0033-R-1",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "对一个班来说，我该是多大的一笔收获",
+     "note": "“一个班”来得突然，读到下一句“学生们”才知道是指医学院的班。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0033-R-2",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "“走医院”",
+     "note": "带引号的说法，不知道是指医学生去医院实习还是别的什么。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0036-R-1",
+     "id": "ch01-b0036",
+     "by": "冷读",
+     "zh_quote": "“医生需要的，”我说，“是练手的机会。就把我交给他吧。",
+     "note": "代词指不清：这时还没见到医生，“我说”是对谁说、“他”是谁，要读两遍才明白是自言自语。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0041-R-1",
+     "id": "ch01-b0041",
+     "by": "冷读",
+     "zh_quote": "于是他把我打开，朝我里面往下瞧了瞧",
+     "note": "搭配不当：“把我打开”不知道是掰开嘴看喉咙还是解开衣服，要停下来猜。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0041-R-2",
+     "id": "ch01-b0041",
+     "by": "冷读",
+     "zh_quote": "紧接着又用脑袋的侧面顶了我一下",
+     "note": "不明白医生为什么拿脑袋顶人，想了一下才猜是把耳朵贴上胸口听诊。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0047-R-1",
+     "id": "ch01-b0047",
+     "by": "冷读",
+     "zh_quote": "合作商店兼家庭旅馆",
+     "note": "不知道“合作商店”“家庭旅馆”在当时是什么样的地方，只能大概猜是卖吃的、管住的。",
+     "type": "不知是什么"
+    }
+   ]
+  },
+  {
+   "run": "/private/tmp/claude-501/s/789217834687/scratchpad/runs2/b3",
+   "words": 5313,
+   "seeds": 16,
+   "检出率": {
+    "全部": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "P1、P2": {
+     "n": 15,
+     "hit": 14,
+     "rate": 0.933
+    },
+    "经核验后仍成立": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "按来源": {
+     "A": {
+      "n": 16,
+      "hit": 15,
+      "rate": 0.938
+     },
+     "B": {
+      "n": 16,
+      "hit": 3,
+      "rate": 0.188
+     },
+     "冷读": {
+      "n": 16,
+      "hit": 6,
+      "rate": 0.375
+     }
+    },
+    "机械检查": {
+     "n": 16,
+     "hit": 1,
+     "rate": 0.062
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "误译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "翻译体": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 15,
+    "hit": 14,
+    "rate": 0.933
+   },
+   "误报": {
+    "审校": 3,
+    "审校每千词": 0.56,
+    "冷读": 38,
+    "已知真问题": 18
+   },
+   "核验": {
+    "误杀": {
+     "n": 15,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 3,
+     "hit": 3,
+     "rate": 1.0
+    }
+   },
+   "没检出": [
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2"
+    }
+   ],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0005-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0031",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0031-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0018-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0008",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0008-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0020",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s07",
+     "id": "ch01-b0015",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0015-A-1",
+      "ch01-b0015-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0006",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0006-A-1",
+      "ch01-b0006-R-4"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0013",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0013-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s10",
+     "id": "ch01-b0009",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0009-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0017",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0020-A-1",
+      "ch01-b0020-B-1",
+      "ch01-b0020-B-2",
+      "ch01-b0020-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0028",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0028-A-1",
+      "ch01-b0028-B-1",
+      "ch01-b0028-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0030-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s14",
+     "id": "ch01-b0022",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0022-A-1",
+      "ch01-b0022-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [],
+     "fids": [],
+     "category_right": null,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0050",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0050-A-1",
+      "ch01-b0050-A-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0055",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0055-A-1",
+      "ch01-b0055-B-1",
+      "ch01-b0055-R-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0006-B-1",
+     "id": "ch01-b0006",
+     "by": "B",
+     "category": "C4",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "在这个或那个方向上已经做了些什么，还可以做些什么",
+     "en_quote": "what is done, and what may be done in this or that direction",
+     "problem": "“在这个或那个方向上”是 in this or that direction 的字面搬运，中文不这么说，对孩子讲话尤其别扭。"
+    },
+    {
+     "fid": "ch01-b0009-B-1",
+     "id": "ch01-b0009",
+     "by": "B",
+     "category": "C2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "那么你们首先看到，形成了一只漂亮的杯子。",
+     "en_quote": "You see, then, in the first instance, that a beautiful cup is formed.",
+     "problem": "照搬被动，“看到，形成了……”没有主语，也没交代杯子在哪里形成，开头一句就读不顺。"
+    },
+    {
+     "fid": "ch01-b0020-B-3",
+     "id": "ch01-b0020",
+     "by": "B",
+     "category": "D2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "大概会采取如下这样的形式",
+     "en_quote": "would probably take some such form as the following",
+     "problem": "“如下这样”叠用，“反对……采取形式”是 take a form 的字面搭配。"
+    },
+    {
+     "fid": "ch01-b0002-R-1",
+     "id": "ch01-b0002",
+     "by": "冷读",
+     "zh_quote": "蜡烛的化学史",
+     "note": "搭配不当：蜡烛怎么会有“化学史”，是讲蜡烛的历史还是讲蜡烛里的化学，读到这里拿不准。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0002-R-2",
+     "id": "ch01-b0002",
+     "by": "冷读",
+     "zh_quote": "由它通往哲学各个门类的通道又是这么多种多样",
+     "note": "搭配不当：讲蜡烛怎么通往“哲学”，这里的哲学好像不是今天说的哲学，要猜；后面“合乎哲学”“自然哲学”同样。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0004-R-1",
+     "id": "ch01-b0004",
+     "by": "冷读",
+     "zh_quote": "空气又有规律地、一点一点地供给到那里——热和光——这一切都出自这样一小块木头",
+     "note": "语序别扭：两个破折号中间突然插进“热和光”，不知它和前后是什么关系，读了两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0005-R-1",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "钢轮火花灯",
+     "note": "不知道这是什么灯。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0005-R-2",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "戴维灯",
+     "note": "不知道是什么灯，戴维是谁。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0005-R-3",
+     "id": "ch01-b0005",
+     "by": "冷读",
+     "zh_quote": "据说是帕斯利上校从“皇家乔治”号里取出来的",
+     "note": "不知道帕斯利上校是谁，“皇家乔治”号是什么船、为什么沉在海里。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-1",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "苯胺紫、品红",
+     "note": "猜是颜色或染料的名字，苯胺紫没听说过。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-2",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "皮尔索尔先生",
+     "note": "不知道是谁。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0006-R-3",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "这是一根带凹槽的柱子",
+     "note": "搭配不当：正说蜡烛，忽然出来一根“柱子”，要回头想才明白是做成柱子样的蜡烛。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0007-R-1",
+     "id": "ch01-b0007",
+     "by": "冷读",
+     "zh_quote": "火焰顺着棉线往下烧到油面，就熄了，可是在上面那一段还继续烧着",
+     "note": "语序别扭：刚说“熄了”又说“还继续烧着”，要读两遍才明白是只在油面那一处熄。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-1",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "形成了一只漂亮的杯子",
+     "note": "搭配不当：没交代杯子在哪里、是什么形成的，读到后面才猜出是蜡烛顶上熔出的凹坑。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-2",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "正是把一个个世界维系在一起的那同一种重力",
+     "note": "长定语：“重力”前面挂了一长串，“一个个世界”指什么（星球？）也要想一下。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0010-R-1",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "那种爱尔兰沼木",
+     "note": "前面 b0004 管这东西叫“烛木”，这里叫“沼木”，不知是不是同一样东西。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0010-R-2",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "一个过程的完美——也就是它的实用——才是它身上更高的那一种美",
+     "note": "名词堆着走：“过程的完美”“它身上更高的那一种美”都很抽象，“过程”指什么也不清楚。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0011-R-1",
+     "id": "ch01-b0011",
+     "by": "冷读",
+     "zh_quote": "我们到这里来是要做哲学家的",
+     "note": "搭配不当：听的是蜡烛怎么烧，却说来做“哲学家”，和今天的意思对不上。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0013-R-1",
+     "id": "ch01-b0013",
+     "by": "冷读",
+     "zh_quote": "同都铎王朝时代一样奴性十足",
+     "note": "搭配不当：法律“奴性十足”，中文里奴性是说人的，不知是说法律严苛还是别的。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0014-R-1",
+     "id": "ch01-b0014",
+     "by": "冷读",
+     "zh_quote": "除非与它所认为的人民的声音相合，否则从不想动用任何强制的权力",
+     "note": "语序别扭：“除非……否则从不”双重否定，加上“它所认为的人民的声音”，要读两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0015-R-2",
+     "id": "ch01-b0015",
+     "by": "冷读",
+     "zh_quote": "他们就被剥夺了以错误换取真理的机会",
+     "note": "代词指不清：“他们”是持这种意见的人、不同意的人，还是全人类，往回找也拿不准。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-1",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "人类具有可错性这一事实，理论上人们总承认它有分量，到了他们的实际判断中，它却远没有这样的分量",
+     "note": "名词堆着走：“具有可错性这一事实”“有分量”套在一起，句子开头又先挂了“对……来说，不幸的是”，读了两遍。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-2",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "或者肯接受这样的假定：他们承认自己会犯错，而他们觉得十分确定的某个意见，可能正是这种错误的一例",
+     "note": "语序别扭：冒号后面哪些是“假定”的内容分不清，“承认自己会犯错”好像不该算在假定里。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-3",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "习惯于受到无限服从的人",
+     "note": "生硬的被动：“受到无限服从”中文不这么说。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0022-R-3",
+     "id": "ch01-b0022",
+     "by": "冷读",
+     "zh_quote": "一个具有人类能力的存在者",
+     "note": "搭配不当：“存在者”中文里不这么说，其实就是指人吧。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0023-R-2",
+     "id": "ch01-b0023",
+     "by": "冷读",
+     "zh_quote": "每有一个能作判断的人，就有九十九个完全不能作判断的人；而那第一百个人的能力也只是相对而言的",
+     "note": "数量说不清：前面说“一个”和“九十九个”，后面忽然出来“第一百个人”，要算一下才知道指的就是那一个能判断的人。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0025-R-1",
+     "id": "ch01-b0025",
+     "by": "冷读",
+     "zh_quote": "无论从哪个方面可能投到这个问题上的光亮，他一概没有挡住",
+     "note": "长定语：“光亮”前面的修饰太长；而且夹在两个破折号之间，整句从“因为，他知悉了”到“他就有权认为”要读两遍才接得上。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0027-R-1",
+     "id": "ch01-b0027",
+     "by": "冷读",
+     "zh_quote": "还有蒙莫朗西",
+     "note": "说“一共四个”，前三个都像人名，蒙莫朗西是谁，后面这一节再没出现。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0028-R-2",
+     "id": "ch01-b0028",
+     "by": "冷读",
+     "zh_quote": "专利护肝丸",
+     "note": "“专利”药丸、下一块的“专利药广告”是什么意思，是有专利的药还是某一类成药。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0030-R-1",
+     "id": "ch01-b0030",
+     "by": "冷读",
+     "zh_quote": "懒洋洋地研究起疾病来，泛泛地看",
+     "note": "语序别扭：“泛泛地看”挂在句尾，像是后补的。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0031-R-1",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "圣维特斯舞蹈病",
+     "note": "不知道是什么病。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0031-R-2",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "于是按字母顺序开始——读了疟疾",
+     "note": "搭配不当：按字母顺序为什么从疟疾开始，后面布赖特病、霍乱、白喉的顺序在中文里也看不出字母的道理。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0031-R-3",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "布赖特病",
+     "note": "不知道是什么病。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0031-R-4",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "女仆膝",
+     "note": "不知道是什么病，这是全段的笑点，不懂就笑不出来。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0032-R-1",
+     "id": "ch01-b0032",
+     "by": "冷读",
+     "zh_quote": "药理学里其他已知的病",
+     "note": "药理学是讲药的，病怎么会在药理学里；前面说他翻的是一本查病的书。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0033-R-1",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "“走医院”",
+     "note": "加了引号像是专门说法，猜是医学生到医院见习，不确定。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0036-R-1",
+     "id": "ch01-b0036",
+     "by": "冷读",
+     "zh_quote": "“医生需要的，”我说，“是练手的机会。就把我交给他吧。",
+     "note": "代词指不清：这时还没见到医生，“我说”是对谁说，“他”又是谁，像是自言自语但要想一下。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0041-R-1",
+     "id": "ch01-b0041",
+     "by": "冷读",
+     "zh_quote": "于是他把我打开，朝我里面往下瞧了瞧",
+     "note": "搭配不当：“把我打开”读着一愣，想了想大概是让张嘴看喉咙。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0041-R-2",
+     "id": "ch01-b0041",
+     "by": "冷读",
+     "zh_quote": "紧接着又用脑袋的侧面顶了我一下",
+     "note": "医生为什么拿脑袋顶病人，不知道在说哪种检查。",
+     "type": "读不懂"
+    },
+    {
+     "fid": "ch01-b0047-R-1",
+     "id": "ch01-b0047",
+     "by": "冷读",
+     "zh_quote": "合作商店兼家庭旅馆",
+     "note": "不知道“合作商店”“家庭旅馆”是当时的什么店，只能大概明白是说卖吃的住的地方。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0052-R-1",
+     "id": "ch01-b0052",
+     "by": "冷读",
+     "zh_quote": "我就是它的受难者",
+     "note": "代词指不清：“它”要往回找，是指“提不起劲”这个症状；“受难者”搭配也重。",
+     "type": "读着绊"
+    }
+   ]
+  }
+ ]
+}

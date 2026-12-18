@@ -1,0 +1,383 @@
+{
+ "version": 1,
+ "terms": [
+  {
+   "en": "Chemical History of a Candle",
+   "zh": "蜡烛的化学史",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "natural philosophy",
+   "zh": "自然哲学",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "法拉第时代对自然科学的称呼，照译，不改成“科学”"
+  },
+  {
+   "en": "candle-wood",
+   "zh": "烛木",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "dips",
+   "zh": "浸制蜡烛",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "tallow",
+   "zh": "牛脂",
+   "domain": "化学史：科普讲演",
+   "banned": [
+    "牛油",
+    "动物油脂"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "wick",
+   "zh": "烛芯",
+   "domain": "化学史：科普讲演",
+   "banned": [
+    "灯芯"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "说蜡烛时译“烛芯”；说油灯（lamp）时译“灯芯”，不受禁用限制"
+  },
+  {
+   "en": "fire-damp",
+   "zh": "瓦斯",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Davy-lamp",
+   "zh": "戴维灯",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "safety-lamp",
+   "zh": "安全灯",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "guttering",
+   "zh": "淌蜡",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Royal George",
+   "zh": "“皇家乔治”号",
+   "domain": "化学史：科普讲演",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Colonel Pasley",
+   "zh": "帕斯利上校",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Mr. Pearsall",
+   "zh": "皮尔索尔先生",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "liberty of the press",
+   "zh": "出版自由",
+   "domain": "政治哲学",
+   "banned": [
+    "新闻自由"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "infallibility",
+   "zh": "不可错性",
+   "domain": "政治哲学",
+   "banned": [
+    "无误性",
+    "绝对正确"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "名词用“不可错性”；infallible 作谓语时可译“不会错”"
+  },
+  {
+   "en": "fallibility",
+   "zh": "可错性",
+   "domain": "政治哲学",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "名词用“可错性”；fallible 作谓语时可译“会犯错”"
+  },
+  {
+   "en": "Tudors",
+   "zh": "都铎王朝",
+   "domain": "政治哲学",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Churchman",
+   "zh": "国教徒",
+   "domain": "政治哲学",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "指英国国教会的信徒"
+  },
+  {
+   "en": "Pekin",
+   "zh": "北京",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "George",
+   "zh": "乔治",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "William Samuel Harris",
+   "zh": "威廉·塞缪尔·哈里斯",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Harris",
+   "zh": "哈里斯",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Montmorency",
+   "zh": "蒙莫朗西",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "British Museum",
+   "zh": "大英博物馆",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "hay fever",
+   "zh": "花粉热",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "typhoid fever",
+   "zh": "伤寒",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "St. Vitus’s Dance",
+   "zh": "圣维特斯舞蹈病",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "ague",
+   "zh": "疟疾",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Bright’s disease",
+   "zh": "布赖特病",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "cholera",
+   "zh": "霍乱",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "diphtheria",
+   "zh": "白喉",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "housemaid’s knee",
+   "zh": "女仆膝",
+   "domain": "医学旧称",
+   "banned": [
+    "髌前滑囊炎"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "gout",
+   "zh": "痛风",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "zymosis",
+   "zh": "发酵病",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "scarlet fever",
+   "zh": "猩红热",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "chemist",
+   "zh": "药剂师",
+   "domain": "医学旧称",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "英国说法，指开药店配药的人；chemist’s 译“药店”"
+  }
+ ]
+}
