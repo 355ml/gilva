@@ -152,6 +152,72 @@ class BadRecords(Base):
         self.bad("reviews/ch01-r1.spotcheck.revised.1.json",
                  lambda d: d["findings"].append({"severity": "P1", "introduced": True}), "超过通过标准")
 
+    def test_unknown_category(self):
+        self.bad("reviews/ch01-r1.A.json", lambda d: d[2]["findings"][0].update(category="A7"), "A7", "A6")
+
+
+class Score(Base):
+    def score(self, *a):
+        r = run("book.py", "score", self.d, *a)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def set_category(self, n, **change):
+        data = self.read("reviews/ch01-r1.A.json")
+        [f for r in data for f in r["findings"]][n].update(change)
+        self.write("reviews/ch01-r1.A.json", data)
+
+    def test_fixture(self):
+        # 成立的意见是 1 条 P1、2 条 P2，原文 113 词：(25 + 5 + 5) / 113 * 1000
+        out = self.score()
+        self.assertIn("ch01-r1: 罚分 309.7（P1 1，P2 2，P3 0；英文 113 词）", out)
+        self.assertIn("Accuracy 2，Terminology 1", out)
+        self.assertNotIn("ch02-r1", out)
+
+    def test_new_categories_count(self):
+        for n, (c, s) in enumerate((("A6", "P1"), ("B4", "P2"), ("F2", "P2"))):
+            self.set_category(n, category=c, severity=s)
+        self.assertEqual(self.status().returncode, 0)
+        out = self.score()
+        for s in ("Style 1", "Terminology 1", "Locale conventions 1"):
+            self.assertIn(s, out)
+
+    def test_suggestion_and_rejected_not_counted(self):
+        self.set_category(2, category="B3", severity="P3")
+        out = self.score()
+        self.assertIn("P1 1，P2 1，P3 0", out)
+        self.assertNotIn("Terminology", out)
+
+    def test_coldread_mark_counts(self):
+        self.write("reviews/ch01.coldread.json", {"chapter": "ch01", "marks": [
+            {"mid": "ch01-b0002-R-1", "id": "ch01-b0002", "zh_quote": "数面包", "type": "读着绊", "note": "长定语：……",
+             "resolution": "译文问题", "category": "D3", "severity": "P3"},
+            {"mid": "ch01-b0002-R-2", "id": "ch01-b0002", "zh_quote": "数面包", "type": "读不懂", "note": "……", "resolution": "冷读误读"}],
+            "summaries": [{"section": "1", "reader_summary": "……"}]})
+        out = self.score()
+        self.assertIn("P1 1，P2 2，P3 1", out)
+        self.assertIn("Audience appropriateness 1", out)
+
+    def test_pending_is_flagged(self):
+        v = self.read("reviews/ch01-r1.verdicts.json")
+        self.write("reviews/ch01-r1.verdicts.json", v[1:])
+        self.assertIn("另有 1 条意见还没有结论", self.score())
+
+    def test_short_process_counts_accepted_only(self):
+        st = self.read("structure.json")
+        self.write("structure.json", {**st, "process": "精简"})
+        # 没有核验：译者改了的两条算数，驳回而未复判的 A-2 不算
+        self.assertIn("P1 1，P2 1，P3 0", self.score())
+
+    def test_picks_low_units(self):
+        self.write("translations/ch02-r1.json", {"unit": "ch02-r1", "blocks": [
+            {"id": b["id"], "zh": "译文"} for b in self.read("source/sections/ch02.json")]})
+        out = self.score()
+        self.assertIn("ch02-r1: 罚分 0.0", out)
+        self.assertIn("高于中位数两倍：无", out)
+        self.assertRegex(out, r"漏查复核取样.*ch02-r1, ch01-r1")
+        self.assertNotIn("漏查复核", self.score("--unit", "ch01-r1"))
+
 
 class Prompts(Base):
     def prompt(self, *a):
@@ -228,6 +294,86 @@ class Readback(Base):
         swapped = self.zh[:5] + [self.zh[6], self.zh[5]] + self.zh[7:]
         self.assertIn("次序不对", self.check("a.docx", swapped).stdout)
         self.assertIn("残留的字面标记", self.check("a.epub", self.zh + ["**重点**"]).stdout)
+
+
+class Regression(Base):
+    """evals/regression 的两个脚本：把错误植入样本，再拿审校记录和答案表比对。"""
+    SEEDS = [
+        dict(sid="s1", id="ch01-b0002", type="丢限定语", category="A4", severity="P2", en="may have hoped",
+             zh_clean="也许是想抓住", zh_seeded="是想抓住", what="丢了 may"),
+        dict(sid="s2", id="ch01-b0002", type="改数字", category="A1", severity="P1", en="In 1871",
+             zh_clean="1871年", zh_seeded="1817年", what="年份写错"),
+        dict(sid="s3", id="ch01-b0004", type="译反", category="A5", severity="P1", en="it lets us forget",
+             zh_clean="却让我们得以忘记", zh_seeded="也不让我们忘记", zh_mark="不让我们忘记", what="意思译反"),
+    ]
+
+    def tool(self, name, *args):
+        r = subprocess.run([sys.executable, "-B", HERE / "regression" / name, *map(str, args)], capture_output=True, text=True)
+        assert "Traceback" not in r.stderr, r.stderr
+        return r
+
+    def seeded(self, seeds=None):
+        self.write("seeds.json", {"seeds": seeds or self.SEEDS})
+        self.out = self.d.parent / "副本"
+        return self.tool("seed.py", self.d, self.d / "seeds.json", self.out)
+
+    def test_seed_copy_hides_answers(self):
+        t = self.read("translations/ch01-r1.json")
+        t["blocks"][1]["note"] = "译者备注"
+        self.write("translations/ch01-r1.json", t)
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        r = self.seeded()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        zh = {b["id"]: b for b in json.loads((self.out / "translations/ch01-r1.json").read_text(encoding="utf-8"))["blocks"]}
+        self.assertIn("1817年", zh["ch01-b0002"]["zh"])
+        self.assertIn("是想抓住", zh["ch01-b0002"]["zh"])
+        self.assertNotIn("note", zh["ch01-b0002"])
+        left = sorted(p.name for p in self.out.rglob("*") if p.is_file())
+        self.assertNotIn("seeds.json", left)
+        self.assertFalse([n for n in left if ".r1." in n or n.endswith((".A.json", ".B.json", "verdicts.json"))], left)
+        self.assertEqual(run("book.py", "status", self.out, "--unit", "ch01-r1").stdout.split("\n")[0], "ch01-r1: 步骤2 待审校")
+
+    def test_seed_rejects_bad_list(self):
+        for change, expect in ((dict(zh_clean="没有这几个字"), "出现 0 次"), (dict(en="not in the source"), "原文片段"),
+                               (dict(zh_clean="，"), "应正好 1 次")):
+            r = self.seeded([{**self.SEEDS[0], **change}])
+            self.assertEqual(r.returncode, 2)
+            self.assertIn(expect, r.stderr)
+
+    def test_measure(self):
+        self.seeded()
+        ok = lambda i: {"id": i, "result": "无问题", "findings": []}
+        F = lambda fid, c, s, en, zh: dict(fid=fid, category=c, severity=s, en_quote=en, zh_quote=zh, problem="……", direction="……")
+        rev = lambda name, data: (self.out / "reviews" / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        rev("ch01-r1.A.json", [
+            {"id": "ch01-b0001", "result": "有问题", "findings": [F("ch01-b0001-A-1", "A5", "P2", "", "什么都要数")]},
+            {"id": "ch01-b0002", "result": "有问题", "findings": [F("ch01-b0002-A-1", "A4", "P2", "may have hoped", "是想抓住一个不老实的面包师"),
+                                                               F("ch01-b0002-A-2", "A5", "P1", "In 1871", "")]},
+            {"id": "ch01-b0003", "result": "有问题", "findings": [F("ch01-b0003-A-1", "A3", "P1", "", "增加了6%")]}, ok("ch01-b0004")])
+        rev("ch01-r1.verdicts.json", [{"fid": "ch01-b0001-A-1", "verdict": "不成立"}, {"fid": "ch01-b0002-A-1", "verdict": "成立"},
+                                      {"fid": "ch01-b0002-A-2", "verdict": "不成立"}, {"fid": "ch01-b0003-A-1", "verdict": "成立"}])
+        self.write("known.json", [{"id": "ch01-b0003", "zh": "增加了6%", "what": "夹具里本来就有的增译"}])
+        r = self.tool("measure.py", self.d, self.d / "seeds.json", self.out, "--known", self.d / "known.json", "--out", self.d / "result.json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = self.read("result.json")["runs"][0]
+        rec = got["检出率"]
+        self.assertEqual((rec["全部"]["hit"], rec["全部"]["n"]), (2, 3))
+        self.assertEqual(rec["经核验后仍成立"]["hit"], 1)
+        self.assertEqual([x["sid"] for x in got["没检出"]], ["s3"])
+        self.assertEqual((got["类别归对"]["hit"], got["类别归对"]["n"]), (1, 2))
+        self.assertEqual((got["误报"]["审校"], got["误报"]["已知真问题"]), (1, 1))
+        self.assertEqual([x["fid"] for x in got["待判定"]], ["ch01-b0001-A-1"])
+        self.assertEqual((got["核验"]["误杀"]["hit"], got["核验"]["误杀"]["n"]), (1, 2))
+        self.assertEqual((got["核验"]["拦截"]["hit"], got["核验"]["拦截"]["n"]), (1, 1))
+        # 报在别处的也能算命中：给 s3 加 also，原来的误报就成了 s3 的命中
+        seeds = [dict(x) for x in self.SEEDS]
+        seeds[2]["also"] = [{"id": "ch01-b0001", "zh": "什么都要数"}]
+        self.write("seeds.json", {"seeds": seeds})
+        self.tool("measure.py", self.d, self.d / "seeds.json", self.out, "--out", self.d / "result2.json")
+        again = self.read("result2.json")["runs"][0]
+        self.assertEqual((again["检出率"]["全部"]["hit"], again["误报"]["审校"]), (3, 1))
+        # 机械检查：改了年份和丢了 may 会报警，译反的那句不会
+        self.assertEqual({x["sid"]: x["check"] for x in got["植入明细"]}, {"s1": True, "s2": True, "s3": False})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+{"id": "ch01-b0003", "en": "the proportion of people who have the condition and test positive", "zh": "在患病的人当中，检测结果呈阳性的人所占的比例", "reason": "原文字面可读成“既患病又呈阳性的人占全体的比例”，但下文按10人中查出9人计算，分母是患病者。按原则1.4把分母写明。特异度同此处理。"}
+{"id": "ch01-b0003", "en": "the word accurate", "zh": "准确这个词（不加引号）", "reason": "原文块没有引号或斜体标记，按原则6.3不添引号。"}
+{"id": "ch01-b0004", "en": "flag / clear", "zh": "查出、错判为阳性／正确排除", "reason": "flag 是口语说法，不是术语；患病者被 flag 译“查出”，未患病者被 wrongly flag 译“错判为阳性”，与下一句“假阳性”接上。"}
+{"id": "ch01-b0005", "en": "9 in 108", "zh": "每108人只有9人", "reason": "保留两个数字，让读者看得出分母是阳性者108人。"}
+{"id": "ch01-b0006", "en": "wrong alarms", "zh": "发错的警报", "reason": "“误报”在术语表里是 false positive 的禁用译法，这里作者用的是日常比喻，换一个不撞禁用词的说法。"}
+{"id": "ch01-b0010", "en": "fewer than 1 in 5 students", "zh": "每5名学生中做对的不到1人", "reason": "保留原文数字1和5，分母清楚。原文分号前后是对比，改用逗号加“改用……后”衔接，不用分号。"}
+{"id": "ch01-b0011", "en": "original trial", "zh": "最初的研究", "reason": "第1节 test 一律译“试验”，trial 若也译“试验”会让读者以为指筛查试验本身，故译“研究”。"}
+{"id": "ch01-b0015", "en": "a harder look than its friends have given it", "zh": "值得看得更严一些，比它的朋友们至今看的要严", "reason": "保留 friends 的拟人说法和作者自居友方的语气，不改写成“支持者”。"}
+{"id": "ch01-b0018", "en": "The staff were still happier; they were no longer working much faster.", "zh": "员工仍然比以前快乐，只是干活已经不比原来快多少了。", "reason": "分号是转折，用“只是”接。much 保留为“不……快多少”。"}
+{"id": "ch01-b0020", "en": "it does not pay for a 20% cut in hours", "zh": "它抵不了工时削减20%的账", "reason": "pay for、bill（b0024）是同一组付账的比喻，译文都留在“账”上。"}
+{"id": "ch01-b0021", "en": "the sixty successes", "zh": "那60个成功案例", "reason": "前文是61家企业，去掉1家受损的正好60，照原文数字译；按本书体例写阿拉伯数字。"}
+{"id": "ch01-b0025", "en": "might ask", "zh": "不妨问", "reason": "might 在这里是委婉的建议，中文用“不妨”对应。"}
+{"id": "ch01-b0026", "en": "treasurer", "zh": "司库", "reason": "民间社团的管钱职务，“司库”略带旧式的郑重，合乎本篇的反讽口吻；备选“财务干事”，已列入术语候选。"}
+{"id": "ch01-b0027", "en": "stood against me / stood for me", "zh": "站出来和我竞争／站出来支持我", "reason": "原文拿 stand against、stand for 对举，中文用两个“站出来”保住这个对举。"}
+{"id": "ch01-b0028", "en": "broadly in order", "zh": "大体上没问题", "reason": "b0036 再次出现并被解释为“没人看过”，两处用同一写法。"}
+{"id": "ch01-b0032", "en": "structure", "zh": "构筑物", "reason": "章程式用语，与日常说的“棚子”形成对照，取规章里的说法。"}
+{"id": "ch01-b0033", "en": "looking for a staircase to bring it down by", "zh": "正在找一道楼梯，好把这个主意送下来", "reason": "比喻照译，不加“体面地”之类原文没有的说明。"}
+{"id": "ch01-b0035", "en": "take it personally", "zh": "觉得这是冲着我来的", "reason": "不是“往心里去”，是不要认为针对自己。"}
+{"id": "全单元", "en": "数字写法", "zh": "阿拉伯数字为主", "reason": "按本书守则体例，统计数字、金额、人数、时长（6个月、5年、3年、11分钟、43名）用阿拉伯数字；“两年”“三名”“三件事”“一个小时”“快十年”等惯用说法和概数用汉字。"}

@@ -1,0 +1,232 @@
+{
+ "version": 1,
+ "terms": [
+  {
+   "en": "screening test",
+   "zh": "筛查试验",
+   "domain": "统计学：诊断试验评价",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "sensitivity",
+   "zh": "灵敏度",
+   "domain": "统计学：诊断试验评价",
+   "banned": [
+    "敏感性",
+    "敏感度"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "specificity",
+   "zh": "特异度",
+   "domain": "统计学：诊断试验评价",
+   "banned": [
+    "特异性"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "base rate",
+   "zh": "基础率",
+   "domain": "统计学：诊断试验评价",
+   "banned": [
+    "基本比率",
+    "基准率"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "false positive",
+   "zh": "假阳性",
+   "domain": "统计学：诊断试验评价",
+   "banned": [
+    "误报"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "true positive",
+   "zh": "真阳性",
+   "domain": "统计学：诊断试验评价",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "positive predictive value",
+   "zh": "阳性预测值",
+   "domain": "统计学：诊断试验评价",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "natural frequencies",
+   "zh": "自然频率",
+   "domain": "统计学：诊断试验评价",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：统计学教材的通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "four-day week",
+   "zh": "四天工作制",
+   "domain": "劳动经济学",
+   "banned": [
+    "四日工作周"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：中文媒体通行说法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "pilot",
+   "zh": "试点",
+   "domain": "劳动经济学",
+   "banned": [
+    "试验计划"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "output per hour",
+   "zh": "每小时产出",
+   "domain": "劳动经济学",
+   "banned": [
+    "时均产量"
+   ],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Thomas Bayes",
+   "zh": "托马斯·贝叶斯",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "通行译名",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Ingrid Solheim",
+   "zh": "英格丽德·索尔海姆",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Solheim",
+   "zh": "索尔海姆",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Bergen Institute for Labour Studies",
+   "zh": "卑尔根劳动研究所",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Halvorsen Commission",
+   "zh": "哈尔沃森委员会",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Lower Wendle Allotment Society",
+   "zh": "下温德尔菜园协会",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": "",
+   "context_rule": "allotment 指英国由地方出租给居民种菜的小块地，本书译“菜园”"
+  },
+  {
+   "en": "Colonel Ashby",
+   "zh": "阿什比上校",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Mrs Pettigrew",
+   "zh": "佩蒂格鲁太太",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Margaret",
+   "zh": "玛格丽特",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Mr Doyle",
+   "zh": "多伊尔先生",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "虚构专名，按通行音译拟定，样本用",
+   "gloss_at_first": ""
+  }
+ ]
+}

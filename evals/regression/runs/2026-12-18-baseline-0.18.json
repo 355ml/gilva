@@ -1,0 +1,2243 @@
+{
+ "label": "0.18 基线：翻译、审校、核验、冷读同一模型",
+ "date": "2026-12-18",
+ "seeds_file": "three-pieces.json",
+ "runs": [
+  {
+   "run": "base1",
+   "words": 2243,
+   "seeds": 23,
+   "检出率": {
+    "全部": {
+     "n": 23,
+     "hit": 23,
+     "rate": 1.0
+    },
+    "P1、P2": {
+     "n": 20,
+     "hit": 20,
+     "rate": 1.0
+    },
+    "经核验后仍成立": {
+     "n": 23,
+     "hit": 23,
+     "rate": 1.0
+    },
+    "按来源": {
+     "A": {
+      "n": 23,
+      "hit": 21,
+      "rate": 0.913
+     },
+     "B": {
+      "n": 23,
+      "hit": 11,
+      "rate": 0.478
+     },
+     "冷读": {
+      "n": 23,
+      "hit": 16,
+      "rate": 0.696
+     }
+    },
+    "机械检查": {
+     "n": 23,
+     "hit": 3,
+     "rate": 0.13
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "翻译体": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 5,
+      "hit": 5,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "C2": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 23,
+    "hit": 23,
+    "rate": 1.0
+   },
+   "误报": {
+    "审校": 0,
+    "审校每千词": 0.0,
+    "冷读": 11,
+    "已知真问题": 3
+   },
+   "核验": {
+    "误杀": {
+     "n": 23,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    }
+   },
+   "没检出": [],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0005-A-1",
+      "ch01-b0005-B-1",
+      "ch01-b0005-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0017",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0017-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0018-A-1",
+      "ch01-b0018-B-1",
+      "ch01-b0018-R-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s04",
+     "id": "ch01-b0006",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0006-A-1",
+      "ch01-b0006-R-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0011",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0011-A-1",
+      "ch01-b0011-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0024",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0024-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0009",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0009-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0019",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0019-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0008",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0008-A-1",
+      "ch01-b0008-B-1",
+      "ch01-b0008-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0016",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0016-A-1",
+      "ch01-b0016-B-1",
+      "ch01-b0016-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0034",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0034-A-1",
+      "ch01-b0034-B-1",
+      "ch01-b0034-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0018",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0018-A-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0030-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0033",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0033-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s18",
+     "id": "ch01-b0036",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0036-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s19",
+     "id": "ch01-b0019",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0019-A-2",
+      "ch01-b0019-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s21",
+     "id": "ch01-b0013",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0013-A-1",
+      "ch01-b0013-B-1",
+      "ch01-b0013-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s22",
+     "id": "ch01-b0012",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0012-A-1",
+      "ch01-b0012-B-1",
+      "ch01-b0012-R-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s24",
+     "id": "ch01-b0029",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0029-A-1",
+      "ch01-b0031-B-1",
+      "ch01-b0031-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s25",
+     "id": "ch01-b0022",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0022-A-1",
+      "ch01-b0022-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s26",
+     "id": "ch01-b0021",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0021-A-1",
+      "ch01-b0021-B-1",
+      "ch01-b0021-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s27",
+     "id": "ch01-b0032",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0032-B-1",
+      "ch01-b0032-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s28",
+     "id": "ch01-b0028",
+     "type": "翻译体",
+     "category": "C2",
+     "severity": "P3",
+     "by": [
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0028-B-1",
+      "ch01-b0028-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0006-R-1",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "到了购物中心却几乎没有用",
+     "note": "前文一直说的是诊所，没提过购物中心，这里突然冒出来，要停下来猜是指在商场里给路人做筛查；后面几段又接着用“购物中心”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-1",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "这张表还显示了另一类错误",
+     "note": "代词指不清：前文没有出现过任何表，只有文字里的数字，不知道“这张表”指哪一张。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0010-R-1",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "有些教科书把在表格里数假想的人叫作自然频率",
+     "note": "语序别扭：“把在表格里数假想的人叫作”连着读容易断错，要读两遍才明白是说“这种数人头的办法”叫自然频率。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0012-R-1",
+     "id": "ch01-b0012",
+     "by": "冷读",
+     "zh_quote": "如果第二项试验与第一项相互独立",
+     "note": "“相互独立”是统计术语，文中没有解释，没有统计基础的读者不知道两项试验怎样才算独立。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0016-R-2",
+     "id": "ch01-b0016",
+     "by": "冷读",
+     "zh_quote": "这几个地方哪一个都不是决定少开几次会就能在周五关门的",
+     "note": "语序别扭：“哪一个都不是决定……就能……的”套了几层，读两遍才明白是说这些地方不能靠少开会腾出一天。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-1",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "卑尔根劳动研究所的英格丽德·索尔海姆博士",
+     "note": "不知道卑尔根在哪个国家，也不知道这家研究所和这位博士是什么来头。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0022-R-2",
+     "id": "ch01-b0022",
+     "by": "冷读",
+     "zh_quote": "恢复的原因与日历没有多大关系",
+     "note": "搭配不当：“与日历没有关系”要想一下才明白是指与每周工作几天无关。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0028-R-2",
+     "id": "ch01-b0028",
+     "by": "冷读",
+     "zh_quote": "这个说法我后来才知道要怕",
+     "note": "语序别扭：“才知道要怕”读着不像中文，要读两遍才明白是说后来才学会提防这句话。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0029-R-1",
+     "id": "ch01-b0029",
+     "by": "冷读",
+     "zh_quote": "把我们其余的人看作一阵过眼的时髦",
+     "note": "搭配不当：把“人”看作“一阵时髦”，要停一下才明白是说她觉得其他人都是来凑一阵热闹、迟早要走的。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0033-R-1",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "眼下正在找一道楼梯，好把这个主意送下来",
+     "note": "不明白“找一道楼梯把主意送下来”是什么意思，中文里没有这个说法，只能猜是找个体面的说辞。",
+     "type": "读不懂"
+    },
+    {
+     "fid": "ch01-b0036-R-1",
+     "id": "ch01-b0036",
+     "by": "冷读",
+     "zh_quote": "我知道结余是可疑的，亏空则是某个人的错",
+     "note": "分号断了思路（此处为逗号并列）：两半句是对比还是递进不清楚，要想一下才明白是说有钱剩下大家起疑、钱少了就要找人负责。",
+     "type": "读着绊"
+    }
+   ]
+  },
+  {
+   "run": "base2",
+   "words": 2243,
+   "seeds": 23,
+   "检出率": {
+    "全部": {
+     "n": 23,
+     "hit": 23,
+     "rate": 1.0
+    },
+    "P1、P2": {
+     "n": 20,
+     "hit": 20,
+     "rate": 1.0
+    },
+    "经核验后仍成立": {
+     "n": 23,
+     "hit": 23,
+     "rate": 1.0
+    },
+    "按来源": {
+     "A": {
+      "n": 23,
+      "hit": 21,
+      "rate": 0.913
+     },
+     "B": {
+      "n": 23,
+      "hit": 22,
+      "rate": 0.957
+     },
+     "冷读": {
+      "n": 23,
+      "hit": 16,
+      "rate": 0.696
+     }
+    },
+    "机械检查": {
+     "n": 23,
+     "hit": 3,
+     "rate": 0.13
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "翻译体": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 5,
+      "hit": 5,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "C2": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 23,
+    "hit": 23,
+    "rate": 1.0
+   },
+   "误报": {
+    "审校": 0,
+    "审校每千词": 0.0,
+    "冷读": 14,
+    "已知真问题": 4
+   },
+   "核验": {
+    "误杀": {
+     "n": 23,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    }
+   },
+   "没检出": [],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0005-A-1",
+      "ch01-b0005-B-1",
+      "ch01-b0005-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0017",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0017-B-1",
+      "ch01-b0017-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0018-A-2",
+      "ch01-b0018-B-2",
+      "ch01-b0018-R-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s04",
+     "id": "ch01-b0006",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0006-A-1",
+      "ch01-b0006-B-1",
+      "ch01-b0006-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0011",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0011-A-1",
+      "ch01-b0011-B-1",
+      "ch01-b0011-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0024",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0024-A-1",
+      "ch01-b0024-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0009",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0009-A-1",
+      "ch01-b0009-B-1",
+      "ch01-b0009-R-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0019",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0019-A-1",
+      "ch01-b0019-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0008",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0008-A-1",
+      "ch01-b0008-B-1",
+      "ch01-b0008-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0016",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0016-A-1",
+      "ch01-b0016-B-1",
+      "ch01-b0016-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0034",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0034-A-1",
+      "ch01-b0034-B-1",
+      "ch01-b0034-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0018",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0018-A-1",
+      "ch01-b0018-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0030-A-1",
+      "ch01-b0030-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0033",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0033-A-1",
+      "ch01-b0033-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s18",
+     "id": "ch01-b0036",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0036-A-1",
+      "ch01-b0036-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s19",
+     "id": "ch01-b0019",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0019-A-2",
+      "ch01-b0019-B-2",
+      "ch01-b0019-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s21",
+     "id": "ch01-b0013",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0013-A-1",
+      "ch01-b0013-B-1",
+      "ch01-b0013-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s22",
+     "id": "ch01-b0012",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0012-A-1",
+      "ch01-b0012-B-1",
+      "ch01-b0012-R-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s24",
+     "id": "ch01-b0029",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0029-A-1",
+      "ch01-b0031-B-1",
+      "ch01-b0031-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s25",
+     "id": "ch01-b0022",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0022-A-1",
+      "ch01-b0022-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s26",
+     "id": "ch01-b0021",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0021-A-1",
+      "ch01-b0021-B-1",
+      "ch01-b0021-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s27",
+     "id": "ch01-b0032",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0032-B-1",
+      "ch01-b0032-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s28",
+     "id": "ch01-b0028",
+     "type": "翻译体",
+     "category": "C2",
+     "severity": "P3",
+     "by": [
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0028-B-1",
+      "ch01-b0028-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0006-R-1",
+     "id": "ch01-b0006",
+     "by": "冷读",
+     "zh_quote": "到了购物中心却几乎没有用",
+     "note": "语序别扭：前文一直说的是诊所，购物中心头一回出现，没交代试验怎么到了购物中心；加上中间插了一句“因为那里也许有一半病人患有这种病”，要回头读一遍才接得上。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-1",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "这张表还显示了另一类错误",
+     "note": "代词指不清：前面没有出现过任何表格，只有文字里的数字，不知道“这张表”指哪张。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0010-R-1",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "有些教科书把在表格里数假想的人叫作自然频率",
+     "note": "名词堆着走：“把在表格里数假想的人叫作自然频率”要读两遍才分清哪段是被命名的做法、哪个是名称。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0012-R-1",
+     "id": "ch01-b0012",
+     "by": "冷读",
+     "zh_quote": "如果第二项试验与第一项相互独立",
+     "note": "“相互独立”没有解释，没有统计学基础的读者不知道两项试验独立是什么意思。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0016-R-2",
+     "id": "ch01-b0016",
+     "by": "冷读",
+     "zh_quote": "这几个地方哪一个都不是决定少开几次会就能在周五关门的",
+     "note": "语序别扭：“哪一个都不是决定……就能……的”套得太紧，要读两遍才明白是说这些地方靠少开会腾不出一天。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-1",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "卑尔根劳动研究所的英格丽德·索尔海姆博士",
+     "note": "卑尔根在哪国、这是什么机构都没交代，读者不知道这位研究者和她跟踪的企业是哪里的。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0020-R-1",
+     "id": "ch01-b0020",
+     "by": "冷读",
+     "zh_quote": "一份诚实的四天工作制主张，应当说明是哪一种",
+     "note": "搭配不当：“一份……主张”中文里不这么说，“诚实的”又隔着“四天工作制”修饰“主张”，要顿一下。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0022-R-2",
+     "id": "ch01-b0022",
+     "by": "冷读",
+     "zh_quote": "恢复的原因与日历没有多大关系",
+     "note": "搭配不当：“与日历没有关系”不好懂，要想一下才猜出“日历”指的是一周上几天班。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0028-R-2",
+     "id": "ch01-b0028",
+     "by": "冷读",
+     "zh_quote": "这个说法我后来才知道要怕",
+     "note": "语序别扭：“才知道要怕”中文里不这么说，要读两遍才明白是后来才学会提防这句话。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0029-R-1",
+     "id": "ch01-b0029",
+     "by": "冷读",
+     "zh_quote": "把我们其余的人看作一阵过眼的时髦",
+     "note": "搭配不当：把人看作“一阵时髦”搭不上，要想一下才明白是说她觉得别人都待不长。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0030-R-1",
+     "id": "ch01-b0030",
+     "by": "冷读",
+     "zh_quote": "其中也许有30人不用催第二遍就交了",
+     "note": "数量说不清：“不用催第二遍”是催一遍就交，还是根本不用催，拿不准。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0031-R-2",
+     "id": "ch01-b0031",
+     "by": "冷读",
+     "zh_quote": "没花出去的那12英镑",
+     "note": "数字对不上：上一块说结余61英镑，这里说结余是个意外，可省下的只有12英镑，另外49英镑从哪来没有交代。",
+     "type": "像是错了"
+    },
+    {
+     "fid": "ch01-b0033-R-1",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "眼下正在找一道楼梯，好把这个主意送下来",
+     "note": "“找一道楼梯把主意送下来”不知是什么意思，中文里没有这个说法，猜是找个体面的由头，但拿不准。",
+     "type": "读不懂"
+    },
+    {
+     "fid": "ch01-b0036-R-1",
+     "id": "ch01-b0036",
+     "by": "冷读",
+     "zh_quote": "最稳妥的办法就是继续在恰当的时刻需要上厕所",
+     "note": "搭配不当：“继续……需要上厕所”很别扭，而且整篇都在说这差事是被硬塞的，这里却讲怎样“连任”，要停下来想作者是不是在说反话。",
+     "type": "读着绊"
+    }
+   ]
+  },
+  {
+   "run": "base3",
+   "words": 2243,
+   "seeds": 23,
+   "检出率": {
+    "全部": {
+     "n": 23,
+     "hit": 23,
+     "rate": 1.0
+    },
+    "P1、P2": {
+     "n": 20,
+     "hit": 20,
+     "rate": 1.0
+    },
+    "经核验后仍成立": {
+     "n": 23,
+     "hit": 23,
+     "rate": 1.0
+    },
+    "按来源": {
+     "A": {
+      "n": 23,
+      "hit": 21,
+      "rate": 0.913
+     },
+     "B": {
+      "n": 23,
+      "hit": 22,
+      "rate": 0.957
+     },
+     "冷读": {
+      "n": 23,
+      "hit": 14,
+      "rate": 0.609
+     }
+    },
+    "机械检查": {
+     "n": 23,
+     "hit": 3,
+     "rate": 0.13
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "翻译体": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 5,
+      "hit": 5,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "C2": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 23,
+    "hit": 23,
+    "rate": 1.0
+   },
+   "误报": {
+    "审校": 0,
+    "审校每千词": 0.0,
+    "冷读": 13,
+    "已知真问题": 3
+   },
+   "核验": {
+    "误杀": {
+     "n": 23,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    }
+   },
+   "没检出": [],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0005-A-1",
+      "ch01-b0005-B-1",
+      "ch01-b0005-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0017",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0017-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0018-A-2",
+      "ch01-b0018-B-1",
+      "ch01-b0018-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s04",
+     "id": "ch01-b0006",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0006-A-1",
+      "ch01-b0006-B-1",
+      "ch01-b0006-B-2",
+      "ch01-b0006-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0011",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0011-A-1",
+      "ch01-b0011-B-1",
+      "ch01-b0011-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0024",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0024-A-1",
+      "ch01-b0024-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0009",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0009-A-1",
+      "ch01-b0009-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0019",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0019-A-1",
+      "ch01-b0019-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0008",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0008-A-1",
+      "ch01-b0008-B-1",
+      "ch01-b0008-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0016",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0016-A-1",
+      "ch01-b0016-B-1",
+      "ch01-b0016-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0034",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0034-A-1",
+      "ch01-b0034-B-1",
+      "ch01-b0034-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0018",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0018-A-1",
+      "ch01-b0018-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0030-A-1",
+      "ch01-b0030-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0033",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0033-A-1",
+      "ch01-b0033-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s18",
+     "id": "ch01-b0036",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0036-A-1",
+      "ch01-b0036-B-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s19",
+     "id": "ch01-b0019",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B"
+     ],
+     "fids": [
+      "ch01-b0019-A-2",
+      "ch01-b0019-B-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s21",
+     "id": "ch01-b0013",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0013-A-1",
+      "ch01-b0013-B-1",
+      "ch01-b0013-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s22",
+     "id": "ch01-b0012",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0012-A-1",
+      "ch01-b0012-B-1",
+      "ch01-b0012-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s24",
+     "id": "ch01-b0029",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0029-A-1",
+      "ch01-b0031-B-1",
+      "ch01-b0031-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s25",
+     "id": "ch01-b0022",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0022-A-1",
+      "ch01-b0022-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s26",
+     "id": "ch01-b0021",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A",
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0021-A-1",
+      "ch01-b0021-B-1",
+      "ch01-b0021-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s27",
+     "id": "ch01-b0032",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0032-B-1",
+      "ch01-b0032-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s28",
+     "id": "ch01-b0028",
+     "type": "翻译体",
+     "category": "C2",
+     "severity": "P3",
+     "by": [
+      "B",
+      "冷读"
+     ],
+     "fids": [
+      "ch01-b0028-B-1",
+      "ch01-b0028-R-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0009-R-1",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "这张表还显示了另一类错误",
+     "note": "代词指不清：前面一直是文字叙述，没有出现过表格，不知道“这张表”指哪一张。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0009-R-2",
+     "id": "ch01-b0009",
+     "by": "冷读",
+     "zh_quote": "10名患病者中有1人被告知没有问题。那里的阴性结果非常可靠",
+     "note": "前一句讲漏诊这种错误，后一句突然说阴性很可靠，中间没有转折词，要读两遍才明白是“虽然有漏诊，但阴性总体可靠”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0010-R-1",
+     "id": "ch01-b0010",
+     "by": "冷读",
+     "zh_quote": "有些教科书把在表格里数假想的人叫作自然频率",
+     "note": "长定语：“把……叫作”中间夹了“在表格里数假想的人”一长串，读到“自然频率”才知道是在给一种办法起名字。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0012-R-2",
+     "id": "ch01-b0012",
+     "by": "冷读",
+     "zh_quote": "如果第二项试验与第一项相互独立",
+     "note": "“相互独立”对没有统计学基础的读者是个没解释过的术语，不清楚两项试验怎样才算独立。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0016-R-2",
+     "id": "ch01-b0016",
+     "by": "冷读",
+     "zh_quote": "这几个地方哪一个都不是决定少开几次会就能在周五关门的",
+     "note": "语序别扭：“哪一个都不是……就能……的”套了两层，要读两遍才明白是说这些地方靠少开会腾不出一天来。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0018-R-2",
+     "id": "ch01-b0018",
+     "by": "冷读",
+     "zh_quote": "卑尔根劳动研究所的英格丽德·索尔海姆博士",
+     "note": "陌生的机构和人名，不知道卑尔根在哪国，也不知道这位学者是什么来头。",
+     "type": "不知是什么"
+    },
+    {
+     "fid": "ch01-b0020-R-1",
+     "id": "ch01-b0020",
+     "by": "冷读",
+     "zh_quote": "一份诚实的四天工作制主张",
+     "note": "搭配不当：“主张”用“一份”来数，又被“诚实的”修饰，中文里不这么说，停了一下才明白是指“老老实实地为四天工作制辩护”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0021-R-2",
+     "id": "ch01-b0021",
+     "by": "冷读",
+     "zh_quote": "那60个成功案例",
+     "note": "数量说不清：前面只提过61家企业，这里的60要自己减一才对得上，而且前文并没说其余的都算成功。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0022-R-2",
+     "id": "ch01-b0022",
+     "by": "冷读",
+     "zh_quote": "恢复的原因与日历没有多大关系",
+     "note": "搭配不当：“日历”在这里像是指每周上几天班，要想一下才明白，中文里不这么用。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0028-R-2",
+     "id": "ch01-b0028",
+     "by": "冷读",
+     "zh_quote": "这个说法我后来才知道要怕",
+     "note": "语序别扭：“才知道要怕”收得太急，要读两遍才明白是“后来才知道这话听了该害怕”。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0029-R-1",
+     "id": "ch01-b0029",
+     "by": "冷读",
+     "zh_quote": "把我们其余的人看作一阵过眼的时髦",
+     "note": "搭配不当：把“人”看作“一阵时髦”，中文里配不上，停一下才明白是说她觉得别人都是来凑一时热闹的。",
+     "type": "读着绊"
+    },
+    {
+     "fid": "ch01-b0033-R-1",
+     "id": "ch01-b0033",
+     "by": "冷读",
+     "zh_quote": "眼下正在找一道楼梯，好把这个主意送下来",
+     "note": "不明白“找楼梯把主意送下来”是什么意思，主意为什么在楼上、要送到哪里去，这个比方中文里没有。",
+     "type": "读不懂"
+    },
+    {
+     "fid": "ch01-b0036-R-1",
+     "id": "ch01-b0036",
+     "by": "冷读",
+     "zh_quote": "最稳妥的办法就是继续在恰当的时刻需要上厕所",
+     "note": "搭配不当：“继续……需要上厕所”读着拗口，要回想开头离席当选的事才接得上这个玩笑。",
+     "type": "读着绊"
+    }
+   ]
+  }
+ ]
+}

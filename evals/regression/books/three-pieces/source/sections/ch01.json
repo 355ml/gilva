@@ -1,0 +1,224 @@
+[
+ {
+  "id": "ch01-b0001",
+  "section": "ch01",
+  "type": "heading",
+  "text": "1. Reading a Screening Test"
+ },
+ {
+  "id": "ch01-b0002",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Suppose a clinic offers a screening test for a condition that affects 1 in 100 adults. The leaflet says the test is “90% accurate.” Most people who read that sentence, including a fair number of doctors, conclude that a positive result means a 90% chance of having the condition. This chapter explains why that conclusion is wrong, and how to work out the right number with nothing more than a sheet of paper."
+ },
+ {
+  "id": "ch01-b0003",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Start with two terms. The sensitivity of a test is the proportion of people who have the condition and test positive. The specificity is the proportion of people who do not have the condition and test negative. A test can be good at one and poor at the other. When a leaflet says “90% accurate,” it usually means that both figures are about 90%, but you should check, because the word accurate has no fixed meaning here."
+ },
+ {
+  "id": "ch01-b0004",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Now imagine 1,000 adults taking the test. Because the base rate is 1 in 100, about 10 of them have the condition and 990 do not. Of the 10 who have it, a test with 90% sensitivity will flag 9 and miss 1. Of the 990 who do not, a test with 90% specificity will correctly clear 891 and wrongly flag 99. These 99 are the false positives."
+ },
+ {
+  "id": "ch01-b0005",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Count the positives. There are 9 true positives and 99 false positives, 108 in all. So of the people who test positive, only 9 in 108, or roughly 8%, actually have the condition. This figure is called the positive predictive value. It is not a property of the test alone; it depends on the base rate as well."
+ },
+ {
+  "id": "ch01-b0006",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Notice what did the damage. The test did not become worse. The healthy group was simply so much larger than the sick group that even a small error rate, applied to 990 people, produced more wrong alarms than the 9 right ones. This is why the same test may be useful in a specialist ward, where perhaps half the patients have the condition, and nearly useless in a shopping mall."
+ },
+ {
+  "id": "ch01-b0007",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Try the ward. Suppose the base rate there is 50%. Out of 1,000 patients, 500 have the condition; the test flags 450 of them. Of the 500 who do not, it wrongly flags 50. Now 450 of the 500 positives are real, and the positive predictive value is 90%. Nothing about the test has changed between the mall and the ward except the people standing in the queue."
+ },
+ {
+  "id": "ch01-b0008",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "A common mistake is to confuse two questions. “If I have the condition, how likely is a positive result?” is a question about sensitivity. “If my result is positive, how likely is it that I have the condition?” is a question about predictive value. The two sound alike, and in everyday speech they are often swapped, but the first is fixed by the test and the second is not."
+ },
+ {
+  "id": "ch01-b0009",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "The table also shows the other kind of error. In the mall, 1 of the 10 people with the condition was told they were clear. A negative result there is very reliable: 891 of the 892 negatives are right. But “very reliable” is not “certain,” and the one person missed is the one who most needed the test. Which error matters more depends on what happens next: a missed case of a slow, treatable condition is not the same as a missed case of a fast one."
+ },
+ {
+  "id": "ch01-b0010",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "You do not need a formula for any of this, though one exists and is named after Thomas Bayes. Counting imaginary people in a table, which some textbooks call natural frequencies, gives the same answer, and most learners find it easier to check. In one frequently cited classroom study, fewer than 1 in 5 students solved such a problem when it was stated in percentages; about half did when it was restated as counts."
+ },
+ {
+  "id": "ch01-b0011",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Two cautions. First, the base rate you need is the rate among people like the one being tested, which is seldom the rate printed in a national report. A 60-year-old with symptoms does not belong to the same queue as a 25-year-old without any. Second, sensitivity and specificity are themselves estimates, usually from a few hundred cases, and may be somewhat lower in ordinary practice than in the original trial."
+ },
+ {
+  "id": "ch01-b0012",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Why, then, do clinics screen at all? Because a positive result is seldom the end of the story. It is a reason to run a second, usually more expensive, test on 108 people instead of 1,000. If the second test is independent of the first, the 8% becomes a new base rate, and the same table, drawn again, gives a far more useful answer."
+ },
+ {
+  "id": "ch01-b0013",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Exercise. A test has 95% sensitivity and 98% specificity. The base rate is 2 in 1,000. Draw the table for 100,000 people before reading on. You should find 190 true positives and 1,996 false positives, so that a positive result carries a probability of about 9%. If your answer was close to 95%, reread the paragraph on the two questions."
+ },
+ {
+  "id": "ch01-b0014",
+  "section": "ch01",
+  "type": "heading",
+  "text": "2. The Four-Day Week Is Not a Miracle"
+ },
+ {
+  "id": "ch01-b0015",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Every few months a headline announces that a company has moved to a four-day week and that productivity has gone up. The stories are almost always true, as far as they go. What they seldom mention is how the companies were chosen, what was measured, and for how long. I am broadly in favour of shorter hours. That is precisely why I think the evidence deserves a harder look than its friends have given it."
+ },
+ {
+  "id": "ch01-b0016",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Begin with selection. The firms that join a pilot are not drawn by lot. They volunteer, and firms volunteer when their managers already suspect that a day could be cut without much loss. A trial of 61 such firms tells us a good deal about firms of that kind. It tells us rather less about a hospital, a bakery, or a bus depot, none of which can close on Fridays by deciding to hold fewer meetings."
+ },
+ {
+  "id": "ch01-b0017",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Then there is the question of what “productivity” means. In most of the published pilots it means revenue, or else the managers’ own rating of how things went. Neither is output per hour. Revenue can rise for reasons that have nothing to do with the rota, and a manager who has championed a scheme is hardly a neutral judge of it. Only a minority of the trials, by my count 7 of the 30 I have read, measured anything that a sceptic would accept."
+ },
+ {
+  "id": "ch01-b0018",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Dr Ingrid Solheim, of the Bergen Institute for Labour Studies, has followed one group of firms for longer than most. Her findings are more interesting than either side likes to admit. In the first six months, output per hour rose by about 9%. By the end of the second year roughly half of that gain had gone. The staff were still happier; they were no longer working much faster."
+ },
+ {
+  "id": "ch01-b0019",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "It is tempting to explain this away. Perhaps the firms grew careless; perhaps the second year was a bad one for the industry. Solheim considers both and finds little support for either. The simpler reading is that some of the early gain was novelty: people work harder when they are being watched, when the scheme is new, and when they would like it to continue. Economists have known about this effect for a century and have largely failed to learn from it."
+ },
+ {
+  "id": "ch01-b0020",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Supporters reply that the gain did not vanish entirely, and they are right. A lasting improvement of 4% or 5% is not nothing. But it does not pay for a 20% cut in hours, and the difference has to come from somewhere: lower pay, higher prices, or thinner profits. An honest case for the four-day week would say which, instead of implying that the day can be had for free."
+ },
+ {
+  "id": "ch01-b0021",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "None of this is an argument against shorter hours. It is an argument against a particular way of selling them. If we tell employers that they will lose nothing, then the first firm that does lose something will feel deceived, and its story will travel further than the sixty successes. Reforms sold as miracles tend to be abandoned at the first ordinary disappointment."
+ },
+ {
+  "id": "ch01-b0022",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "There is a better case, and it is older. The Halvorsen Commission, which recommended the five-day week in 1926, did not claim that factories would produce as much in five days as in six. It said, in effect, that a richer society could afford to buy its workers some time, and that time was worth buying. The commissioners expected output to fall slightly. It did, for about three years, and then it recovered for reasons that had little to do with the calendar."
+ },
+ {
+  "id": "ch01-b0023",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "It is worth noticing what the commissioners did not do. They did not run a pilot among firms that already closed on Saturdays and then announce that Saturday closing was costless. They looked at the whole economy, including the trades for which the change would be hardest, and they proposed that those trades be given longer to adjust: five years, in the case of the docks."
+ },
+ {
+  "id": "ch01-b0024",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "I would rather we argued in that spirit. Shorter hours may well cost something, at least at first, and the cost will fall unevenly: lightly on a software firm, heavily on a care home. Whether it is worth paying is a political question, not a statistical one. The pilots cannot settle it, though they can tell us roughly how large the bill is likely to be."
+ },
+ {
+  "id": "ch01-b0025",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "In the meantime, anyone reading the next cheerful headline might ask three things. Who volunteered? What was counted? And was anyone still counting after the journalists had gone home?"
+ },
+ {
+  "id": "ch01-b0026",
+  "section": "ch01",
+  "type": "heading",
+  "text": "3. On Being Elected Treasurer"
+ },
+ {
+  "id": "ch01-b0027",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "I became treasurer of the Lower Wendle Allotment Society in the usual way, which is to say that I left the room to find the toilet and returned to find that I had been elected unanimously. Nobody had stood against me. Nobody, as far as I could establish, had stood for me either. The post had simply been waiting, like a puddle, for someone to step in it."
+ },
+ {
+  "id": "ch01-b0028",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "My predecessor, Colonel Ashby, handed over the accounts in a biscuit tin. He described them as “broadly in order,” a phrase I have since learned to fear. The tin contained £214.50 in cash, eleven receipts, a seed catalogue from 1998, and a note in pencil that read, in full, “Ask Margaret about the hose.”"
+ },
+ {
+  "id": "ch01-b0029",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "I did ask Margaret about the hose. Margaret, that is, Mrs Pettigrew, who has held plot 14 since before I was born and regards the rest of us as a passing fashion, said that she would rather not go into it. I have been treasurer for two years now, and I still do not know about the hose. I have come to think of it less as a gap in the records than as a kind of local religion."
+ },
+ {
+  "id": "ch01-b0030",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "The duties are not heavy. Once a year I collect £18 from each of forty-three members, of whom perhaps thirty pay without being asked twice. I then stand up at the annual meeting and read out a column of figures to people who are waiting for the tea. Last year I announced a surplus of £61. There was a short silence, and then somebody asked whether that was good."
+ },
+ {
+  "id": "ch01-b0031",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "The surplus, I should explain, was an accident. We had budgeted for a new padlock, and then the old one, which had been stuck for most of a decade, opened of its own accord one morning in March. Mrs Pettigrew said it had only wanted patience. I recorded the £12 we did not spend under “Miscellaneous,” which is where I record most things."
+ },
+ {
+  "id": "ch01-b0032",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "It is at the annual meeting that the society shows its real character. We spent, by my watch, eleven minutes approving the accounts and just under an hour on the question of whether Mr Doyle’s shed was a shed. The rules allow a shed. They do not allow a “structure.” Mr Doyle’s has a window box and a weathervane, and opinion is divided as to which side of the line that puts it."
+ },
+ {
+  "id": "ch01-b0033",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Colonel Ashby spoke for some time. He was not against the shed, he said; he was merely concerned about precedent. In my experience, a man who says he is merely concerned about precedent has usually made up his mind, and is now looking for a staircase to bring it down by. The motion to refer the shed to a subcommittee was carried, which is how the society says no to things it lacks the courage to forbid."
+ },
+ {
+  "id": "ch01-b0034",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "The subcommittee has three members and has not yet met. One of them is Mr Doyle. I raised this with the Colonel, who said that it was only fair for the accused to be represented, and that in any case Doyle was the only one of us who owned a tape measure."
+ },
+ {
+  "id": "ch01-b0035",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "I am told that all small organisations are like this, and that I should not take it personally. I do not. If anything, I have grown rather fond of it. There is something restful about a body of people who will argue for an hour about a weathervane and then lend one another a wheelbarrow without a word."
+ },
+ {
+  "id": "ch01-b0036",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "Still, I would not want to give the impression that the job has taught me nothing. I now know that “broadly in order” means that nobody has looked. I know that a surplus is suspicious and a deficit is somebody’s fault. And I know that if you want to be re-elected to anything, the surest method is to go on needing the toilet at the right moment."
+ },
+ {
+  "id": "ch01-b0037",
+  "section": "ch01",
+  "type": "paragraph",
+  "text": "The hose, for the record, is still not in the accounts. I have stopped asking. Some things a treasurer is better off not knowing, and I suspect this is the only real qualification for the post."
+ }
+]

@@ -11,6 +11,7 @@
   snapshot  --unit U     把当前译文另存为下一个 .r<N>.json
   export    --unit U... --as zh|pair [--since N] [--ids ID...]   导出给审校、抽查、冷读的稿子，不带译者备注
   terms     [--term EN]  每个术语在哪些块没用定译，以及首现块和括注出现处
+  score     [--unit U]   各单元的罚分（P1 记 25、P2 记 5、P3 记 1，每千英文词），用来比较单元、选漏查复核的对象
 
 记录文件的字段和取值不合 formats.md 时，报出文件、条目和可用值，不往下算。
 退出码: 0 正常；1 查出问题；2 用法或文件错误。
@@ -34,7 +35,12 @@ LIMITERS = {
 FORMS = {"seem": "seems?|seemed"}
 SEVERITY = {"P1", "P2", "P3"}
 VERDICT = {"成立", "不成立", "存疑"}
-CATEGORY = set("A1 A2 A3 A4 A5 B1 B2 B3 C1 C2 C3 C4 D1 D2 E1".split())
+# 问题分类和它对应的 MQM 维度，与 review-rules.md 的表一致。None 表示不计分
+MQM = {**dict.fromkeys("A1 A2 A3 A4 A5".split(), "Accuracy"), **dict.fromkeys("B1 B2 B4".split(), "Terminology"), "B3": None,
+       **dict.fromkeys("A6 C1 C2 C3 C4 D1 D2".split(), "Style"), "D3": "Audience appropriateness", "E1": "无对应",
+       "F1": "Linguistic conventions", "F2": "Locale conventions"}
+CATEGORY = set(MQM)
+WEIGHT = {"P1": 25, "P2": 5, "P3": 1}
 # 一次最多打印的报警数：再多会被代理的工具输出截断，反而看不到末尾的合计
 MAX_ALARMS = 80
 STALE = "步骤5 抽查后译文又改过"
@@ -665,9 +671,48 @@ def cmd_terms(book, a):
     return 1 if n else 0
 
 
+def cmd_score(book, a):
+    """只数站得住的问题：核验成立的审校意见，加上冷读回查判为译文问题的标记。抽查和补查的记录不数。"""
+    short = book.process == "精简"
+    marks = collections.defaultdict(list)
+    for ch, _ in book.chapters:
+        for m in (book.coldread(ch) or {}).get("marks", []):
+            if m.get("resolution") == "译文问题":
+                marks[book.unit_of.get(m["id"])].append(m)
+    scored = []
+    for u in book.pick(a.unit):
+        if not (book.root / "translations" / f"{u}.json").exists():
+            continue
+        got, found = book.judge(u), book.findings(u)
+        valid = got["valid"]
+        if short:
+            # 精简流程没有核验：只数译者认了的，和复判成立的
+            resp = {r["fid"]: r["action"] for r in book.review(u, "responses")}
+            again = {v["fid"]: v["verdict"] for v in book.review(u, "rejudge")}
+            valid = [f for f in valid if resp.get(f) == "已改" or again.get(f) == "成立"]
+        items = [x for x in [found[f] for f in valid] + marks[u] if MQM.get(x.get("category"), "未分类")]
+        sev = collections.Counter(x["severity"] for x in items)
+        dims = collections.Counter(MQM.get(x.get("category"), "未分类") for x in items)
+        n = sum(words(book.src[i]["text"]) for i in book.need(u))
+        pending = len(got["open"] + got["doubt"] + got["split"]) if not short else len(found) - len(resp)
+        scored.append((sum(WEIGHT[s] * c for s, c in sev.items()) / n * 1000 if n else 0.0, u))
+        print(f"{u}: 罚分 {scored[-1][0]:.1f}（P1 {sev['P1']}，P2 {sev['P2']}，P3 {sev['P3']}；英文 {n} 词）"
+              + (f"；{'，'.join(f'{k} {v}' for k, v in dims.most_common())}" if dims else "")
+              + (f"；另有 {pending} 条意见还没有结论，罚分偏低" if pending > 0 else ""))
+    if not a.unit and len(scored) > 1:
+        vals = sorted(s for s, _ in scored)
+        mid = (vals[(len(vals) - 1) // 2] + vals[len(vals) // 2]) / 2
+        high = [u for s, u in scored if mid and s > 2 * mid]
+        low = [u for _, u in sorted(scored)[:max(3, math.ceil(len(scored) * 0.10))]]
+        print(f"全书 {len(scored)} 个单元，罚分中位数 {mid:.1f}")
+        print(f"高于中位数两倍：{', '.join(high) or '无'}")
+        print(f"漏查复核取样（罚分最低的 10%，不少于 3 个）：{', '.join(low)}")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["status", "check", "quotes", "baseline", "sample", "snapshot", "export", "terms"])
+    p.add_argument("command", choices=["status", "check", "quotes", "baseline", "sample", "snapshot", "export", "terms", "score"])
     p.add_argument("book")
     p.add_argument("--unit", nargs="+")
     p.add_argument("--kind", choices=["revised", "clean", "final"])

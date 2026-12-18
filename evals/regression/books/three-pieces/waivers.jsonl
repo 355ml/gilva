@@ -1,0 +1,8 @@
+{"id": "ch01-b0007", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about 在这里是介词，不是约数", "date": "2026-12-18", "zh_hash": "33c2ec42019e"}
+{"id": "ch01-b0019", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about 在这里是介词，不是约数", "date": "2026-12-18", "zh_hash": "ce26c7dde81b"}
+{"id": "ch01-b0025", "check": "限定语", "snippet": "might", "verdict": "合理", "reason": "见豁免申请", "date": "2026-12-18", "zh_hash": "2e5c3b89c4ae"}
+{"id": "ch01-b0028", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about 在这里是介词，不是约数", "date": "2026-12-18", "zh_hash": "80af130f2be6"}
+{"id": "ch01-b0033", "check": "限定语", "snippet": "some", "verdict": "合理", "reason": "some time 译作“好一阵子”", "date": "2026-12-18", "zh_hash": "27cb2e30ad12"}
+{"id": "ch01-b0035", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about 在这里是介词，不是约数", "date": "2026-12-18", "zh_hash": "75bde17428fc"}
+{"id": "ch01-b0028", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about 在这里是介词，不是约数（修订后重新登记）", "date": "2026-12-18", "zh_hash": "6d8c199d4d36"}
+{"id": "ch01-b0035", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "about 在这里是介词，不是约数（修订后重新登记）", "date": "2026-12-18", "zh_hash": "f4515426ddf3"}

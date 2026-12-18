@@ -1,0 +1,6 @@
+{"id": "ch01-b0007", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "Nothing about the test 里的 about 是介词（关于），不是表约数的限定语；译作“试验本身什么都没变”。", "date": "2026-12-18", "zh_hash": "33c2ec42019e"}
+{"id": "ch01-b0019", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "known about this effect 里的 about 是介词，不是约数；译作“知道这种效应”。", "date": "2026-12-18", "zh_hash": "ce26c7dde81b"}
+{"id": "ch01-b0025", "check": "限定语", "snippet": "might", "verdict": "合理", "reason": "might ask 是委婉建议，译文用“不妨问”对应，词表未收“不妨”。", "date": "2026-12-18", "zh_hash": "2e5c3b89c4ae"}
+{"id": "ch01-b0028", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "Ask Margaret about the hose 里的 about 是介词，不是约数；译作“水管的事问玛格丽特”。", "date": "2026-12-18", "zh_hash": "80af130f2be6"}
+{"id": "ch01-b0033", "check": "限定语", "snippet": "some", "verdict": "合理", "reason": "spoke for some time 的 some 不是数量限定语，译作“讲了好一阵子”，意思已译出。", "date": "2026-12-18", "zh_hash": "27cb2e30ad12"}
+{"id": "ch01-b0035", "check": "限定语", "snippet": "about", "verdict": "合理", "reason": "something restful about、argue … about a weathervane 里的 about 都是介词，不是约数。", "date": "2026-12-18", "zh_hash": "75bde17428fc"}

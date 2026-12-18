@@ -8,8 +8,9 @@
 | `trigger_queries.json`、`run_trigger.py` | 20 句话里该触发的 10 句、相近但不该触发的 10 句 | `python3 evals/run_trigger.py`，耗用 claude 用量 |
 | `evals.json` | 4 个完整任务，每个带可核对的检查项 | 每个用例派两个全新的代理，一个给 skill，一个不给，再逐项核对 |
 | `make_fixture.py <目录>` | 生成一本译到一半的小书，供上面的测试用 | |
+| `regression/` | 回归样本：往干净译文里植入已知错误，量审校、核验和冷读的检出率与误报 | 见 `regression/README.md`，一次要派 12 个子代理 |
 
-改了脚本跑第一个，改了 `description` 跑第二个，改了流程或提示词跑相关用例。
+改了脚本跑第一个，改了 `description` 跑第二个，改了流程或提示词跑相关用例，改了审校规则或审校、核验、冷读的提示词跑回归样本。
 
 ## 结果
 

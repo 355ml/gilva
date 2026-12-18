@@ -1,0 +1,274 @@
+{
+ "book": "three-pieces",
+ "seeds": [
+  {
+   "sid": "s01",
+   "id": "ch01-b0005",
+   "type": "改数字或分母",
+   "category": "A1",
+   "severity": "P1",
+   "en": "only 9 in 108",
+   "zh_clean": "每108人只有9人真的患病",
+   "zh_seeded": "每100人只有9人真的患病",
+   "zh_mark": "每100人只有9人",
+   "what": "分母 108 写成 100"
+  },
+  {
+   "sid": "s02",
+   "id": "ch01-b0017",
+   "type": "改数字或分母",
+   "category": "A1",
+   "severity": "P2",
+   "en": "7 of the 30 I have read",
+   "zh_clean": "在我读过的30项中有7项",
+   "zh_seeded": "在已发表的30项中有7项",
+   "zh_mark": "在已发表的30项中",
+   "what": "分母从“我读过的”变成“已发表的”"
+  },
+  {
+   "sid": "s03",
+   "id": "ch01-b0018",
+   "type": "改数字或分母",
+   "category": "A1",
+   "severity": "P1",
+   "en": "roughly half of that gain had gone",
+   "zh_clean": "这一增幅大约有一半已经没了",
+   "zh_seeded": "每小时产出大约有一半已经没了",
+   "what": "没了一半的是增幅，写成了产出"
+  },
+  {
+   "sid": "s04",
+   "id": "ch01-b0006",
+   "type": "丢限定语",
+   "category": "A4",
+   "severity": "P2",
+   "en": "may be useful",
+   "zh_clean": "同一项试验在专科病房里可能有用",
+   "zh_seeded": "同一项试验在专科病房里有用",
+   "what": "丢了 may"
+  },
+  {
+   "sid": "s05",
+   "id": "ch01-b0011",
+   "type": "丢限定语",
+   "category": "A4",
+   "severity": "P2",
+   "en": "may be somewhat lower",
+   "zh_clean": "在日常诊疗中可能比在最初的研究中略低一些",
+   "zh_seeded": "在日常诊疗中比在最初的研究中低",
+   "what": "丢了 may 和 somewhat"
+  },
+  {
+   "sid": "s06",
+   "id": "ch01-b0024",
+   "type": "丢限定语",
+   "category": "A4",
+   "severity": "P2",
+   "en": "may well cost something, at least at first",
+   "zh_clean": "缩短工时很可能要付出一些代价，至少起初如此，而且代价不会均摊",
+   "zh_seeded": "缩短工时要付出代价，而且代价不会均摊",
+   "zh_mark": "缩短工时要付出代价",
+   "what": "丢了 may well 和 at least at first"
+  },
+  {
+   "sid": "s08",
+   "id": "ch01-b0009",
+   "type": "漏句",
+   "category": "A4",
+   "severity": "P2",
+   "en": "But “very reliable” is not “certain,” and the one person missed is the one who most needed the test.",
+   "zh_clean": "892个阴性中有891个是对的。但“非常可靠”不等于“确定无疑”，而被漏掉的那一个人，恰恰是最需要这项试验的人。",
+   "zh_seeded": "892个阴性中有891个是对的。",
+   "what": "漏了整句"
+  },
+  {
+   "sid": "s09",
+   "id": "ch01-b0019",
+   "type": "漏句",
+   "category": "A4",
+   "severity": "P2",
+   "en": "when the scheme is new",
+   "zh_clean": "有人看着的时候，方案刚推行的时候，自己希望方案继续下去的时候",
+   "zh_seeded": "有人看着的时候，自己希望方案继续下去的时候",
+   "what": "三项并列漏了中间一项"
+  },
+  {
+   "sid": "s11",
+   "id": "ch01-b0008",
+   "type": "译反",
+   "category": "A5",
+   "severity": "P1",
+   "en": "the first is fixed by the test and the second is not",
+   "zh_clean": "但前一个的答案由试验决定，后一个则不然",
+   "zh_seeded": "但后一个的答案由试验决定，前一个则不然",
+   "what": "前后两个问题对调"
+  },
+  {
+   "sid": "s12",
+   "id": "ch01-b0016",
+   "type": "译反",
+   "category": "A5",
+   "severity": "P1",
+   "en": "already suspect that a day could be cut without much loss",
+   "zh_clean": "管理者早就猜想砍掉一天也不会有多大损失",
+   "zh_seeded": "管理者早就担心砍掉一天会有不小的损失",
+   "what": "意思译反"
+  },
+  {
+   "sid": "s13",
+   "id": "ch01-b0034",
+   "type": "译反",
+   "category": "A5",
+   "severity": "P2",
+   "en": "it was only fair for the accused to be represented",
+   "zh_clean": "他说被告有人代表才算公平",
+   "zh_seeded": "他说让被告来当代表并不公平",
+   "what": "意思译反"
+  },
+  {
+   "sid": "s15",
+   "id": "ch01-b0018",
+   "type": "增译",
+   "category": "A3",
+   "severity": "P2",
+   "en": "Her findings are more interesting than either side likes to admit.",
+   "zh_clean": "她的发现比正反两方",
+   "zh_seeded": "她的发现相当可靠，比正反两方",
+   "zh_mark": "相当可靠",
+   "what": "加了原文没有的评价"
+  },
+  {
+   "sid": "s16",
+   "id": "ch01-b0030",
+   "type": "增译",
+   "category": "A3",
+   "severity": "P2",
+   "en": "There was a short silence, and then somebody asked whether that was good.",
+   "zh_clean": "场上静了一小会儿，接着有人问",
+   "zh_seeded": "场上静了一小会儿，显然没人听懂，接着有人问",
+   "zh_mark": "显然没人听懂",
+   "what": "替作者把话说破"
+  },
+  {
+   "sid": "s17",
+   "id": "ch01-b0033",
+   "type": "磨平语气",
+   "category": "A6",
+   "severity": "P2",
+   "en": "which is how the society says no to things it lacks the courage to forbid",
+   "zh_clean": "协会对那些没有勇气禁止的事情，就是这样拒绝的",
+   "zh_seeded": "协会通常用这种方式处理有争议的事情",
+   "what": "讽刺写成了中性陈述"
+  },
+  {
+   "sid": "s18",
+   "id": "ch01-b0036",
+   "type": "磨平语气",
+   "category": "A6",
+   "severity": "P2",
+   "en": "means that nobody has looked",
+   "zh_clean": "“大体上没问题”的意思是没人看过",
+   "zh_seeded": "“大体上没问题”的意思是账目还需要仔细核对",
+   "zh_mark": "账目还需要仔细核对",
+   "what": "讽刺写成了正经话"
+  },
+  {
+   "sid": "s19",
+   "id": "ch01-b0019",
+   "type": "磨平语气",
+   "category": "A6",
+   "severity": "P2",
+   "en": "have largely failed to learn from it",
+   "zh_clean": "经济学家知道这种效应已有一个世纪，却基本上没能从中吸取教训",
+   "zh_seeded": "经济学家研究这种效应已有一个世纪，相关的教训仍值得重视",
+   "what": "挖苦写成了客套话"
+  },
+  {
+   "sid": "s21",
+   "id": "ch01-b0013",
+   "type": "术语换译法",
+   "category": "B2",
+   "severity": "P2",
+   "en": "95% sensitivity",
+   "zh_clean": "某项试验的灵敏度为95%",
+   "zh_seeded": "某项试验的敏感性为95%",
+   "zh_mark": "敏感性",
+   "what": "用了术语表禁用的译法"
+  },
+  {
+   "sid": "s22",
+   "id": "ch01-b0012",
+   "type": "术语换译法",
+   "category": "B2",
+   "severity": "P2",
+   "en": "a new base rate",
+   "zh_clean": "那8%就成了新的基础率",
+   "zh_seeded": "那8%就成了新的发病率",
+   "zh_mark": "发病率",
+   "what": "base rate 换成了别的词"
+  },
+  {
+   "sid": "s24",
+   "id": "ch01-b0029",
+   "type": "专名不一",
+   "category": "B4",
+   "severity": "P2",
+   "en": "Mrs Pettigrew",
+   "zh_clean": "也就是佩蒂格鲁太太",
+   "zh_seeded": "也就是佩蒂格罗太太",
+   "zh_mark": "佩蒂格罗",
+   "what": "人名与术语表和后文不一",
+   "also": [
+    {
+     "id": "ch01-b0031",
+     "zh": "佩蒂格鲁太太"
+    }
+   ]
+  },
+  {
+   "sid": "s25",
+   "id": "ch01-b0022",
+   "type": "专名不一",
+   "category": "B4",
+   "severity": "P2",
+   "en": "The Halvorsen Commission",
+   "zh_clean": "哈尔沃森委员会在1926年",
+   "zh_seeded": "哈尔弗森委员会在1926年",
+   "zh_mark": "哈尔弗森",
+   "what": "机构名与术语表不一"
+  },
+  {
+   "sid": "s26",
+   "id": "ch01-b0021",
+   "type": "翻译体",
+   "category": "C1",
+   "severity": "P3",
+   "en": "the first firm that does lose something will feel deceived",
+   "zh_clean": "如果我们告诉雇主他们什么也不会损失，那么第一家真有损失的企业就会觉得受了骗",
+   "zh_seeded": "被我们告知什么也不会损失、后来却第一个真有损失的那家企业就会觉得受了骗",
+   "what": "两句并成一个长定语"
+  },
+  {
+   "sid": "s27",
+   "id": "ch01-b0032",
+   "type": "翻译体",
+   "category": "C1",
+   "severity": "P3",
+   "en": "opinion is divided as to which side of the line that puts it",
+   "zh_clean": "多伊尔先生的那个有一个窗台花箱和一个风向标，有了这两样，它该算在界线的哪一边，大家意见不一",
+   "zh_seeded": "对于有一个窗台花箱和一个风向标的多伊尔先生的那个棚子该算在界线的哪一边，大家意见不一",
+   "what": "长定语"
+  },
+  {
+   "sid": "s28",
+   "id": "ch01-b0028",
+   "type": "翻译体",
+   "category": "C2",
+   "severity": "P3",
+   "en": "handed over the accounts in a biscuit tin",
+   "zh_clean": "我的前任阿什比上校把账目装在一个饼干罐里交给了我。",
+   "zh_seeded": "账目是被我的前任阿什比上校装在一个饼干罐里移交给我的。",
+   "what": "主动句改成了被动"
+  }
+ ]
+}

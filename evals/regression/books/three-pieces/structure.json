@@ -1,0 +1,28 @@
+{
+ "process": "精简",
+ "chapters": [
+  {
+   "chapter": "ch01",
+   "sections": [
+    {
+     "section": "1",
+     "first": "ch01-b0001",
+     "last": "ch01-b0013",
+     "unit": "ch01-r1"
+    },
+    {
+     "section": "2",
+     "first": "ch01-b0014",
+     "last": "ch01-b0025",
+     "unit": "ch01-r1"
+    },
+    {
+     "section": "3",
+     "first": "ch01-b0026",
+     "last": "ch01-b0037",
+     "unit": "ch01-r1"
+    }
+   ]
+  }
+ ]
+}

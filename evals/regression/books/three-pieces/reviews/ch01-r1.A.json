@@ -1,0 +1,207 @@
+[
+ {
+  "id": "ch01-b0001",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0002",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0003",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0004",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0005",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0006",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0007",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0008",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0009",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0010",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0011",
+  "result": "存疑",
+  "findings": [
+   {
+    "fid": "ch01-b0011-A-1",
+    "category": "A3",
+    "severity": "P3",
+    "en_quote": "usually from a few hundred cases",
+    "zh_quote": "通常只来自几百个病例",
+    "problem": "原文没有 only，“只”给样本量加了“偏少”的评价。上下文（themselves estimates）确有此意，可算把隐含意思说明白，也可算轻微增译，拿不准。",
+    "direction": "如判为增译，删去“只”，写作“通常来自几百个病例”。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0012",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0013",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0014",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0015",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0016",
+  "result": "有问题",
+  "findings": [
+   {
+    "fid": "ch01-b0016-A-1",
+    "category": "A5",
+    "severity": "P2",
+    "en_quote": "It tells us rather less about a hospital, a bakery, or a bus depot",
+    "zh_quote": "它能告诉我们的就少得多了",
+    "problem": "rather less 是留余地的说法（要少一些），与前句 a good deal 对照；译成“少得多了”把程度加重了，作者处处留余地的口气变成了断然的否定，措辞强度高于原文。",
+    "direction": "把程度降回原文的分寸，如“就少一些了”“就没那么多了”，保留与前句“了解不少”的对照。"
+   }
+  ]
+ },
+ {
+  "id": "ch01-b0017",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0018",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0019",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0020",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0021",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0022",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0023",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0024",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0025",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0026",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0027",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0028",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0029",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0030",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0031",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0032",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0033",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0034",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0035",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0036",
+  "result": "无问题",
+  "findings": []
+ },
+ {
+  "id": "ch01-b0037",
+  "result": "无问题",
+  "findings": []
+ }
+]
