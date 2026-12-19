@@ -10,7 +10,7 @@
 |---|---|---|---|
 | E.8 漏查复核 | 本单元原文块和译文、术语表 | `principles.md` 第 1–6 小节；`review-rules.md` 全部 | `reviews/<unit>.recheck.<n>.json` |
 | E.9 补查 | 同类问题清单、本单元原文块和译文、术语表 | `principles.md` 相应条款；`review-rules.md` | `reviews/<unit>.recheck.<n>.json` |
-| E.10 全书一致性 | 全书中文（按章分批）、术语表、体例表 | `principles.md` 第 4、5、6 小节；`review-rules.md` | `reviews/final.consistency.json` |
+| E.10 全书一致性 | 全书中文（按章分批）、术语表、体例表和 `style-defaults.md` | `principles.md` 第 4、5、6 小节；`review-rules.md` | `reviews/final.consistency.json` |
 | E.11 全书连读 | 一段章节的中文、前文提要、书籍定位 | `cold-read-prompt.md`，读的范围换成这一段章节，另外留意各章之间的语气、用词和衔接，尤其是单元交界处 | `reviews/final.readthrough.json` |
 | E.12 校样核对 | 校样文件、交付稿、上一轮问题单（复核时） | `delivery.md` 交付后第 2、3 条 | `proof_issues.jsonl` |
 | E.13 编辑意见 | 编辑意见、相关块的原文和译文、术语表 | `principles.md` 相应条款；`changes.md` 第 7 条 | `editor_responses.jsonl` |

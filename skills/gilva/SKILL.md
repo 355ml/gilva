@@ -4,7 +4,7 @@ description: 把英文书和长文正式译成中文，流程包括立项、试�
 license: MIT
 compatibility: 需要能派子代理、读写本地文件、运行 Python 3.8+ 的环境
 metadata:
-  version: "0.19"
+  version: "0.20"
 ---
 
 # 图书翻译统筹
@@ -60,7 +60,7 @@ python3 <本 skill 目录>/scripts/prompt.py <书目录> --card E.2 --unit <单�
 
 用户带回自己改过的稿子时，用 `scripts/edits.py` 比对并记录，做法在 `references/delivery.md` 交付后一节。
 
-翻译标准在 `references/principles.md`，审校规则、问题分类和严重度在 `references/review-rules.md`。子代理会按提示词自己读；你要裁定意见、定稿或审试译时也读。
+翻译标准在 `references/principles.md`，体例默认值在 `references/style-defaults.md`，审校规则、问题分类和严重度在 `references/review-rules.md`。子代理会按提示词自己读；你要裁定意见、定稿或审试译时也读。
 
 **隔离**决定审校有没有用，参与过翻译的代理看不见自己的错：
 
