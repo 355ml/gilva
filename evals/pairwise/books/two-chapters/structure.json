@@ -1,0 +1,26 @@
+{
+ "chapters": [
+  {
+   "chapter": "ch01",
+   "sections": [
+    {
+     "section": "1",
+     "first": "ch01-b0001",
+     "last": "ch01-b0048",
+     "unit": "ch01-r1"
+    }
+   ]
+  },
+  {
+   "chapter": "ch02",
+   "sections": [
+    {
+     "section": "1",
+     "first": "ch02-b0001",
+     "last": "ch02-b0043",
+     "unit": "ch02-r1"
+    }
+   ]
+  }
+ ]
+}

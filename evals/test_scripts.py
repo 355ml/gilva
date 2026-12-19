@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """脚本的回归测试，不调用模型。用法: python3 evals/test_scripts.py"""
-import json, subprocess, sys, tempfile, unittest, zipfile
+import json, shutil, subprocess, sys, tempfile, unittest, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -342,6 +342,60 @@ class Edits(Readback):
         (self.d / "原样.md").write_text("\n\n".join(self.zh), encoding="utf-8")
         self.assertIn("改过 0 处", self.edits(self.d / "原样.md").stdout)
         self.assertIn("还没有记录", self.edits().stdout)
+
+
+class Pairwise(Base):
+    """evals/pairwise/pair.py：两种译法配对出题，判完按答案揭晓。"""
+
+    def tool(self, *args):
+        r = subprocess.run([sys.executable, "-B", HERE / "pairwise" / "pair.py", *map(str, args)], capture_output=True, text=True)
+        assert "Traceback" not in r.stderr, r.stderr
+        return r
+
+    def setUp(self):
+        super().setUp()
+        self.b = self.d.parent / "带改动"
+        shutil.copytree(self.d, self.b)
+        f = self.b / "translations/ch01-r1.json"
+        t = json.loads(f.read_text(encoding="utf-8"))
+        self.changed = []
+        for blk in t["blocks"]:
+            if len(blk.get("zh", "")) > 20 and len(self.changed) < 2:
+                blk["zh"] = "改过的译法：" + blk["zh"]
+                self.changed.append(blk["id"])
+        f.write_text(json.dumps(t, ensure_ascii=False), encoding="utf-8")
+        self.out = self.d.parent / "题"
+
+    def test_make_hides_sides_and_score_reveals(self):
+        r = self.tool("make", "--a", self.d, "--b", self.b, "--out", self.out, "--min-words", 1, "--unit", "ch01-r1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(k["id"] for k in key), sorted(self.changed))
+        sheet = (self.out / "sheet.md").read_text(encoding="utf-8")
+        self.assertNotIn("带改动", sheet)
+        self.assertNotIn(str(self.d), sheet)
+        self.assertIn("改过的译法", sheet)
+        self.assertEqual(self.tool("score", self.out).returncode, 1)
+        (self.out / "answers.json").write_text(json.dumps({str(k["q"]): k["b"] for k in key}, ensure_ascii=False), encoding="utf-8")
+        r = self.tool("score", self.out)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn(f"b 胜 {len(key)}，负 0", r.stdout)
+        self.assertIn("达到采用条件", r.stdout)
+        other = self.out / "另一份.json"
+        other.write_text(json.dumps({str(k["q"]): "平" if k["q"] == 1 else k["b"] for k in key}, ensure_ascii=False), encoding="utf-8")
+        self.assertIn(f"一致 {len(key) - 1} 题", self.tool("agree", self.out / "answers.json", other).stdout)
+
+    def test_losses_and_bad_answers(self):
+        self.tool("make", "--a", self.d, "--b", self.b, "--out", self.out, "--min-words", 1, "--unit", "ch01-r1")
+        key = json.loads((self.out / "key.json").read_text(encoding="utf-8"))
+        flip = {"左": "右", "右": "左"}
+        (self.out / "answers.json").write_text(json.dumps({str(k["q"]): flip[k["b"]] for k in key}, ensure_ascii=False), encoding="utf-8")
+        self.assertIn("没有达到采用条件", self.tool("score", self.out).stdout)
+        (self.out / "answers.json").write_text(json.dumps({"1": "都好"}, ensure_ascii=False), encoding="utf-8")
+        r = self.tool("score", self.out)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("认不出", r.stderr)
+        self.assertEqual(self.tool("make", "--a", self.d, "--b", self.d, "--out", self.out, "--min-words", 1, "--unit", "ch01-r1").returncode, 2)
 
 
 class Regression(Base):

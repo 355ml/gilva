@@ -1,0 +1,148 @@
+{
+ "version": 1,
+ "terms": [
+  {
+   "en": "George",
+   "zh": "乔治",
+   "domain": "",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Harris",
+   "zh": "哈里斯",
+   "domain": "",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Montmorency",
+   "zh": "蒙莫朗西",
+   "domain": "",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "三人养的猎狐㹴"
+  },
+  {
+   "en": "Uncle Podger",
+   "zh": "波杰叔叔",
+   "domain": "",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Aunt Maria",
+   "zh": "玛丽亚婶婶",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Kingston",
+   "zh": "金斯顿",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Chertsey",
+   "zh": "彻特西",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "camping out",
+   "zh": "露营",
+   "domain": "",
+   "banned": [],
+   "core": true,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Worcester",
+   "zh": "伍斯特沙司",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "指伍斯特沙司（调味汁），不是地名"
+  },
+  {
+   "en": "J.",
+   "zh": "杰",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": "",
+   "context_rule": "哈里斯对叙述者的称呼"
+  },
+  {
+   "en": "Will",
+   "zh": "威尔",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Tom",
+   "zh": "汤姆",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Jim",
+   "zh": "吉姆",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  },
+  {
+   "en": "Bill",
+   "zh": "比尔",
+   "domain": "",
+   "banned": [],
+   "core": false,
+   "status": "已定",
+   "source": "样本用译名：通行译法，未逐条查证",
+   "gloss_at_first": ""
+  }
+ ]
+}
