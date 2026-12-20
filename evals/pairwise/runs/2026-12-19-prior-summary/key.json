@@ -1,0 +1,154 @@
+[
+ {
+  "q": 1,
+  "pair": 1,
+  "id": "ch02-b0003",
+  "b": "右",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 2,
+  "pair": 1,
+  "id": "ch02-b0004",
+  "b": "左",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 3,
+  "pair": 1,
+  "id": "ch02-b0005",
+  "b": "右",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 4,
+  "pair": 1,
+  "id": "ch02-b0029",
+  "b": "左",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 5,
+  "pair": 1,
+  "id": "ch02-b0034",
+  "b": "右",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 6,
+  "pair": 1,
+  "id": "ch02-b0041",
+  "b": "右",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 7,
+  "pair": 1,
+  "id": "ch02-b0043",
+  "b": "右",
+  "run_a": "translations/a1.json",
+  "run_b": "translations/b1.json"
+ },
+ {
+  "q": 8,
+  "pair": 2,
+  "id": "ch02-b0003",
+  "b": "左",
+  "run_a": "translations/a2.json",
+  "run_b": "translations/b2.json"
+ },
+ {
+  "q": 9,
+  "pair": 2,
+  "id": "ch02-b0004",
+  "b": "右",
+  "run_a": "translations/a2.json",
+  "run_b": "translations/b2.json"
+ },
+ {
+  "q": 10,
+  "pair": 2,
+  "id": "ch02-b0005",
+  "b": "左",
+  "run_a": "translations/a2.json",
+  "run_b": "translations/b2.json"
+ },
+ {
+  "q": 11,
+  "pair": 2,
+  "id": "ch02-b0029",
+  "b": "左",
+  "run_a": "translations/a2.json",
+  "run_b": "translations/b2.json"
+ },
+ {
+  "q": 12,
+  "pair": 2,
+  "id": "ch02-b0034",
+  "b": "右",
+  "run_a": "translations/a2.json",
+  "run_b": "translations/b2.json"
+ },
+ {
+  "q": 13,
+  "pair": 2,
+  "id": "ch02-b0043",
+  "b": "右",
+  "run_a": "translations/a2.json",
+  "run_b": "translations/b2.json"
+ },
+ {
+  "q": 14,
+  "pair": 3,
+  "id": "ch02-b0004",
+  "b": "左",
+  "run_a": "translations/a3.json",
+  "run_b": "translations/b3.json"
+ },
+ {
+  "q": 15,
+  "pair": 3,
+  "id": "ch02-b0005",
+  "b": "右",
+  "run_a": "translations/a3.json",
+  "run_b": "translations/b3.json"
+ },
+ {
+  "q": 16,
+  "pair": 3,
+  "id": "ch02-b0029",
+  "b": "右",
+  "run_a": "translations/a3.json",
+  "run_b": "translations/b3.json"
+ },
+ {
+  "q": 17,
+  "pair": 3,
+  "id": "ch02-b0034",
+  "b": "左",
+  "run_a": "translations/a3.json",
+  "run_b": "translations/b3.json"
+ },
+ {
+  "q": 18,
+  "pair": 3,
+  "id": "ch02-b0041",
+  "b": "左",
+  "run_a": "translations/a3.json",
+  "run_b": "translations/b3.json"
+ },
+ {
+  "q": 19,
+  "pair": 3,
+  "id": "ch02-b0043",
+  "b": "右",
+  "run_a": "translations/a3.json",
+  "run_b": "translations/b3.json"
+ }
+]

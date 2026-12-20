@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """成对比较：同一段原文的两种译法逐块并排，隐去哪份是哪份，判完再揭晓。只用标准库。
 
-用法: pair.py make --a <书目录>... --b <书目录>... --out <目录> [--unit 单元...] [--per N] [--seed N] [--min-words N] [--no-source]
+用法: pair.py make --a <书目录>... --b <书目录>... --out <目录> [--unit 单元...] [--ids 块编号...] [--per N] [--seed N] [--min-words N] [--no-source]
       pair.py score <目录> [--answers 文件]
       pair.py agree <答案文件> <另一份答案文件>
 
@@ -11,7 +11,8 @@ make   a 是不带改动的几次翻译，b 是带改动的几次，都是同一
          answers.json  答卷：每题填“左”“右”或“平”
          key.json      答案：每题哪边是 b。判完之前别给判定者看
        两份译文一样的块、标题、原文不足 --min-words 个词（默认 15）的块不出题。
-       --unit 只比这几个单元（默认全书）。--per 每对最多出几题（默认全出），用 --seed 定下抽哪些、左右怎么排。
+       --unit 只比这几个单元（默认全书）。--ids 只比这几块：改动只影响得到少数块时，事先定下看哪几块。
+       --per 每对最多出几题（默认全出），用 --seed 定下抽哪些、左右怎么排。
 score  按 key.json 揭晓，报每对里 b 胜、负、平各几题，并按采用条件给结论：
        每对都是胜多于负，且合计的胜数至少是负数的两倍。
 agree  两份答卷有多少题判得一样。用来校另一家模型当判定者准不准：先由人判一份，
@@ -46,7 +47,8 @@ def cmd_make(a):
         bk, za = texts(ra)
         _, zb = texts(rb)
         ids = [i for _, us in bk.chapters for u in us if not a.unit or u in a.unit for i in bk.units[u]
-               if bk.src[i]["type"] in B.TRANSLATE - {"heading"} and B.words(bk.src[i]["text"]) >= a.min_words]
+               if bk.src[i]["type"] in B.TRANSLATE - {"heading"} and B.words(bk.src[i]["text"]) >= a.min_words
+               and (not a.ids or i in a.ids)]
         lost = [i for i in ids if not za.get(i) or not zb.get(i)]
         if lost:
             B.die(f"第 {n} 对有块没译：{', '.join(lost[:10])}（{ra} 或 {rb}）")
@@ -124,6 +126,7 @@ def main():
     m.add_argument("--out", required=True)
     m.add_argument("--per", type=int)
     m.add_argument("--unit", nargs="+")
+    m.add_argument("--ids", nargs="+")
     m.add_argument("--seed", type=int, default=1)
     m.add_argument("--min-words", type=int, default=15)
     m.add_argument("--no-source", action="store_true")
