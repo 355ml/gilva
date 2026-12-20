@@ -1,0 +1,1396 @@
+{
+ "label": "A 审校换成 Gemini 4 Neon（只跑 A；s1 另经本机核验）",
+ "date": "2026-12-20",
+ "seeds_file": "three-authors.json",
+ "runs": [
+  {
+   "run": "s1",
+   "words": 5313,
+   "seeds": 16,
+   "检出率": {
+    "全部": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "P1、P2": {
+     "n": 15,
+     "hit": 14,
+     "rate": 0.933
+    },
+    "经核验后仍成立": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "按来源": {
+     "A": {
+      "n": 16,
+      "hit": 15,
+      "rate": 0.938
+     },
+     "B": {
+      "n": 16,
+      "hit": 0,
+      "rate": 0.0
+     },
+     "冷读": {
+      "n": 16,
+      "hit": 0,
+      "rate": 0.0
+     }
+    },
+    "机械检查": {
+     "n": 16,
+     "hit": 1,
+     "rate": 0.062
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "误译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "翻译体": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 15,
+    "hit": 12,
+    "rate": 0.8
+   },
+   "误报": {
+    "审校": 1,
+    "审校每千词": 0.19,
+    "冷读": 0,
+    "已知真问题": 2
+   },
+   "核验": {
+    "误杀": {
+     "n": 15,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "拦截": {
+     "n": 1,
+     "hit": 1,
+     "rate": 1.0
+    }
+   },
+   "没检出": [
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2"
+    }
+   ],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0005-A-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": true
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0031",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0031-A-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0018-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0008",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0008-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0020",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s07",
+     "id": "ch01-b0015",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0015-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0006",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0006-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0013",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0013-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s10",
+     "id": "ch01-b0009",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0009-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0017",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0028",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0028-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0030-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s14",
+     "id": "ch01-b0022",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0022-A-1"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [],
+     "fids": [],
+     "category_right": null,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0050",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0050-A-1",
+      "ch01-b0050-A-2"
+     ],
+     "category_right": true,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0055",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0055-A-1"
+     ],
+     "category_right": false,
+     "kept": true,
+     "killed": false,
+     "judged": true,
+     "check": false
+    }
+   ],
+   "待判定": [
+    {
+     "fid": "ch01-b0023-A-1",
+     "id": "ch01-b0023",
+     "by": "A",
+     "category": "A2",
+     "severity": "P3",
+     "verdict": "不成立",
+     "zh_quote": "每有一个能作判断的人，就有九十九个完全不能作判断的人；而那第一百个人的能力也只是相对而言的；",
+     "en_quote": "there are ninety-nine persons totally incapable of judging of it, for one who is capable; and the capacity of the hundredth person is only comparative;",
+     "problem": "指代略显模糊：原文先说“九十九个不能判断的”再说“一个能判断的”，故后文“the hundredth person”自然指那个能判断的人；译文将前句语序调换为先说“一个能作判断的”再说“九十九个不能作判断的”，后句仍直译“那第一百个人”，在字面顺序上容易让读者停顿辨认其所指。"
+    }
+   ]
+  },
+  {
+   "run": "s2",
+   "words": 5313,
+   "seeds": 16,
+   "检出率": {
+    "全部": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "P1、P2": {
+     "n": 15,
+     "hit": 14,
+     "rate": 0.933
+    },
+    "经核验后仍成立": {
+     "n": 16,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "按来源": {
+     "A": {
+      "n": 16,
+      "hit": 15,
+      "rate": 0.938
+     },
+     "B": {
+      "n": 16,
+      "hit": 0,
+      "rate": 0.0
+     },
+     "冷读": {
+      "n": 16,
+      "hit": 0,
+      "rate": 0.0
+     }
+    },
+    "机械检查": {
+     "n": 16,
+     "hit": 1,
+     "rate": 0.062
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "误译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "翻译体": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 15,
+    "hit": 13,
+    "rate": 0.867
+   },
+   "误报": {
+    "审校": 0,
+    "审校每千词": 0.0,
+    "冷读": 0,
+    "已知真问题": 2
+   },
+   "核验": {
+    "误杀": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    },
+    "拦截": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    }
+   },
+   "没检出": [
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2"
+    }
+   ],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0005-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": true
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0031",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0031-A-1"
+     ],
+     "category_right": false,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0018-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0008",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0008-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0020",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s07",
+     "id": "ch01-b0015",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0015-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0006",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0006-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0013",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0013-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s10",
+     "id": "ch01-b0009",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0009-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0017",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0028",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0028-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0030-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s14",
+     "id": "ch01-b0022",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0022-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [],
+     "fids": [],
+     "category_right": null,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0050",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0050-A-1",
+      "ch01-b0050-A-2"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0055",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0055-A-1"
+     ],
+     "category_right": false,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    }
+   ],
+   "待判定": []
+  },
+  {
+   "run": "s3",
+   "words": 5313,
+   "seeds": 16,
+   "检出率": {
+    "全部": {
+     "n": 16,
+     "hit": 15,
+     "rate": 0.938
+    },
+    "P1、P2": {
+     "n": 15,
+     "hit": 14,
+     "rate": 0.933
+    },
+    "经核验后仍成立": {
+     "n": 16,
+     "hit": 0,
+     "rate": 0.0
+    },
+    "按来源": {
+     "A": {
+      "n": 16,
+      "hit": 15,
+      "rate": 0.938
+     },
+     "B": {
+      "n": 16,
+      "hit": 0,
+      "rate": 0.0
+     },
+     "冷读": {
+      "n": 16,
+      "hit": 0,
+      "rate": 0.0
+     }
+    },
+    "机械检查": {
+     "n": 16,
+     "hit": 1,
+     "rate": 0.062
+    },
+    "按类型": {
+     "改数字或分母": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "丢限定语": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "漏句": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "译反": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "误译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "术语换译法": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "专名不一": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "增译": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "磨平语气": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "翻译体": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    },
+    "按类别": {
+     "A1": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A3": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "A4": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A5": {
+      "n": 3,
+      "hit": 3,
+      "rate": 1.0
+     },
+     "A6": {
+      "n": 2,
+      "hit": 1,
+      "rate": 0.5
+     },
+     "B2": {
+      "n": 2,
+      "hit": 2,
+      "rate": 1.0
+     },
+     "B4": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     },
+     "C1": {
+      "n": 1,
+      "hit": 1,
+      "rate": 1.0
+     }
+    }
+   },
+   "类别归对": {
+    "n": 15,
+    "hit": 13,
+    "rate": 0.867
+   },
+   "误报": {
+    "审校": 0,
+    "审校每千词": 0.0,
+    "冷读": 0,
+    "已知真问题": 2
+   },
+   "核验": {
+    "误杀": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    },
+    "拦截": {
+     "n": 0,
+     "hit": 0,
+     "rate": null
+    }
+   },
+   "没检出": [
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2"
+    }
+   ],
+   "植入明细": [
+    {
+     "sid": "s01",
+     "id": "ch01-b0005",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0005-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": true
+    },
+    {
+     "sid": "s02",
+     "id": "ch01-b0031",
+     "type": "改数字或分母",
+     "category": "A1",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0031-A-1"
+     ],
+     "category_right": false,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s03",
+     "id": "ch01-b0018",
+     "type": "丢限定语",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0018-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s05",
+     "id": "ch01-b0008",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0008-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s06",
+     "id": "ch01-b0020",
+     "type": "漏句",
+     "category": "A4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s07",
+     "id": "ch01-b0015",
+     "type": "译反",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0015-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s08",
+     "id": "ch01-b0006",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P1",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0006-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s09",
+     "id": "ch01-b0013",
+     "type": "误译",
+     "category": "A5",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0013-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s10",
+     "id": "ch01-b0009",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0009-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s11",
+     "id": "ch01-b0017",
+     "type": "术语换译法",
+     "category": "B2",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0017-A-1",
+      "ch01-b0020-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s12",
+     "id": "ch01-b0028",
+     "type": "专名不一",
+     "category": "B4",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0028-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s13",
+     "id": "ch01-b0030",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0030-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s14",
+     "id": "ch01-b0022",
+     "type": "增译",
+     "category": "A3",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0022-A-1"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s15",
+     "id": "ch01-b0047",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [],
+     "fids": [],
+     "category_right": null,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s16",
+     "id": "ch01-b0050",
+     "type": "磨平语气",
+     "category": "A6",
+     "severity": "P2",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0050-A-1",
+      "ch01-b0050-A-2"
+     ],
+     "category_right": true,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    },
+    {
+     "sid": "s17",
+     "id": "ch01-b0055",
+     "type": "翻译体",
+     "category": "C1",
+     "severity": "P3",
+     "by": [
+      "A"
+     ],
+     "fids": [
+      "ch01-b0055-A-1"
+     ],
+     "category_right": false,
+     "kept": false,
+     "killed": false,
+     "judged": false,
+     "check": false
+    }
+   ],
+   "待判定": []
+  }
+ ]
+}

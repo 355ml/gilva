@@ -1,0 +1,456 @@
+[
+  {
+    "id": "ch01-b0001",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0002",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0003",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0004",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0005",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0005-A-1",
+        "category": "A1",
+        "severity": "P1",
+        "en_quote": "he had candles made of this sort—20, 30, 40, or 60 to the pound.",
+        "zh_quote": "矿工用的就是这样做成的蜡烛——1磅有20支、30支、40支或50支。",
+        "problem": "数字误译：原文末尾数字为 60（60 to the pound），译文误作“50支”。",
+        "direction": "将“50支”改为“60支”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0006",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0006-A-1",
+        "category": "A5",
+        "severity": "P1",
+        "en_quote": "they are bad because of their external shape.",
+        "zh_quote": "坏就坏在它们的用料。",
+        "problem": "误译：原文“external shape”指“外形/外部形状”，译文误译为“用料”，与后文第 10 块解释凹槽蜡烛因外形不规则导致淌蜡的论证相矛盾。",
+        "direction": "按原文改译为“外形”或“外部形状”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0007",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0008",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0008-A-1",
+        "category": "A4",
+        "severity": "P2",
+        "en_quote": "when they are selling their greens, or potatoes, or fish. I have very often admired it. They put a lamp-glass round the candle,",
+        "zh_quote": "星期六晚上他们卖青菜、土豆或者鱼的时候，用它给蜡烛挡风。他们在蜡烛外面套一个玻璃灯罩，",
+        "problem": "漏译：整句漏译了“I have very often admired it.”，丢掉了法拉第对小贩这项发明的赞赏态度。",
+        "direction": "补译该句，表达法拉第“常常赞赏/佩服它”的意思。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0009",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0009-A-1",
+        "category": "B2",
+        "severity": "P1",
+        "en_quote": "and if the cup be not horizontal, of course the fluid will run away in guttering.",
+        "zh_quote": "杯子要是不平，流体自然就流走，成了烛泪。",
+        "problem": "违反术语表：核心术语“guttering”在术语表中定名为“淌蜡”，后文 ch01-b0010 也译作“淌蜡”，此处译作“成了烛泪”，违反术语表且前后不一。",
+        "direction": "按术语表改用“淌蜡”，表达流体流走形成淌蜡的意思。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0010",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0011",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0012",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0013",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0013-A-1",
+        "category": "A5",
+        "severity": "P1",
+        "en_quote": "and, speaking generally, it is not, in constitutional countries, to be apprehended that the government, whether completely responsible to the people or not, will often attempt to control the expression of opinion,",
+        "zh_quote": "一般说来，在文明国家里，无论政府是否完全对人民负责，都不必担心它会经常试图控制意见的表达，",
+        "problem": "误译：原文“constitutional countries”指“立宪国家/宪政国家”，译文误作“文明国家”，改变了密尔论证的政体前提。",
+        "direction": "将“文明国家”改译为“立宪国家”或“宪政国家”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0014",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0015",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0015-A-1",
+        "category": "A5",
+        "severity": "P1",
+        "en_quote": "those who dissent from the opinion, still more than those who hold it.",
+        "zh_quote": "对持这种意见的人，比对不同意这种意见的人掠夺得更多。",
+        "problem": "误译（逻辑关系颠倒）：原文说的是对“不同意这种意见的人（those who dissent from the opinion）”的掠夺甚于对“持这种意见的人（those who hold it）”的掠夺，译文把两者完全说反，并导致后句“他们”的指代和论证无法衔接。",
+        "direction": "纠正比较双方顺序，译为对不同意这种意见的人比对持这种意见的人掠夺得更多。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0016",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0017",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0017-A-1",
+        "category": "B2",
+        "severity": "P1",
+        "en_quote": "All silencing of discussion is an assumption of infallibility.",
+        "zh_quote": "凡是压制讨论，都是假定了自己永无谬误。",
+        "problem": "违反术语表：核心术语“infallibility”在术语表中定名为“不可错性”（且语境规则明确“名词用‘不可错性’”），译文写作“自己永无谬误”，与术语表及后文 ch01-b0018、ch01-b0020 不一致。",
+        "direction": "按术语表改用“不可错性”（如“都是假定了不可错性”或“都是以不可错性为前提”）。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0018",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0018-A-1",
+        "category": "A4",
+        "severity": "P2",
+        "en_quote": "Absolute princes, or others who are accustomed to unlimited deference, usually feel this complete confidence in their own opinions on nearly all subjects.",
+        "zh_quote": "专制君主，或者其他习惯于受到无限服从的人，通常对自己在一切问题上的意见都有这种十足的信心。",
+        "problem": "漏译限定语：原文为“on nearly all subjects”，译文丢掉了限定词“nearly”，直接译作“在一切问题上”，把密尔有分寸的范围限定说得过于绝对。",
+        "direction": "补出“几乎”，改译为“在几乎一切问题上”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0019",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0020",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0020-A-1",
+        "category": "A4",
+        "severity": "P2",
+        "en_quote": "than in any other thing which is done by public authority on its own judgment and responsibility. Judgment is given to men that they may use it. Because it may be used erroneously,",
+        "zh_quote": "并不比其中任何一件更多地假定了不可错性。因为判断力可能被用错，",
+        "problem": "漏译：整句漏译了“Judgment is given to men that they may use it.”，丢失了反对者论证中的一个前提环节。",
+        "direction": "补译该句，如“判断力赋予人，正是为了让人使用它”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0021",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0022",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0022-A-1",
+        "category": "A3",
+        "severity": "P2",
+        "en_quote": "I answer that it is assuming very much more.",
+        "zh_quote": "我回答说，这假定的要多得多，也危险得多。",
+        "problem": "增译：原文仅回应上段末尾的“assuming no more”，说“it is assuming very much more”，并无“也危险得多”这层评价。",
+        "direction": "删去原文没有的“，也危险得多”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0023",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0024",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0025",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0026",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0027",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0028",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0028-A-1",
+        "category": "B4",
+        "severity": "P2",
+        "en_quote": "Harris said he felt such extraordinary fits of giddiness come over him at times,",
+        "zh_quote": "哈里森说，他有时会突然感到一阵阵异乎寻常的头晕，",
+        "problem": "专名译写错误：术语表规定“Harris”译为“哈里斯”（上一段亦写作“威廉·塞缪尔·哈里斯”），此处误译为“哈里森”，易让读者误以为是另一人物。",
+        "direction": "按术语表将“哈里森”改为“哈里斯”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0029",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0030",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0030-A-1",
+        "category": "A3",
+        "severity": "P2",
+        "en_quote": "hay fever, I fancy it was.",
+        "zh_quote": "我想是花粉热，那年春天闹得正凶。",
+        "problem": "增译：原文仅说“hay fever, I fancy it was.”，译文凭空添入了“那年春天闹得正凶”这一原文没有的时间与背景事实。",
+        "direction": "删去增译的“，那年春天闹得正凶”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0031",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0031-A-1",
+        "category": "A5",
+        "severity": "P1",
+        "en_quote": "and that the acute stage would commence in about another fortnight.",
+        "zh_quote": "急性期大约再过一个星期就要开始。",
+        "problem": "误译：原文“fortnight”意为“两星期/两周”（十四天），译文误作“一个星期”。",
+        "direction": "将“一个星期”改为“两个星期”或“两周”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0032",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0032-A-1",
+        "category": "A3",
+        "severity": "P2",
+        "en_quote": "There were no more diseases after zymosis, so I concluded there was nothing else the matter with me.",
+        "zh_quote": "发酵病排在字母表的最末，后面再没有别的病了，于是我断定我没有别的毛病了。",
+        "problem": "增译：原文只说“There were no more diseases after zymosis”，译文在正文中自行加入了“发酵病排在字母表的最末，”的解释性说明；不仅违反正文不增译解释的原则（且中文“发酵病”本身看不出以 Z 开头），也点破了原文一本正经的叙述口吻。",
+        "direction": "删去正文中增译的“发酵病排在字母表的最末，”，照原文直译（如需要交代 zymosis 以 Z 开头，交由统筹决定是否加注）。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0033",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0033-A-1",
+        "category": "B1",
+        "severity": "P2",
+        "en_quote": "Students would have no need to “walk the hospitals,” if they had me.",
+        "zh_quote": "学生们有了我，就用不着“走医院”了。",
+        "problem": "学科用语按字面翻译：“walk the hospitals”是英国医学教育的专门习惯用语，指医学生到医院随医师巡房、进行临床实习，直接字面译作“走医院”在中文里不知所云，读者难以理解其临床实习的含义。",
+        "direction": "译出其医学临床实习的本义（如“到医院实习”或“跑医院巡房实习”），同时可酌情兼顾与后句“绕着我走一圈”的呼应。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0034",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0035",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0036",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0037",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0038",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0039",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0040",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0041",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0042",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0043",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0044",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0045",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0046",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0047",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0048",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0049",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0050",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0050-A-1",
+        "category": "A4",
+        "severity": "P2",
+        "en_quote": "with the happy result—speaking for myself—",
+        "zh_quote": "结果很好，",
+        "problem": "漏译：漏译了插入语“—speaking for myself—”，丢掉了叙述者“至少就我自己而言是幸事（旁人未必这么觉得）”的自嘲幽默。",
+        "direction": "补译该插入语，如“就我个人来说”或“至少对我自己而言”。"
+      },
+      {
+        "fid": "ch01-b0050-A-2",
+        "category": "A6",
+        "severity": "P2",
+        "en_quote": "that my life was preserved, and is still going on.",
+        "zh_quote": "我的身体恢复了，一直健康到现在。",
+        "problem": "语气走样：原文故意用一本正经的夸张说法“my life was preserved, and is still going on”（保住了性命，至今仍在继续）制造反讽喜剧效果，译文改写成平实正经的“我的身体恢复了，一直健康到现在”，磨平了全文这一段的幽默收尾。",
+        "direction": "保留原文一本正经说“保住了性命、而且至今还继续活着”的夸张调侃语气，不要改写成平实的“身体恢复、一直健康”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0051",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0052",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0053",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0054",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0055",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0055-A-1",
+        "category": "A6",
+        "severity": "P3",
+        "en_quote": "those simple, old-fashioned remedies are sometimes more efficacious than all the dispensary stuff.",
+        "zh_quote": "那些简单的老式疗法，在有些时候相较于药房里所有的东西而言是更为有效的。",
+        "problem": "语域走样：本节为第一人称幽默小说的随口闲谈语气（前有“You know”，后有口语词“dispensary stuff”），译文用“在有些时候相较于……而言是更为有效的”这种僵硬的公文/书面语腔调，把口语化的调侃写成了呆板的书面语。",
+        "direction": "改为符合第一人称口语闲谈语域的说法（同时可保住“老式疗法”与“药房东西”的轻度戏谑对比），如“有时候比药房里所有那些玩意儿都管用/更有效”。"
+      }
+    ]
+  }
+]

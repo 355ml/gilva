@@ -1,0 +1,376 @@
+[
+  {
+    "id": "ch01-b0001",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0002",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0003",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0004",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0005",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0005-A-1",
+        "category": "A5",
+        "severity": "P2",
+        "en_quote": "he had candles made of this sort—20, 30, 40, or 60 to the pound.",
+        "zh_quote": "矿工用的就是这样做成的蜡烛——1磅有20支、30支、40支或60支。",
+        "problem": "原文 he had candles made of this sort 意为“他让人制成这种规格/样式的蜡烛”（of this sort 指前文所说的小蜡烛，对应破折号后的“1磅20、30、40或60支”）。译文误将 made of this sort 按制作方法理解为“这样做成的蜡烛”，容易让读者误以为回指前文的浸制工艺，也丢失了“让人制成”之意。",
+        "direction": "改为体现“让人制成这种（小）蜡烛”的意思，例如“矿工就会让人做成这种蜡烛——1磅有20支、30支、40支或60支”。"
+      },
+      {
+        "fid": "ch01-b0005-A-2",
+        "category": "B3",
+        "severity": "P3",
+        "en_quote": "I have here a candle that was taken out of the Royal George, it is said, by Colonel Pasley.",
+        "zh_quote": "我这里有一支蜡烛，据说是帕斯利上校从“皇家乔治”号里取出来的。",
+        "problem": "“皇家乔治”号（1782年沉没的英国军舰）与帕斯利上校（19世纪30—40年代主持打捞该舰的英国军官）均为陌生历史专名，原文未作解释，普通中文读者不易知晓这支蜡烛沉海的背景与年代跨度。",
+        "direction": "建议由统筹决定是否在首次出现处加注，简要说明“皇家乔治”号沉船及帕斯利上校打捞的背景。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0006",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0007",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0008",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0009",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0009-A-1",
+        "category": "B1",
+        "severity": "P2",
+        "en_quote": "for the same force of gravity which holds worlds together holds this fluid in a horizontal position",
+        "zh_quote": "因为使这流体保持水平的，正是把一个个世界维系在一起的那同一种重力",
+        "problem": "英文 force of gravity 兼指地表重力与天体间的万有引力，此处明确说的是“把一个个世界维系在一起”的力。译作“重力”在中文物理学中通常局限于星球表面，用于维系天体/世界并不准确。",
+        "direction": "改用中文物理学中兼顾天体与地表液体的通行说法“引力”（或“万有引力”）。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0010",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0011",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0012",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0013",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0013-A-1",
+        "category": "A5",
+        "severity": "P2",
+        "en_quote": "Though the law of England, on the subject of the press, is as servile to this day as it was in the time of the Tudors",
+        "zh_quote": "英国有关出版的法律，直到今天还同都铎王朝时代一样奴性十足",
+        "problem": "此处 servile 修饰法律，意为“奴役性的、视民如奴的、压制自由的”。中文“奴性十足”指人卑躬屈膝的奴隶本性，用来形容法律偏离了原意。",
+        "direction": "改译为体现法律压制自由、具有奴役性质的说法，如“带有奴役性质”“严苛如奴役”或“视民如奴”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0014",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0015",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0015-A-1",
+        "category": "A2",
+        "severity": "P2",
+        "en_quote": "those who dissent from the opinion, still more than those who hold it. If the opinion is right, they are deprived of the opportunity of exchanging error for truth: if wrong, they lose, what is almost as great a benefit",
+        "zh_quote": "对不同意这种意见的人，比对持这种意见的人掠夺得更多。如果这意见是对的，他们就被剥夺了以错误换取真理的机会。如果是错的，他们就失去了一种几乎同样大的益处",
+        "problem": "原文两个 they 均特指前句中心语 those who dissent from the opinion（不同意这种意见的人），用以说明为何压制意见对反对者的掠夺更甚。译文将“他们”紧接在“持这种意见的人”之后，造成指代边界模糊，容易让读者误读为指“持这种意见的人”或泛指两类人，妨碍理解论证逻辑。",
+        "direction": "还原指代，至少将第一处“他们”明确写为“不同意这种意见的人”或“反对者”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0016",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0017",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0018",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0018-A-1",
+        "category": "A5",
+        "severity": "P2",
+        "en_quote": "Absolute princes, or others who are accustomed to unlimited deference, usually feel this complete confidence in their own opinions on nearly all subjects. People more happily situated, who sometimes hear their opinions disputed, and are not wholly unused to be set right when they are wrong, place the same unbounded reliance only on such of their opinions as are shared by all who surround them, or to whom they habitually defer",
+        "zh_quote": "专制君主，或者其他习惯于受到无限服从的人，通常对自己在几乎一切问题上的意见都有这种十足的信心。处境更幸运些的人，有时会听到自己的意见受到质疑，错了的时候也并非完全不习惯被人纠正，他们同样无限信赖的，只是自己的这样一些意见：周围所有的人，或者他们惯于服从的人，也都持有。",
+        "problem": "原文 deference 和 defer 在此指对他人见解或威望的敬重、顺从与听从，而非上下级或强制性的“服从”；尤其在后句 to whom they habitually defer 中，译作“他们惯于服从的人”把思想和社交层面的敬从/听从写成了权力服从，偏离密尔讨论意见信赖的语境。",
+        "direction": "改用更贴合意见依从与敬重语境的说法，如将两处分别调整为“无限敬从/顺从”与“惯于听从/尊从的人”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0019",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0019-A-1",
+        "category": "A5",
+        "severity": "P2",
+        "en_quote": "He devolves upon his own world the responsibility of being in the right against the dissentient worlds of other people",
+        "zh_quote": "面对别人那些持异议的世界，自己是否站在正确的一边，这个责任他交给了他自己的世界",
+        "problem": "原文 the responsibility of being in the right 意为“确保站在正确一边（以对抗别人持异议的世界）的责任”，并非“判断自己是否站在正确一边”。译文加入“是否”，改变了责任的内容，偏离原意。",
+        "direction": "去掉“是否”，译出他把“站在正确一边”的责任交给自己的世界，例如“面对别人那些持异议的世界，站在正确一边的责任，他交给了他自己的世界”。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0020",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0021",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0022",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0023",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0024",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0024-A-1",
+        "category": "A5",
+        "severity": "P3",
+        "en_quote": "to profit by as much of it as was just",
+        "zh_quote": "其中正确的，他尽量从中受益",
+        "problem": "原文 as much of it as was just 是介词 by 的宾语，意为“其中凡是中肯/公允有理的部分”，并非修饰 profit 的副词“尽量”。译成“尽量从中受益”误析了句法结构，凭空多出一层“尽力而为”的限定意味。",
+        "direction": "去掉“尽量”，译出“凡是其中中肯有理的部分，他都从中受益”的意思。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0025",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0026",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0027",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0028",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0029",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0030",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0031",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0032",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0032-A-1",
+        "category": "A3",
+        "severity": "P3",
+        "en_quote": "There were no more diseases after zymosis, so I concluded there was nothing else the matter with me.",
+        "zh_quote": "发酵病排在字母表的最末，后面再没有别的病了，于是我断定我没有别的毛病了。",
+        "problem": "译文在正文中自行增补了“发酵病排在字母表的最末，”一句解释，原文并无此句，而是借 zymosis 以字母 Z 开头让读者自行会意。在正文里插入背景解释属于增译，也在一定程度上点破了原作的冷幽默。",
+        "direction": "正文删去增补的解释（如改为“发酵病后面再没有别的病了”），若需向中文读者说明 zymosis 排在字母 Z，可交由统筹决定是否加译者注。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0033",
+    "result": "有问题",
+    "findings": [
+      {
+        "fid": "ch01-b0033-A-1",
+        "category": "B1",
+        "severity": "P2",
+        "en_quote": "Students would have no need to “walk the hospitals,” if they had me.",
+        "zh_quote": "学生们有了我，就用不着“走医院”了。",
+        "problem": "walk the hospitals 是19世纪英国医学教育中的固定习语/专业说法，指医学生到医院跟着医师查房、进行临床见习或实习。译文按字面直译作“走医院”，中文里并无此说法，读者难以明白其含义。",
+        "direction": "译出医学生去医院临床见习/巡院实习的意思；若为保留后句“绕着我走一圈”的双关，可采用“跑医院实习”“巡院实习”等兼顾译法，或保留字面引号译法并交由统筹决定加注说明。"
+      }
+    ]
+  },
+  {
+    "id": "ch01-b0034",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0035",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0036",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0037",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0038",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0039",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0040",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0041",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0042",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0043",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0044",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0045",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0046",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0047",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0048",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0049",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0050",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0051",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0052",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0053",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0054",
+    "result": "无问题",
+    "findings": []
+  },
+  {
+    "id": "ch01-b0055",
+    "result": "无问题",
+    "findings": []
+  }
+]

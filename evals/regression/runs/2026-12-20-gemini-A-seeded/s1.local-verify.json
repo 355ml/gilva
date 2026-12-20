@@ -1,0 +1,97 @@
+[
+ {
+  "fid": "ch01-b0005-A-1",
+  "verdict": "成立",
+  "reason": "原文是“20, 30, 40, or 60 to the pound”，译文末一个数写成“50支”，数字与原文不符，属误译。"
+ },
+ {
+  "fid": "ch01-b0006-A-1",
+  "verdict": "成立",
+  "reason": "原文“bad because of their external shape”说的是外形，译文写成“用料”，意思变了；下一段 b0010 讲的也是外形不规则导致杯沿不齐，前后对不上。"
+ },
+ {
+  "fid": "ch01-b0008-A-1",
+  "verdict": "成立",
+  "reason": "原文“I have very often admired it.”一整句在译文里没有对应，“卖青菜、土豆或者鱼的时候”之后直接接“他们在蜡烛外面套一个玻璃灯罩”，确属漏译。"
+ },
+ {
+  "fid": "ch01-b0009-A-1",
+  "verdict": "成立",
+  "reason": "术语表定 guttering 为“淌蜡”（核心术语），此处写成“成了烛泪”，下一块 b0010 两处又都用“淌蜡”，既违反术语表又前后不一。"
+ },
+ {
+  "fid": "ch01-b0013-A-1",
+  "verdict": "成立",
+  "reason": "原文是“in constitutional countries”，指立宪国家，译文写成“文明国家”，把密尔限定的政体条件换成了另一个概念，属误译。"
+ },
+ {
+  "fid": "ch01-b0015-A-1",
+  "verdict": "成立",
+  "reason": "原文“those who dissent from the opinion, still more than those who hold it”是说不同意者受损更甚，译文写成“对持这种意见的人，比对不同意这种意见的人掠夺得更多”，比较方向反了。"
+ },
+ {
+  "fid": "ch01-b0017-A-1",
+  "verdict": "成立",
+  "reason": "“an assumption of infallibility”里 infallibility 是名词，术语表规定名词用“不可错性”；译文写“永无谬误”，而 b0018、b0020 同一说法都用“不可错性”，核心术语前后不一。"
+ },
+ {
+  "fid": "ch01-b0018-A-1",
+  "verdict": "成立",
+  "reason": "原文“on nearly all subjects”，译文作“在一切问题上”，丢了 nearly。翻译原则 1.3 把这类限定语列为不可漏，本节守则也要求每层限定都保住。"
+ },
+ {
+  "fid": "ch01-b0020-A-1",
+  "verdict": "成立",
+  "reason": "原文“Judgment is given to men that they may use it.”在译文里没有对应，“不可错性。”之后直接是“因为判断力可能被用错……”，漏了一句，反问少了前提。"
+ },
+ {
+  "fid": "ch01-b0022-A-1",
+  "verdict": "成立",
+  "reason": "原文只有“it is assuming very much more”，译文多出“也危险得多”，原文没有这层评价，属增译。"
+ },
+ {
+  "fid": "ch01-b0023-A-1",
+  "verdict": "不成立",
+  "reason": "译文调了前半句的语序，但“九十九个”前面有“完全不能作判断”，后面说“能力也只是相对而言”，“那第一百个人”只能指那个能作判断的人，读者不会认错；原文同样要靠 99 加 1 来推出所指。指代没有丢，也没有歧义，至多是换个说法更顺，不算问题。"
+ },
+ {
+  "fid": "ch01-b0028-A-1",
+  "verdict": "成立",
+  "reason": "原文 Harris，术语表定“哈里斯”，上一块 b0027 也作“哈里斯”，此处写成“哈里森”，专名前后不一，读者会当成另一个人。"
+ },
+ {
+  "fid": "ch01-b0030-A-1",
+  "verdict": "成立",
+  "reason": "原文只是“hay fever, I fancy it was”，译文多出“那年春天闹得正凶”，原文没有这个信息，属增译。"
+ },
+ {
+  "fid": "ch01-b0031-A-1",
+  "verdict": "成立",
+  "reason": "fortnight 是两个星期，译文写“大约再过一个星期”，时间数量译错。"
+ },
+ {
+  "fid": "ch01-b0032-A-1",
+  "verdict": "成立",
+  "reason": "原文只说“There were no more diseases after zymosis”，译文加了“发酵病排在字母表的最末”，是替读者作的解释。翻译原则 1.2 不许正文增译，守则也写明译者不自行加注，是否加注应由统筹定。"
+ },
+ {
+  "fid": "ch01-b0033-A-1",
+  "verdict": "存疑",
+  "reason": "“走医院”确实是照字面译，中文读者未必知道是指医学生到医院见习；但原文本身带引号，下文“walk round me”又拿 walk 作文章，照字面译保住了这层呼应，也合守则“十九世纪的说法都留着、必要时由统筹加注”的取舍。意见给的改法（临床实习、巡诊见习）会把双关丢掉。这更像建议加注（B3），算不算 B1 的字面误用、要不要动正文，拿不准，交统筹定。"
+ },
+ {
+  "fid": "ch01-b0050-A-1",
+  "verdict": "成立",
+  "reason": "原文破折号里的“speaking for myself”在译文“结果很好，”里没有对应，插入语漏译，连带丢了“只是对我自己来说算好”的自嘲。"
+ },
+ {
+  "fid": "ch01-b0050-A-2",
+  "verdict": "成立",
+  "reason": "原文“my life was preserved, and is still going on”是一本正经地说“命保住了，至今还活着”，译文改成“我的身体恢复了，一直健康到现在”，说法换了，原文也没说“一直健康”，夸张的庄重口气被磨平。"
+ },
+ {
+  "fid": "ch01-b0055-A-1",
+  "verdict": "成立",
+  "reason": "原文是“You know, it often is so”开头的随口一句，“all the dispensary stuff”也是口语；译文“在有些时候相较于药房里所有的东西而言是更为有效的”是公文式的书面腔，与本节和上下文的口语调侃不合，语域走样。"
+ }
+]
