@@ -1,0 +1,194 @@
+[
+ {
+  "q": 1,
+  "pair": 1,
+  "id": "ch01-b0027",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 2,
+  "pair": 1,
+  "id": "ch01-b0032",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 3,
+  "pair": 1,
+  "id": "ch01-b0034",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 4,
+  "pair": 1,
+  "id": "ch01-b0038",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 5,
+  "pair": 1,
+  "id": "ch01-b0041",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 6,
+  "pair": 1,
+  "id": "ch01-b0042",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 7,
+  "pair": 1,
+  "id": "ch01-b0047",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 8,
+  "pair": 1,
+  "id": "ch01-b0048",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a1",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b1"
+ },
+ {
+  "q": 9,
+  "pair": 2,
+  "id": "ch01-b0002",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 10,
+  "pair": 2,
+  "id": "ch01-b0009",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 11,
+  "pair": 2,
+  "id": "ch01-b0010",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 12,
+  "pair": 2,
+  "id": "ch01-b0015",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 13,
+  "pair": 2,
+  "id": "ch01-b0020",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 14,
+  "pair": 2,
+  "id": "ch01-b0026",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 15,
+  "pair": 2,
+  "id": "ch01-b0038",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 16,
+  "pair": 2,
+  "id": "ch01-b0048",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a2",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b2"
+ },
+ {
+  "q": 17,
+  "pair": 3,
+  "id": "ch01-b0002",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 18,
+  "pair": 3,
+  "id": "ch01-b0009",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 19,
+  "pair": 3,
+  "id": "ch01-b0010",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 20,
+  "pair": 3,
+  "id": "ch01-b0016",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 21,
+  "pair": 3,
+  "id": "ch01-b0020",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 22,
+  "pair": 3,
+  "id": "ch01-b0040",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 23,
+  "pair": 3,
+  "id": "ch01-b0043",
+  "b": "左",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ },
+ {
+  "q": 24,
+  "pair": 3,
+  "id": "ch01-b0044",
+  "b": "右",
+  "run_a": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/a3",
+  "run_b": "/private/tmp/claude-501/s/789217834687/scratchpad/pw5/b3"
+ }
+]
