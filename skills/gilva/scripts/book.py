@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""图书翻译项目的确定性检查。只用标准库；除 snapshot 外都不写文件。
+"""图书翻译项目的确定性检查。只用标准库；除 snapshot 和带 --ids 的 rewaive 外都不写文件。
 
 用法: book.py <命令> <书目录> [选项]
   status    [--unit U]   由文件推出各单元、各章走到哪一步；给单元号时列出卡住的条目
   check     [--unit U]   机械检查，只报未豁免的报警（有报警退出码 1）
+  rewaive   --unit U [--ids ID...]   列出译文改动后失效的豁免；看过译文仍然合理的，用 --ids 给出块编号续批
   quotes    [--unit U]   审校和冷读引用的片段能否在对应块里逐字找到（找不到退出码 1）
   baseline  --unit U...  中文字符数／英文词数的基线比值
   sample    --unit U --kind revised|clean [--since N] [--seed N]   抽查用的随机块
@@ -18,7 +19,7 @@
 
 例: book.py status ~/books/ledger --unit ch03-r1
 """
-import argparse, collections, hashlib, json, math, random, re, shutil, sys
+import argparse, collections, datetime, hashlib, json, math, random, re, shutil, sys
 from pathlib import Path
 
 TRANSLATE = {"heading", "paragraph", "quote", "list", "figure_caption", "table_caption", "table", "note"}
@@ -30,9 +31,16 @@ LIMITERS = {
     "seem": ["似乎", "好像", "看来", "看起来", "看似", "显得"], "likely": ["可能", "多半", "容易", "往往"],
     "some": ["一些", "有些", "某", "部分", "有的", "若干", "几", "有人", "一定"],
     "most": ["大多", "多数", "大部分", "最", "绝大", "至多", "顶多", "充其量"],
-    "about": ["大约", "约", "左右", "上下", "关于", "大概", "将近", "有关", "对", "谈", "讲"],
+    "about": ["大约", "约", "左右", "上下", "大概", "将近", "近", "大致", "差不多", "来"],
 }
-FORMS = {"seem": "seems?|seemed"}
+# about 后面跟着数量才是约数；作“关于”讲的不查
+FORMS = {"seem": "seems?|seemed",
+         "about": r"about(?=\s+(?:US)?[$£€]?(?:\d|(?:an?\s+)?(?:half|third|quarter|dozen|hundred|thousand|million|billion)\b"
+                  r"|(?:an?|another)\s+(?:minute|hour|day|week|fortnight|month|year|decade|century|mile)\b"
+                  r"|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b))"}
+SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12, "万": 1e4, "亿": 1e8, "万亿": 1e12}
+# 复审“无问题”的块时优先抽这些；标题和图表题太短，看不出审校有没有漏
+BODY = {"paragraph", "quote", "list", "note"}
 SEVERITY = {"P1", "P2", "P3"}
 VERDICT = {"成立", "不成立", "存疑"}
 # 问题分类和它对应的 MQM 维度，与 review-rules.md 的表一致。None 表示不计分
@@ -44,6 +52,7 @@ WEIGHT = {"P1": 25, "P2": 5, "P3": 1}
 # 一次最多打印的报警数：再多会被代理的工具输出截断，反而看不到末尾的合计
 MAX_ALARMS = 80
 STALE = "步骤5 抽查后译文又改过"
+SPOT_LEFT = "步骤5 抽查意见待处理"
 WORK_NOTES = ["待核对", "底本", "待查", "待替换为现成译本", "原图跨页"]
 
 
@@ -164,7 +173,7 @@ class Book:
     def review(self, unit, name):
         path = self.root / "reviews" / f"{unit}.{name}.json"
         data = rows(path)
-        if name in ("A", "B"):
+        if name in ("A", "B") or name.startswith("recheck."):
             verify(path, data, ["id", "result"], {"result": {"有问题", "无问题", "存疑"}})
             verify(path, [f for r in data for f in r.get("findings", [])], ["fid", "severity"], {"severity": SEVERITY, "category": CATEGORY})
         elif name in ("verdicts", "verdicts2", "rejudge"):
@@ -174,15 +183,57 @@ class Book:
         return data
 
     def findings(self, unit):
-        """{意见编号: 意见}，每条带上所在块的编号。"""
+        """{意见编号: 意见}，每条带上所在块的编号。补查（recheck）的意见和审校意见一样要核验、处理。"""
         found = {}
-        for layer in "AB":
-            for r in self.review(unit, layer):
+        for data in [self.review(unit, n) for n in ("A", "B", *self.rechecks(unit))]:
+            for r in data:
                 for f in r.get("findings", []):
                     if f["fid"] in found:
                         die(f"{unit} 的审校记录里意见编号重复：{f['fid']}；每条意见要有自己的编号")
                     found[f["fid"]] = {"id": r["id"], **f}
         return found
+
+    def rechecks(self, unit):
+        return sorted(p.name[len(unit) + 1:-5] for p in (self.root / "reviews").glob(f"{unit}.recheck.*.json"))
+
+    def spot_findings(self, unit):
+        """各次抽查报出的意见 {意见编号: 意见}。通过了也要逐条处理，不然会留在稿子里。"""
+        found = {}
+        for p in sorted((self.root / "reviews").glob("*.spotcheck.*.json")):
+            m = re.fullmatch(r"(.+)\.spotcheck\.(revised|clean)\.\d+\.json|(final)\.spotcheck\.\d+\.json", p.name)
+            if not m or m[1] not in (None, unit):
+                continue
+            for n, f in enumerate(self.spot(p, m[2] or m[3])["findings"], 1):
+                fid = f.get("fid") or ""
+                i = f.get("id") or re.sub(r"-[SCF]\d+-\d+$", "", fid)
+                if i not in self.unit_of:
+                    die(f"{p.name} 第 {n} 条意见的编号 {fid!r} 对不上任何块，应写成 <块编号>-S、C 或 F<次数>-<序号>")
+                if self.unit_of[i] == unit:
+                    if fid in found:
+                        die(f"{unit} 的抽查记录里意见编号重复：{fid}")
+                    found[fid] = {"id": i, **f}
+        return found
+
+    def spot_todo(self, unit):
+        """还没处理完的抽查意见 {意见编号: 原因}。"""
+        rul = self.root / "rulings.md"
+        rulings = rul.read_text(encoding="utf-8") if rul.exists() else ""
+        resp = {r["fid"]: r for r in self.review(unit, "responses")}
+        again = {v["fid"]: v["verdict"] for v in self.review(unit, "rejudge")}
+        todo = {}
+        for fid, f in self.spot_findings(unit).items():
+            r, major = resp.get(fid), f["severity"] in ("P1", "P2")
+            if fid in rulings or (r and r["action"] == "已改"):
+                continue
+            if not r:
+                todo[fid] = "没有处理记录"
+            elif not r.get("reason"):
+                todo[fid] = "不改，但没写理由"
+            elif again.get(fid) == "成立":
+                todo[fid] = "复判意见成立，须修改"
+            elif major and again.get(fid) != "不成立":
+                todo[fid] = "不改，待复判"
+        return todo
 
     def judge(self, unit):
         """按核验结论给意见分组：open 待核验，doubt 待二次核验，split 两次存疑待裁定，valid 成立。"""
@@ -217,9 +268,16 @@ class Book:
             return None
         if not isinstance(data, dict):
             die(f"{path} 应是含 marks 和 summaries 的对象，格式见 formats.md")
-        marks = verify(path, data.get("marks", []), ["mid", "id", "type"], {
-            "type": {"读不懂", "读着绊", "像是错了", "不知是什么"}, "severity": SEVERITY, "category": CATEGORY,
-            "resolution": {"译文问题", "原文本身就难", "冷读误读"}})
+        enums = {"severity": SEVERITY, "category": CATEGORY, "resolution": {"译文问题", "原文本身就难", "冷读误读"}}
+        # 各单元的回查结论分开写，几个译者并行时不会互相覆盖；也认直接填在冷读记录里的
+        done = {}
+        for u in dict(self.chapters).get(chapter, []):
+            f = self.root / "reviews" / f"{u}.marks.json"
+            done.update({m["mid"]: m for m in verify(f, rows(f), ["mid", "resolution"], enums)})
+        marks = [{**m, **done.pop(m.get("mid"), {})} for m in data.get("marks", [])]
+        if done:
+            die(f"{chapter} 的冷读记录里没有这些标记，却有回查结论：{'、'.join(done)}")
+        data["marks"] = verify(path, marks, ["mid", "id", "type"], {"type": {"读不懂", "读着绊", "像是错了", "不知是什么"}, **enums})
         verify(path, [m for m in marks if m.get("resolution") == "译文问题"], ["category", "severity"])
         verify(path, data.get("summaries", []), ["section", "reader_summary"])
         return data
@@ -276,7 +334,8 @@ class Book:
         return self.spot(max(found)[1], "final") if found else {}
 
 
-MATH = re.compile(r"https?://[^\s)）]+|\$[^$]+\$|:(?:eqref|numref|citet|citep|ref):`[^`]+`")
+# 美元符号也用来写金额：成对的 $ 里侧不留空白、后面不跟数字，才当公式
+MATH = re.compile(r"https?://[^\s)）]+|\$(?!\s)[^$]+(?<!\s)\$(?!\d)|:(?:eqref|numref|citet|citep|ref):`[^`]+`")
 
 
 def prose(text):
@@ -355,8 +414,14 @@ def progress(book, unit):
     spots = book.spots(unit)
     todo = [f"{label}{'未通过' if k in spots else '未做'}" for k, label in
             (("revised", "修订后抽查"), ("clean", "“无问题”块复审")) if not (short and k == "clean") and not spots.get(k, {}).get("passed")]
+    left = [f"抽查意见 {f}（{book.spot_findings(unit)[f]['severity']}）{why}" for f, why in book.spot_todo(unit).items()]
+    clean = [f["severity"] for f in spots.get("clean", {}).get("findings", []) if f.get("introduced", True)]
+    if clean and not short and spots["clean"]["passed"] and not book.rechecks(unit):
+        left.append("“无问题”块复审查出了问题，还没派补查（E.9）")
     if todo:
-        return "步骤5 待抽查", todo
+        return "步骤5 待抽查", todo + left
+    if left:
+        return SPOT_LEFT, left
     if not spots["revised"].get("old"):
         final, h = book.final_spot(), book.unit_hash(unit)
         if h not in (spots["revised"]["hashes"][unit], final.get("passed") and final["hashes"].get(unit)):
@@ -368,7 +433,7 @@ def chapter_progress(book, ch, units):
     stages = {u: progress(book, u)[0] for u in units}
     cr = book.coldread(ch)
     # 冷读回查本来就要改译文，改后到抽查前，仍要看得到还没回查的标记
-    if any(s != "单元完成" and not (s == STALE and cr) for s in stages.values()):
+    if any(s != "单元完成" and not (s in (STALE, SPOT_LEFT) and cr) for s in stages.values()):
         return "单元未完成", []
     if not cr or not cr.get("summaries"):
         return "待冷读", []
@@ -384,7 +449,7 @@ def chapter_progress(book, ch, units):
             todo.append(f"{s['section']} 复述未与 chapter_notes 对照")
         elif s["matches_notes"] is False and not s.get("resolution"):
             todo.append(f"{s['section']} 复述对不上，待回查（回查后在该条写 resolution）")
-    todo += [f"{u} 改动待抽查" for u, s in stages.items() if s == STALE]
+    todo += [f"{u} {'改动待抽查' if s == STALE else '抽查意见待处理'}" for u, s in stages.items() if s != "单元完成"]
     return ("待回查", todo) if todo else ("完成", [])
 
 
@@ -425,6 +490,19 @@ def notes_in(b, text):
     return found or [m.translate(sup) for m in re.findall(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+", text)]
 
 
+def rewritten(en, n, zh):
+    """数字 n 不在译文里，是不是只换了写法：1960s 写成“20世纪60年代”，30,000 写成“3万”。n 的每一处都要对得上。"""
+    big = [float(x) * SCALE[k] for x, k in re.findall(r"(\d+(?:\.\d+)?)\s*(万亿|亿|万)", zh)]
+    for m in re.finditer(rf"(?<![\d.]){re.escape(n)}(?!\.?\d)(['’]?s\b)?(?:[\s-]+(thousand|million|billion|trillion)\b)?", en):
+        if m[1]:
+            d = re.fullmatch(r"(\d\d)([1-9])0", n)
+            if not (d and re.search(rf"{int(d[1]) + 1}\s*世纪", zh) and re.search(rf"(?<!\d){d[2]}0\s*年代", zh)):
+                return False
+        elif not any(math.isclose(float(n) * SCALE.get(m[2], 1), x) for x in big):
+            return False
+    return True
+
+
 def alarms(book, unit):
     for i, why in untranslated(book, unit):
         yield i, "缺译", why
@@ -448,10 +526,13 @@ def alarms(book, unit):
             lost, extra = [x for x in fa if fa.count(x) > fb.count(x)], [x for x in fb if fb.count(x) > fa.count(x)]
             yield i, "公式", f"原文多出 {list(dict.fromkeys(lost))}，译文多出 {list(dict.fromkeys(extra))}"
         plain = re.sub(r"<sup.*?</sup>|[⁰¹²³⁴⁵⁶⁷⁸⁹]+", "", en)
-        have = re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d)[,，](?=\d{3})", "", zh))
-        for n in dict.fromkeys(re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", plain))):
-            if n not in have:
+        plain, flat = re.sub(r"(?<=\d),(?=\d{3})", "", plain), re.sub(r"(?<=\d)[,，](?=\d{3})", "", zh)
+        have = re.findall(r"\d+(?:\.\d+)?", flat)
+        for n in dict.fromkeys(re.findall(r"\d+(?:\.\d+)?", plain)):
+            if n not in have and not rewritten(plain, n, flat):
                 yield i, "数字", n
+        for x in dict.fromkeys(re.findall(r"(?<![\d,，.])\d[,，]\d{3}(?![\d,，])", prose(zh))):
+            yield i, "数字分节", f"{x}：四位数不分节"
         for w, says in limiters.items():
             # 大写的 May 是月份
             if re.search(rf"\b(?:{FORMS.get(w, re.escape(w))})\b", en, 0 if w == "may" else re.I) and not any(s in zh for s in says):
@@ -476,6 +557,7 @@ def alarms(book, unit):
 
 def cmd_check(book, a):
     waived = {(w["id"], w["check"], w["snippet"], w.get("zh_hash")) for w in book.waivers}
+    before = {k[:3] for k in waived}
     n, kinds = 0, collections.Counter()
 
     def show(check, **row):
@@ -491,7 +573,7 @@ def cmd_check(book, a):
         for i, check, snippet in alarms(book, u):
             h = zh_hash(tr.get(i, {}).get("zh", ""))
             if (i, check, snippet, h) not in waived:
-                show(check, unit=u, id=i, snippet=snippet, zh_hash=h)
+                show(check, unit=u, id=i, snippet=snippet, zh_hash=h, **({"stale": True} if (i, check, snippet) in before else {}))
     for ch, names in book.chapters:
         if set(names) <= set(units):
             en = sum(book.src[i]["text"].count(";") for u in names for i in book.need(u))
@@ -506,6 +588,35 @@ def cmd_check(book, a):
         print(f"只列了前 {MAX_ALARMS} 条，其余用 --unit 分单元看。各项合计：{dict(kinds)}", file=sys.stderr)
     print(f"检查 {len(units)} 个单元，未豁免报警 {n} 条", file=sys.stderr)
     return 1 if n else 0
+
+
+def cmd_rewaive(book, a):
+    """译文一改，豁免就按哈希失效。同一块、同一检查、同一片段的，看过现在的译文后可以照原理由续批。"""
+    known = {(w["id"], w["check"], w["snippet"]): w for w in book.waivers}
+    waived = {(*k, w.get("zh_hash")) for w in book.waivers for k in [(w["id"], w["check"], w["snippet"])]}
+    stale = []
+    for u in book.pick(a.unit):
+        tr = book.trans(u)[0]
+        for i, check, snippet in alarms(book, u):
+            zh = tr.get(i, {}).get("zh", "")
+            if (i, check, snippet) in known and (i, check, snippet, zh_hash(zh)) not in waived:
+                stale.append(({**known[i, check, snippet], "zh_hash": zh_hash(zh), "date": datetime.date.today().isoformat()}, zh))
+    ids = {w["id"] for w, _ in stale}
+    for i in a.ids or []:
+        if i not in ids:
+            die(f"{i} 没有失效的豁免；现有：{', '.join(sorted(ids)) or '无'}")
+    if a.ids:
+        new = [w for w, _ in stale if w["id"] in a.ids]
+        path = book.root / "waivers.jsonl"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text + ("" if not text or text.endswith("\n") else "\n")
+                        + "".join(json.dumps(w, ensure_ascii=False) + "\n" for w in new), encoding="utf-8")
+        print(f"续批 {len(new)} 条")
+        return 0
+    for w, zh in stale:
+        print(f"{w['id']} {w['check']} {w['snippet']}\n  原理由：{w.get('reason', '')}\n  现译文：{zh}")
+    print(f"失效的豁免 {len(stale)} 条", file=sys.stderr)
+    return 0
 
 
 def cmd_quotes(book, a):
@@ -527,7 +638,7 @@ def cmd_quotes(book, a):
 
     units = book.pick(a.unit)
     for u in units:
-        for name in "AB":
+        for name in ("A", "B", *book.rechecks(u)):
             for r in book.review(u, name):
                 for f in r.get("findings", []):
                     # 漏译没有对应的译文片段，允许留空
@@ -566,7 +677,7 @@ def sample_final(book, a):
     for u in units:
         snaps = book.snapshots(u)
         if not snaps:
-            die(f"{u} 没有快照，看不出统稿改了哪些块；统稿动手前要先 snapshot")
+            die(f"{u} 没有快照，看不出统稿改了哪些块；统稿动手前要先 snapshot；只抽已译的单元，加 --unit")
         before, now = book.snapshot(u, snaps[-1][0]), book.trans(u)[0]
         changed += [i for i in book.need(u) if now.get(i, {}).get("zh") != before.get(i)]
     n = min(len(changed), max(10, math.ceil(len(changed) * 0.05)))
@@ -587,6 +698,13 @@ def cmd_sample(book, a):
     if a.kind == "clean":
         flagged = {r["id"] for n in "AB" for r in book.review(u, n) if r.get("result") != "无问题"}
         n, pool = max(3, math.ceil(len(ids) * 0.05)), [i for i in ids if i not in flagged]
+        # 先抽正文；正文不够数才用标题、图表题补足
+        body = [i for i in pool if book.src[i]["type"] in BODY]
+        if len(body) >= n:
+            pool = body
+        else:
+            print(*sorted(body + random.Random(a.seed).sample([i for i in pool if i not in body], min(n, len(pool)) - len(body))), sep="\n")
+            return 0
     else:
         # 先抽改过的块，不够再用其余块补足
         changed = []
@@ -684,6 +802,9 @@ def cmd_score(book, a):
         if not (book.root / "translations" / f"{u}.json").exists():
             continue
         got, found = book.judge(u), book.findings(u)
+        extra = {f["fid"] for n in book.rechecks(u) for r in book.review(u, n) for f in r.get("findings", [])}
+        got = {k: [f for f in v if f not in extra] for k, v in got.items()}
+        found = {k: v for k, v in found.items() if k not in extra}
         valid = got["valid"]
         if short:
             # 精简流程没有核验：只数译者认了的，和复判成立的
@@ -712,7 +833,7 @@ def cmd_score(book, a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["status", "check", "quotes", "baseline", "sample", "snapshot", "export", "terms", "score"])
+    p.add_argument("command", choices=["status", "check", "rewaive", "quotes", "baseline", "sample", "snapshot", "export", "terms", "score"])
     p.add_argument("book")
     p.add_argument("--unit", nargs="+")
     p.add_argument("--kind", choices=["revised", "clean", "final"])
@@ -722,7 +843,7 @@ def main():
     p.add_argument("--seed", type=int)
     p.add_argument("--term")
     a = p.parse_args()
-    if a.command in ("baseline", "sample", "snapshot", "export") and not a.unit and a.kind != "final":
+    if a.command in ("rewaive", "baseline", "sample", "snapshot", "export") and not a.unit and a.kind != "final":
         p.error(f"{a.command} 需要 --unit")
     if a.command == "sample" and not a.kind:
         p.error("sample 需要 --kind revised、clean 或 final")

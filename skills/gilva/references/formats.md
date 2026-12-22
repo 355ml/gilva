@@ -44,6 +44,7 @@
   reviews/<unit>.spotcheck.clean.<n>.json    第 n 次“无问题”块复审
   reviews/<unit>.recheck.<n>.json      补查与漏查复核
   reviews/<chapter>.coldread.json      冷读记录
+  reviews/<unit>.marks.json            冷读标记的回查结论
   reviews/final.spotcheck.<n>.json     第 n 次统稿改动抽查
   reviews/final.consistency.json       全书一致性
   reviews/final.readthrough.json       全书连读
@@ -129,7 +130,17 @@
 {"chapter": "ch03", "marks": [{"mid": "ch03-b0012-R-1", "id": "ch03-b0012", "zh_quote": "…", "type": "读着绊", "note": "…", "resolution": "译文问题", "category": "C1", "severity": "P3"}], "summaries": [{"section": "3.2", "reader_summary": "…", "matches_notes": true}]}
 ```
 
-`type` 取值：读不懂、读着绊、像是错了、不知是什么。“读着绊”的 `note` 以冷读提示词模板里对应的常见样子开头，如“长定语：……”。`resolution` 和 `matches_notes` 由回查后填写；`resolution` 取值：译文问题、原文本身就难、冷读误读，判为译文问题时 `category` 和 `severity` 必填。`matches_notes` 为 false 的，回查后在同一条写 `resolution`。
+`type` 取值：读不懂、读着绊、像是错了、不知是什么。“读着绊”的 `note` 以冷读提示词模板里对应的常见样子开头，如“长定语：……”。`matches_notes` 由统筹填写。标记的 `resolution`、`category`、`severity` 由译者回查后写进本单元的 `marks.json`，脚本读的时候合并；直接填在冷读记录里的也认。`resolution` 取值：译文问题、原文本身就难、冷读误读，判为译文问题时 `category` 和 `severity` 必填。`matches_notes` 为 false 的，回查后在同一条写 `resolution`。
+
+回查结论（`<unit>.marks.json`，数组）：
+
+```json
+{"mid": "ch03-b0012-R-1", "resolution": "译文问题", "category": "C1", "severity": "P3"}
+```
+
+不是译文问题的，不写 `category` 和 `severity`，写 `reason`。
+
+补查记录（`<unit>.recheck.<n>.json`）的写法同审校记录，意见编号写成 `<块编号>-K<n>-<序号>`，也要核验、处理。
 
 抽查记录（每次抽查一个文件，内容是单个对象；同类以编号最大的为准）：
 
@@ -137,7 +148,7 @@
 {"kind": "revised", "sampled": ["ch03-b0012"], "hashes": {"ch03-r1": "5fdec5ad50f5"}, "findings": [], "passed": true}
 ```
 
-`kind` 取值：`revised`（修订后抽查）、`clean`（“无问题”块复审）、`final`（统稿改动抽查）。`hashes` 是抽查时各单元译文的哈希，由 `prompt.py` 或 `sample` 给出，照抄；`clean` 不用写。`findings` 的写法同审校意见，另加 `introduced`：这次改动新引入的写 `true`，原来就有的写 `false`；不写按 `true` 算。
+`kind` 取值：`revised`（修订后抽查）、`clean`（“无问题”块复审）、`final`（统稿改动抽查）。`hashes` 是抽查时各单元译文的哈希，由 `prompt.py` 或 `sample` 给出，照抄；`clean` 不用写。`findings` 的写法同审校意见，另加 `introduced`：这次改动新引入的写 `true`，原来就有的写 `false`；不写按 `true` 算。意见编号写成 `<块编号>-S<次数>-<序号>`（`clean` 用 C，`final` 用 F）；每条都要在译者处理记录里有结果，抽查通过了也一样。
 
 豁免：
 

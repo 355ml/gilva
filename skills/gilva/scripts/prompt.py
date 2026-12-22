@@ -8,12 +8,13 @@
 任务卡
   E.1 翻译  E.2 忠实度审校  E.3 可读性审校  E.4 核验  E.4b 第二次核验  E.4c 驳回复判
   E.5 修订和冷读回查（要处理的意见和标记自动挑出）  E.6 修订后抽查  E.6b “无问题”块复审
+  E.6c 统稿后抽查（不给 --unit 就抽全书；与各单元最近的快照比）
   E.7 冷读（用 --chapter；前文提要取自前面各章的冷读记录）
 
 选项
   --with FILE...   额外给子代理看的文件，如还没回写进守则的 decisions.md、rulings.md。E.7 不接受
   --since N        E.6 与哪个快照比
-  --seed N         E.6、E.6b 抽样的随机种子
+  --seed N         E.6、E.6b、E.6c 抽样的随机种子
 
 标准输出是提示词文件的路径。派子代理时只需说：“读 <路径>，照它做。”
 退出码: 0 正常；2 用法或文件错误，或这一步还没有可派的任务。
@@ -37,10 +38,14 @@ def template(path, card):
 
 
 def quiet(fn, *args, **opts):
-    """调用 book.py 的命令，收下它的标准输出。"""
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
-        fn(*args, SimpleNamespace(**{**dict(unit=None, ids=None, since=None, seed=None, as_=None, kind=None), **opts}))
+    """调用 book.py 的命令，收下它的标准输出。提示性的标准错误不转出；出错退出时要转出，不然看不到原因。"""
+    buf, err = io.StringIO(), io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+            fn(*args, SimpleNamespace(**{**dict(unit=None, ids=None, since=None, seed=None, as_=None, kind=None), **opts}))
+    except SystemExit:
+        print(err.getvalue(), end="", file=sys.stderr)
+        raise
     return buf.getvalue()
 
 
@@ -74,7 +79,7 @@ def source_sheet(bk, unit):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("book")
-    p.add_argument("--card", required=True, choices=["E.1", "E.2", "E.3", "E.4", "E.4b", "E.4c", "E.5", "E.6", "E.6b", "E.7"])
+    p.add_argument("--card", required=True, choices=["E.1", "E.2", "E.3", "E.4", "E.4b", "E.4c", "E.5", "E.6", "E.6b", "E.6c", "E.7"])
     p.add_argument("--unit")
     p.add_argument("--chapter")
     p.add_argument("--with", dest="extra", nargs="+", default=[])
@@ -109,10 +114,27 @@ def main():
             "输出文件路径": bk.root / "reviews" / f"{a.chapter}.coldread.json"})
         return
 
+    if a.card == "E.6c":
+        units = bk.pick([a.unit] if a.unit else None)
+        ids = quiet(B.cmd_sample, bk, unit=units, kind="final", seed=a.seed).split()
+        if not ids:
+            B.die("译文和最近的快照相同，没有统稿改动可抽查")
+        n = 1 + max([int(m[1]) for f in (bk.root / "reviews").glob("final.spotcheck.*.json")
+                     if (m := re.search(r"\.(\d+)\.json$", f.name))], default=0)
+        sheet = "".join(quiet(B.cmd_export, bk, unit=[u], as_="pair", since=bk.snapshots(u)[-1][0], ids=mine)
+                        for u in units if (mine := [i for i in ids if bk.unit_of[i] == u]))
+        src = SKILL / "assets/prompts.md"
+        finish(f"final.E.6c.{n}", template(src, "E.6c") + "\n\n" + template(src, "共用"), {
+            "对照稿": save(f"final.E.6c.{n}.pair.md", sheet), "抽中块": json.dumps(ids), "次数": n, "书目录": bk.root,
+            "哈希": json.dumps({u: bk.unit_hash(u) for u in units}), "审校规则": SKILL / "references/review-rules.md",
+            "格式文件": SKILL / "references/formats.md", "守则": bk.root / "本书守则.md", "术语表": bk.root / "glossary.json",
+            "补充材料": "\n".join(f"- 另外读：{Path(x).resolve()}" for x in a.extra)})
+        return
+
     if not a.unit:
         p.error(f"{a.card} 需要 --unit")
     u = bk.pick([a.unit])[0]
-    tr, found = bk.trans(u)[0], bk.findings(u)
+    tr, found = bk.trans(u)[0], {**bk.findings(u), **bk.spot_findings(u)}
     if a.card != "E.1" and not tr:
         B.die(f"{u} 还没有译文，先做 E.1")
     extra = "".join(f"\n- 另外读：{Path(x).resolve()}" for x in a.extra)
@@ -148,13 +170,14 @@ def main():
     again = {r["fid"]: r["verdict"] for r in bk.review(u, "rejudge")}
     if a.card == "E.4":
         fill |= {"意见文件": findings(got["open"]), "核验输出": "verdicts", "追加说明": "文件里已有的结论保留，在后面追加。",
-                 "核验任务": "这些是忠实度审校（A）和可读性审校（B）的意见，逐条复核。"}
+                 "核验任务": "这些是忠实度审校（A）、可读性审校（B）或补查（K）的意见，逐条复核。"}
     elif a.card == "E.4b":
         fill |= {"意见文件": findings(got["doubt"], log("verdicts", "first_reason")), "核验输出": "verdicts2",
                  "追加说明": "文件里已有的结论保留，在后面追加。",
                  "核验任务": "第一位核验者对这些意见拿不准，理由写在 first_reason 里。请重新对照原文，自己下判断。"}
     elif a.card == "E.4c":
-        fill |= {"意见文件": findings([f for f in bk.rejudge_needed(u) if f not in again], log("responses", "refused_because")),
+        fill |= {"意见文件": findings([f for f in bk.rejudge_needed(u) if f not in again]
+                                     + [f for f, why in bk.spot_todo(u).items() if why == "不改，待复判"], log("responses", "refused_because")),
                  "核验输出": "rejudge", "追加说明": "判“成立”表示译者必须修改。文件里已有的结论保留，在后面追加。",
                  "核验任务": "译者不采纳这些意见，理由写在 refused_because 里。请对照原文，判断意见到底成不成立。"}
     elif a.card == "E.5":
@@ -163,11 +186,21 @@ def main():
             B.die(f"当前译文还没有快照；先跑 book.py snapshot {a.book} --unit {u}")
         resp = {r["fid"]: r["action"] for r in bk.review(u, "responses")}
         todo = [f for f in got["valid"] if f not in resp or (resp[f] == "不改" and again.get(f) == "成立")]
+        todo += [f for f, why in bk.spot_todo(u).items() if why != "不改，待复判"]
         ch = next(c for c, us in bk.chapters if u in us)
         marks = [m for m in (bk.coldread(ch) or {}).get("marks", []) if bk.unit_of.get(m["id"]) == u and not m.get("resolution")]
-        cold = bk.root / "reviews" / f"{ch}.coldread.json"
+        # 规则（unit-cycle.md 步骤 4）：改过两次又被提出问题的句子由统筹定稿
+        drafts = [bk.snapshot(u, n) for n, _ in snaps]
+        rul = bk.root / "rulings.md"
+        rulings = rul.read_text(encoding="utf-8") if rul.exists() else ""
+        hit = {found[f]["id"]: 0 for f in todo} | {m["id"]: 0 for m in marks}
+        often = [i for i in hit if i not in rulings and sum(x.get(i) != y.get(i) for x, y in zip(drafts, drafts[1:])) >= 2]
+        if often:
+            print(f"提醒：{'、'.join(often)} 已改过两次以上，又有新意见。若还是同一句，先由你定稿，写进 rulings.md，"
+                  "再派 E.5 时加 --with rulings.md", file=sys.stderr)
         fill |= {"意见文件": findings(todo, log("rejudge", "rejudge_reason"), marks=marks),
-                 "冷读记录": f"{cold}：在每条标记上填 resolution、category、severity，其他内容不动。" if marks else "（这次没有冷读标记）"}
+                 "冷读记录": f"{bk.root / 'reviews' / f'{u}.marks.json'}：每条冷读标记一项，写 mid、resolution，判为译文问题的加 category、severity，其余的加 reason。"
+                         "文件里已有的记录保留，在后面追加。不要改冷读记录本身。" if marks else "（这次没有冷读标记）"}
     elif a.card in ("E.6", "E.6b"):
         kind = "revised" if a.card == "E.6" else "clean"
         if kind == "revised" and a.since is None:

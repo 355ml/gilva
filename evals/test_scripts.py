@@ -262,6 +262,155 @@ class Prompts(Base):
         self.assertIn("账本是注意力的一种形式", s.split("# 本单元")[0])
 
 
+class SpotFindings(Base):
+    """抽查通过了，报出的意见也要处理完才算完成。"""
+
+    F = {"category": "D2", "en_quote": "", "zh_quote": "口味", "problem": "……", "direction": "……"}
+
+    def respond(self, *rows):
+        self.write("reviews/ch01-r1.responses.json", self.read("reviews/ch01-r1.responses.json") + list(rows))
+
+    def stage(self):
+        return self.status("--unit", "ch01-r1").stdout
+
+    def test_p2_must_be_handled(self):
+        self.finish_ch01()
+        fid = "ch01-b0003-S1-1"
+        self.spot("revised", 1, findings=[{**self.F, "fid": fid, "severity": "P2", "introduced": True}])
+        self.assertIn(f"抽查意见 {fid}（P2）没有处理记录", self.stage())
+        # 再抽查一次，前一次的意见也不能就此消失
+        self.spot("revised", 2)
+        self.assertIn(fid, self.stage())
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        run("prompt.py", self.d, "--card", "E.5", "--unit", "ch01-r1")
+        self.assertEqual([f["fid"] for f in self.read("work/ch01-r1.E.5.findings.json")["findings"]], [fid])
+        self.respond({"fid": fid, "action": "不改", "reason": "……"})
+        self.assertIn("不改，待复判", self.stage())
+        run("prompt.py", self.d, "--card", "E.4c", "--unit", "ch01-r1")
+        self.assertEqual([f["fid"] for f in self.read("work/ch01-r1.E.4c.findings.json")["findings"]], [fid])
+        self.write("reviews/ch01-r1.rejudge.json", [{"fid": fid, "verdict": "不成立", "reason": "……"}])
+        self.assertIn("单元完成", self.stage())
+
+    def test_p3_needs_reason(self):
+        self.finish_ch01()
+        self.spot("final", 1, findings=[{**self.F, "fid": "ch01-b0003-F1-1", "severity": "P3", "introduced": False}])
+        self.assertIn("抽查意见 ch01-b0003-F1-1（P3）", self.stage())
+        self.respond({"fid": "ch01-b0003-F1-1", "action": "不改", "reason": ""})
+        self.assertIn("没写理由", self.stage())
+        self.write("reviews/ch01-r1.responses.json", self.read("reviews/ch01-r1.responses.json")[:-1])
+        self.respond({"fid": "ch01-b0003-F1-1", "action": "不改", "reason": "原文如此"})
+        self.assertIn("单元完成", self.stage())
+
+    def test_bad_fid(self):
+        self.finish_ch01()
+        self.spot("revised", 1, findings=[{**self.F, "severity": "P3"}])
+        self.assertIn("对不上任何块", self.status().stderr)
+
+    def test_clean_finding_needs_recheck(self):
+        self.finish_ch01()
+        fid = "ch01-b0001-C1-1"
+        self.write("reviews/ch01-r1.spotcheck.clean.1.json", {"kind": "clean", "sampled": ["ch01-b0001"], "passed": True,
+                                                             "findings": [{**self.F, "fid": fid, "severity": "P3"}]})
+        self.respond({"fid": fid, "action": "不改", "reason": "……"})
+        self.assertIn("还没派补查", self.stage())
+        self.write("reviews/ch01-r1.recheck.1.json", [{"id": "ch01-b0002", "result": "有问题", "findings": [
+            {**self.F, "fid": "ch01-b0002-K1-1", "severity": "P3", "zh_quote": "数面包"}]}])
+        self.assertIn("ch01-b0002-K1-1 待核验", self.stage())
+        self.assertNotIn("P3 1", run("book.py", "score", self.d).stdout)
+        self.write("reviews/ch01-r1.recheck.1.json", [{"id": "ch01-b0002", "result": "无问题", "findings": []}])
+        self.assertIn("单元完成", self.stage())
+
+    def test_marks_kept_per_unit(self):
+        self.finish_ch01()
+        mark = {"mid": "ch01-b0002-R-1", "id": "ch01-b0002", "zh_quote": "1871年", "type": "读着绊", "note": ""}
+        self.write("reviews/ch01.coldread.json", {"chapter": "ch01", "marks": [mark],
+                                                  "summaries": [{"section": "1", "reader_summary": "……", "matches_notes": True}]})
+        self.assertIn("未回查", self.status().stdout)
+        self.write("reviews/ch01-r1.marks.json", [{"mid": mark["mid"], "resolution": "冷读误读", "reason": "……"}])
+        self.assertIn("ch01: 完成", self.status().stdout)
+        self.write("reviews/ch01-r1.marks.json", [{"mid": "ch01-b0002-R-9", "resolution": "冷读误读"}])
+        self.assertIn("ch01-b0002-R-9", self.status().stderr)
+
+    def test_clean_sample_prefers_body(self):
+        for name in "AB":
+            self.write(f"reviews/ch01-r1.{name}.json", [{"id": f"ch01-b000{n}", "result": "无问题", "findings": []} for n in range(1, 5)])
+        for seed in range(8):
+            out = run("book.py", "sample", self.d, "--unit", "ch01-r1", "--kind", "clean", "--seed", seed).stdout.split()
+            self.assertEqual(out, ["ch01-b0002", "ch01-b0003", "ch01-b0004"])
+
+    def test_final_card(self):
+        self.finish_ch01()
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        self.set_zh("ch01-b0001", "1. 样样都要数的小镇")
+        self.assertIn("--unit", run("prompt.py", self.d, "--card", "E.6c").stderr)
+        r = run("prompt.py", self.d, "--card", "E.6c", "--unit", "ch01-r1")
+        text = Path(r.stdout.strip()).read_text(encoding="utf-8")
+        self.assertIn('"sampled": ["ch01-b0001"]', text)
+        self.assertIn("reviews/final.spotcheck.1.json", text)
+        self.assertIn("修订前：1. 什么都要数的小镇", (self.d / "work/final.E.6c.1.pair.md").read_text(encoding="utf-8"))
+
+    def test_reminds_after_two_rewrites(self):
+        for zh in ("第一稿。账本", "第二稿。账本", "第三稿。账本"):
+            self.set_zh("ch01-b0004", zh)
+            run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        self.write("reviews/ch01-r1.responses.json", [])
+        self.assertIn("ch01-b0004 已改过两次", run("prompt.py", self.d, "--card", "E.5", "--unit", "ch01-r1").stderr)
+        (self.d / "rulings.md").write_text("ch01-b0004-A-1 定稿", encoding="utf-8")
+        self.assertNotIn("已改过两次", run("prompt.py", self.d, "--card", "E.5", "--unit", "ch01-r1").stderr)
+
+
+class Alarms(Base):
+    """只换了写法的不报，真错的仍要报。"""
+
+    def alarms(self, en, zh):
+        src = self.read("source/sections/ch01.json")
+        src[1]["text"] = en
+        self.write("source/sections/ch01.json", src)
+        self.set_zh("ch01-b0002", zh)
+        out = run("book.py", "check", self.d, "--unit", "ch01-r1").stdout
+        return [(x["check"], x["snippet"]) for x in map(json.loads, out.splitlines()) if x.get("id") == "ch01-b0002"]
+
+    def test_numbers(self):
+        for en, zh in (("In the 1960s it fell.", "20世纪60年代下降了。"), ("By the 1870s and 1880s", "到19世纪70年代和80年代"),
+                       ("30,000 men", "3万人"), ("160 million people", "1.6亿人"), ("1.6 million people", "160万人"),
+                       ("some 2,500 men", "约2500名某部士兵"), ("$1.2 billion", "12亿美元")):
+            self.assertEqual(self.alarms(en, zh), [], en)
+        for en, zh, n in (("In the 1960s it fell.", "20世纪50年代下降了。", "1960"), ("In the 1960s it fell.", "19世纪60年代下降了。", "1960"),
+                          ("30,000 men", "30万人", "30000"), ("160 million people", "16亿人", "160"),
+                          ("In 1960 and the 1960s", "20世纪60年代", "1960")):
+            self.assertEqual(self.alarms(en, zh), [("数字", n)], en)
+
+    def test_four_digits(self):
+        self.assertEqual(self.alarms("2,500 men", "2,500人"), [("数字分节", "2,500：四位数不分节")])
+        self.assertEqual(self.alarms("12,500 men", "12,500人"), [])
+
+    def test_dollars_are_not_formulas(self):
+        self.assertEqual(self.alarms("from $5 to $10 a day", "从每天5美元到10美元"), [])
+        self.assertEqual([c for c, _ in self.alarms("the value $x$ holds", "这个值 $y$ 成立")], ["公式"])
+
+    def test_about(self):
+        self.assertEqual(self.alarms("a book about power", "一部论权力的书"), [])
+        for en in ("about 40 men", "about half the men", "about a year"):
+            self.assertIn(("限定语", "about"), self.alarms(en, "40人，一半，一年"), en)
+        self.assertEqual(self.alarms("about 40 men", "约40人"), [])
+
+    def test_rewaive(self):
+        self.assertEqual(self.alarms("She may go.", "她去。"), [("限定语", "may")])
+        h = json.loads(next(l for l in run("book.py", "check", self.d, "--unit", "ch01-r1").stdout.splitlines() if "ch01-b0002" in l))["zh_hash"]
+        w = {"id": "ch01-b0002", "check": "限定语", "snippet": "may", "verdict": "合理", "reason": "语气已在句中", "date": "2026-01-01", "zh_hash": h}
+        (self.d / "waivers.jsonl").write_text(json.dumps(w, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(self.alarms("She may go.", "她去。"), [])
+        self.assertEqual(self.alarms("She may go.", "她要去。"), [("限定语", "may")])
+        self.assertIn('"stale": true', run("book.py", "check", self.d, "--unit", "ch01-r1").stdout)
+        r = run("book.py", "rewaive", self.d, "--unit", "ch01-r1")
+        self.assertIn("语气已在句中", r.stdout)
+        self.assertIn("她要去。", r.stdout)
+        self.assertEqual(len((self.d / "waivers.jsonl").read_text(encoding="utf-8").splitlines()), 1)
+        run("book.py", "rewaive", self.d, "--unit", "ch01-r1", "--ids", "ch01-b0002")
+        self.assertEqual(self.alarms("She may go.", "她要去。"), [])
+        self.assertEqual(run("book.py", "rewaive", self.d, "--unit", "ch01-r1", "--ids", "ch01-b0002").returncode, 2)
+
+
 class Readback(Base):
     def setUp(self):
         super().setUp()

@@ -4,7 +4,7 @@ description: 把英文书和长文正式译成中文，流程包括立项、试�
 license: MIT
 compatibility: 需要能派子代理、读写本地文件、运行 Python 3.8+ 的环境
 metadata:
-  version: "0.21"
+  version: "0.22"
 ---
 
 # 图书翻译统筹
@@ -50,7 +50,7 @@ python3 <本 skill 目录>/scripts/book.py status <书目录>
 
 ## 派子代理
 
-翻译、审校、核验、修订、抽查、冷读（E.1–E.7）的提示词用脚本生成，它会挑出该给的材料，导出稿子，填好路径：
+翻译、审校、核验、修订、抽查、冷读（E.1–E.7，含统稿后的抽查 E.6c）的提示词用脚本生成，它会挑出该给的材料，导出稿子，填好路径：
 
 ```bash
 python3 <本 skill 目录>/scripts/prompt.py <书目录> --card E.2 --unit <单元>
