@@ -233,19 +233,9 @@ mkdir -p ~/.agents/skills && ln -sfn ~/gilva/skills/gilva ~/.agents/skills/gilva
 
 使用时，在任务说明中写上 `$gilva`。
 
-### 参与开发
+### 参与改进
 
-- 入口文件：[SKILL.md](skills/gilva/SKILL.md)
-- 各阶段的详细规则：[references](skills/gilva/references/)
-- 脚本：[scripts](skills/gilva/scripts/)
-- 其他测试和已有结果：[evals/README.md](evals/README.md)
-- 历次改动：[CHANGELOG.md](CHANGELOG.md)
-
-修改脚本后，运行回归测试：
-
-```bash
-python3 evals/test_scripts.py
-```
+懂翻译、不会编程，也可以帮忙改进 gilva，例如报告译错的地方。怎么报告、怎么修改、怎么测试，见[参与指南](CONTRIBUTING.md)。历次改动见 [CHANGELOG.md](CHANGELOG.md)。
 
 ### 许可证
 
