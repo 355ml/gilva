@@ -279,7 +279,8 @@ class Prompts(Base):
         run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
         self.write("reviews/ch01-r1.responses.json", self.read("reviews/ch01-r1.responses.json")[1:2])
         for a in (["E.1", "--unit", "ch02-r1"], ["E.2", "--unit", "ch01-r1"], ["E.3", "--unit", "ch01-r1"], ["E.4c", "--unit", "ch01-r1"],
-                  ["E.5", "--unit", "ch01-r1"], ["E.6", "--unit", "ch01-r1", "--since", "1"], ["E.6b", "--unit", "ch01-r1"], ["E.7", "--chapter", "ch01"]):
+                  ["E.5", "--unit", "ch01-r1"], ["E.6", "--unit", "ch01-r1", "--since", "1"], ["E.6b", "--unit", "ch01-r1"], ["E.7", "--chapter", "ch01"],
+                  ["E.8", "--unit", "ch01-r1"], ["E.9", "--unit", "ch01-r1", "--about", "指代"], ["E.10", "--chapter", "ch01"], ["E.11"]):
             left = set(re.findall(r"<[^<>\n]+>", self.prompt("--card", *a))) - {"<块编号>", "<序号>"}
             self.assertFalse(left, (a, left))
 
@@ -398,6 +399,54 @@ class SpotFindings(Base):
         self.assertIn("reviews/final.spotcheck.1.json", text)
         self.assertIn("修订前：1. 什么都要数的小镇", (self.d / "work/final.E.6c.1.pair.md").read_text(encoding="utf-8"))
 
+    def test_final_sample_sees_every_rewording(self):
+        self.finish_ch01()
+        t = self.read("translations/ch01-r1.json")
+        src = self.read("source/sections/ch01.json")
+        st = self.read("structure.json")
+        # 加二十块，一半重写，一半只加外文括注
+        new = [f"ch01-b1{n:03}" for n in range(20)]
+        src += [{**next(b for b in src if b["type"] == "paragraph"), "id": i} for i in new]
+        t["blocks"] += [{"id": i, "zh": "塔兰特是镇上的文书。"} for i in new]
+        self.write("source/sections/ch01.json", src)
+        self.write("translations/ch01-r1.json", t)
+        text = json.dumps(st, ensure_ascii=False).replace('"last": "ch01-b0004"', '"last": "ch01-b1019"')
+        self.write("structure.json", json.loads(text))
+        self.assertIn("ch01-b1019", text)
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        for n, i in enumerate(new):
+            self.set_zh(i, "塔兰特（Edwin Tarrant）是镇上的文书。" if n % 2 else "镇上管文书的那个人，名字就叫塔兰特。")
+        r = run("book.py", "sample", self.d, "--kind", "final", "--unit", "ch01-r1")
+        self.assertTrue(set(new[::2]) <= set(r.stdout.split()), r.stdout)
+        self.assertIn("动了措辞的 10 块全看", r.stderr)
+
+    def test_final_spotchecks_split_by_unit(self):
+        """第二份统稿抽查只查了别的单元，不能让这个单元的抽查作废。"""
+        self.finish_ch01()
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        self.set_zh("ch01-b0001", "1. 样样都要数的小镇")
+        self.spot("final", 1)
+        self.spot("final", 2, hashes={"ch02-r1": "0" * 12})
+        self.assertIn("单元完成", self.status("--unit", "ch01-r1").stdout)
+
+    def test_recheck_numbers_do_not_collide(self):
+        a = ("prompt.py", self.d, "--unit", "ch01-r1", "--card")
+        self.write("reviews/ch01-r1.recheck.1.json", [])
+        first = run(*a, "E.9", "--about", "“这”找不到所指").stdout.strip()
+        second = run(*a, "E.8").stdout.strip()
+        self.assertIn("ch01-r1.recheck.2.json", Path(first).read_text(encoding="utf-8"))
+        self.assertIn("“这”找不到所指", Path(first).read_text(encoding="utf-8"))
+        self.assertIn("ch01-r1.recheck.3.json", Path(second).read_text(encoding="utf-8"))
+        self.assertIn("--about", run(*a, "E.9").stderr)
+
+    def test_readthrough_is_isolated(self):
+        r = run("prompt.py", self.d, "--card", "E.11", "--chapter", "ch01")
+        text = Path(r.stdout.strip()).read_text(encoding="utf-8")
+        for s in ("glossary", "translations", "source/", "principles", "coldread.json"):
+            self.assertNotIn(s, text)
+        self.assertIn("final.readthrough.1.json", text)
+        self.assertEqual(run("prompt.py", self.d, "--card", "E.11", "--with", self.d / "rulings.md").returncode, 2)
+
     def test_reminds_after_two_rewrites(self):
         for zh in ("第一稿。账本", "第二稿。账本", "第三稿。账本"):
             self.set_zh("ch01-b0004", zh)
@@ -437,7 +486,21 @@ class Minor(Base):
         # 登记以后又改，原来的登记不再管用
         self.set_zh("ch01-b0002", "1871年，哈罗米尔斯镇议会开始数面包。")
         self.assertIn("抽查后译文又改过", self.stage())
-        self.assertIn("不是照上次抽查的意见改的", self.minor("--reason", "……").stdout)
+        self.assertIn("改了 57 个字", self.minor("--reason", "……").stdout)
+
+    def test_small_edit_needs_no_finding(self):
+        """你自己发现、随手改的小处，和照意见改的同样对待。"""
+        self.ready(lambda z: z)
+        self.set_zh("ch01-b0002", next(b["zh"] for b in self.read("translations/ch01-r1.json")["blocks"] if b["id"] == "ch01-b0002").replace("数面包", "清点面包"))
+        self.assertIn("可以免去再抽查", self.minor().stdout)
+
+    def test_two_far_apart_edits_count_by_characters(self):
+        self.ready(lambda z: z.replace("我想说的是", "我要说的是").replace("得以忘记", "得以遗忘"))
+        self.assertIn("可以免去再抽查", self.minor().stdout)
+
+    def test_sentence_break_is_refused(self):
+        self.ready(lambda z: z.replace("；它漏掉的", "。它漏掉的"))
+        self.assertIn("断句的标点", self.minor().stdout)
 
     def test_meaning_words_are_refused(self):
         for new, why in ((lambda z: z.replace("它并不否认", "它并否认"), "不"), (lambda z: z.replace("一种形式", "三种形式"), "动了数字"),
@@ -449,6 +512,13 @@ class Minor(Base):
                 self.assertEqual(r.returncode, 1)
                 self.assertIn(why, r.stdout.split("要再抽查")[1])
                 self.assertFalse((self.d / "reviews/ch01-r1.minor.json").exists())
+
+    def test_says_when_last_checked_draft_has_no_snapshot(self):
+        self.ready(lambda z: z)
+        self.set_zh("ch01-b0002", "全句重写，抽查的就是这一稿。")
+        self.spot("final", 1)
+        self.set_zh("ch01-b0002", "全句重写，抽查过的就是这一稿。")
+        self.assertIn("比的是更早的一稿", self.minor().stdout)
 
     def test_only_p3(self):
         self.ready(lambda z: z.replace("它数什么", "账册数什么"), severity="P2")

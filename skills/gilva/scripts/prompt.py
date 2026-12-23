@@ -4,17 +4,21 @@
 用法: prompt.py <书目录> --card E.2 --unit ch03-r1
       prompt.py <书目录> --card E.6 --unit ch03-r1 --since 1
       prompt.py <书目录> --card E.7 --chapter ch03
+      prompt.py <书目录> --card E.11 --chapter ch03 ch04 ch05
 
 任务卡
   E.1 翻译  E.2 忠实度审校  E.3 可读性审校  E.4 核验  E.4b 第二次核验  E.4c 驳回复判
   E.5 修订和冷读回查（要处理的意见和标记自动挑出）  E.6 修订后抽查  E.6b “无问题”块复审
   E.6c 统稿后抽查（不给 --unit 就抽全书；与各单元最近的快照比）
   E.7 冷读（用 --chapter；前文提要取自前面各章的冷读记录）
+  E.8 漏查复核  E.9 补查（用 --about 写明查哪一类问题）
+  E.10 全书一致性  E.11 全书连读（都用 --chapter 给这一份的几章，不给就是全书）
 
 选项
-  --with FILE...   额外给子代理看的文件，如还没回写进守则的 decisions.md、rulings.md。E.7 不接受。
+  --with FILE...   额外给子代理看的文件，如还没回写进守则的 decisions.md、rulings.md。E.7、E.11 不接受。
                    E.6、E.6b 附 rulings.md 时，自动略去只管别的章的裁定
   --since N        E.6 与哪个快照比
+  --about TEXT     E.9 要补查的同类问题：怎么认出来，附一两个例子
   --seed N         E.6、E.6b、E.6c 抽样的随机种子
 
 标准输出是提示词文件的路径。派子代理时只需说：“读 <路径>，照它做。”
@@ -107,9 +111,10 @@ def rulings_for(path, chapter):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("book")
-    p.add_argument("--card", required=True, choices=["E.1", "E.2", "E.3", "E.4", "E.4b", "E.4c", "E.5", "E.6", "E.6b", "E.6c", "E.7"])
+    p.add_argument("--card", required=True, choices=["E.1", "E.2", "E.3", "E.4", "E.4b", "E.4c", "E.5", "E.6", "E.6b", "E.6c", "E.7", "E.8", "E.9", "E.10", "E.11"])
     p.add_argument("--unit")
-    p.add_argument("--chapter")
+    p.add_argument("--chapter", nargs="+")
+    p.add_argument("--about")
     p.add_argument("--with", dest="extra", nargs="+", default=[])
     p.add_argument("--since", type=int)
     p.add_argument("--seed", type=int)
@@ -127,31 +132,76 @@ def main():
             text = text.replace(f"<{k}>", str(v))
         print(save(f"prompts/{name}.md", text + "\n"))
 
-    if a.card == "E.7":
-        chapters = dict(bk.chapters)
-        if a.chapter not in chapters or a.extra:
-            p.error(f"E.7 需要 --chapter，可用值：{', '.join(chapters)}；冷读不附其他材料")
+    def next_n(record, card):
+        """下一个编号。已写的记录和已生成的提示词都算占用，几份提示词可以先后生成、一起派，不会写进同一个文件。"""
+        names = [f.name for f in (bk.root / "reviews").glob(f"{record}.*.json")] + [
+            f.name for c in card for f in (work / "prompts").glob(f"{c}.*.md")]
+        return 1 + max([int(m[1]) for x in names if (m := re.search(r"\.(\d+)\.(?:json|md)$", x))], default=0)
+
+    chapters = dict(bk.chapters)
+    if a.chapter and (bad := [c for c in a.chapter if c not in chapters]):
+        p.error(f"没有这些章：{'、'.join(bad)}；可用值：{', '.join(chapters)}")
+    if a.card in ("E.7", "E.11") and a.extra:
+        p.error(f"{a.card} 不附其他材料，冷读只看中文")
+
+    def earlier(chapter):
+        """前面各章的冷读复述，作前文提要。"""
         before = []
-        for ch, _ in bk.chapters[:list(chapters).index(a.chapter)]:
+        for ch, _ in bk.chapters[:list(chapters).index(chapter)]:
             got = [s["reader_summary"] for s in (bk.coldread(ch) or {}).get("summaries", [])]
             before.append(f"{ch}：{' '.join(got)}" if got else f"{ch}：（还没有冷读记录）")
-        sheet = save(f"{a.chapter}.zh.md", quiet(B.cmd_export, bk, unit=chapters[a.chapter], as_="zh"))
-        finish(f"{a.chapter}.E.7", template(SKILL / "references/cold-read-prompt.md", None), {
-            "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": "\n".join(before) or "这是第一章，没有前文。",
-            "第 <N> 章": a.chapter, "N": a.chapter, "本章中文稿，每块带块编号": f"在 {sheet}，方括号里是块编号",
-            "输出文件路径": bk.root / "reviews" / f"{a.chapter}.coldread.json"})
+        return "\n".join(before) or "从全书开头读起，没有前文。"
+
+    cold = SKILL / "references/cold-read-prompt.md"
+    if a.card == "E.7":
+        if len(a.chapter or []) != 1:
+            p.error(f"E.7 需要 --chapter，一次一章，可用值：{', '.join(chapters)}")
+        ch = a.chapter[0]
+        sheet = save(f"{ch}.zh.md", quiet(B.cmd_export, bk, unit=chapters[ch], as_="zh"))
+        finish(f"{ch}.E.7", template(cold, None), {
+            "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": earlier(ch),
+            "第 <N> 章": ch, "N": ch, "本章中文稿，每块带块编号": f"在 {sheet}，方括号里是块编号",
+            "输出文件路径": bk.root / "reviews" / f"{ch}.coldread.json"})
+        return
+
+    if a.card in ("E.6c", "E.8", "E.10", "E.11"):
+        left = len(bk.pending()) + sum(x.startswith("候选") for u in bk.units for x in bk.unsettled(u))
+        if left:
+            B.die(f"全书还有 {left} 条译名没定稿，不能统稿；用 book.py terms {a.book} --pending 列出，定稿后再来")
+
+    if a.card in ("E.10", "E.11"):
+        mine = [c for c in chapters if c in (a.chapter or chapters)]
+        units = [u for c in mine for u in chapters[c]]
+        record = "final.consistency" if a.card == "E.10" else "final.readthrough"
+        n = next_n(record, [f"final.{a.card}"])
+        name = f"final.{a.card}.{n}"
+        fill = {"本份": "、".join(mine), "次数": n, "输出文件路径": bk.root / "reviews" / f"{record}.{n}.json",
+                "本份中文稿": save(f"{name}.zh.md", quiet(B.cmd_export, bk, unit=units, as_="zh"))}
+        if a.card == "E.10":
+            src = SKILL / "assets/prompts.md"
+            finish(name, template(src, "E.10") + "\n\n" + template(src, "共用"), {
+                **fill, "全书中文稿": save("final.all.zh.md", quiet(B.cmd_export, bk, unit=list(bk.units), as_="zh")),
+                "翻译原则": SKILL / "references/principles.md", "审校规则": SKILL / "references/review-rules.md",
+                "体例默认值": SKILL / "references/style-defaults.md", "格式文件": SKILL / "references/formats.md",
+                "守则": bk.root / "本书守则.md", "术语表": bk.root / "glossary.json", "书目录": bk.root,
+                "补充材料": "\n".join(f"- 另外读：{Path(x).resolve()}" for x in a.extra)})
+            return
+        # 怎么读和冷读一样，只换开头的范围，并把“输出”以后换成连读的要求
+        head = template(cold, None).split("\n输出\n")[0]
+        head, k = re.subn(r"现在请你读第 <N> 章：<[^>]*>", "现在请你一口气连读 <本份>：在 <本份中文稿>，方括号里是块编号", head)
+        assert k == 1, "cold-read-prompt.md 的开头改过，E.11 接不上"
+        seams = [next(i for i in bk.units[u] if i in bk.need(u)) for u in units[1:]]
+        finish(name, head + "\n\n" + template(cold, "E.11"), {
+            **fill, "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": earlier(mine[0]),
+            "交接处": "、".join(seams) or "（这一份只有一个单元，没有交接处）"})
         return
 
     if a.card == "E.6c":
         units = bk.pick([a.unit] if a.unit else None)
-        left = len(bk.pending()) + sum(x.startswith("候选") for u in bk.units for x in bk.unsettled(u))
-        if left:
-            B.die(f"全书还有 {left} 条译名没定稿，不能统稿；用 book.py terms {a.book} --pending 列出，定稿后再来")
         ids = quiet(B.cmd_sample, bk, unit=units, kind="final", seed=a.seed).split()
         if not ids:
             B.die("译文和最近的快照相同，没有统稿改动可抽查")
-        n = 1 + max([int(m[1]) for f in (bk.root / "reviews").glob("final.spotcheck.*.json")
-                     if (m := re.search(r"\.(\d+)\.json$", f.name))], default=0)
+        n = next_n("final.spotcheck", ["final.E.6c"])
         sheet = "".join(quiet(B.cmd_export, bk, unit=[u], as_="pair", since=bk.snapshots(u)[-1][0], ids=mine)
                         for u in units if (mine := [i for i in ids if bk.unit_of[i] == u]))
         src = SKILL / "assets/prompts.md"
@@ -250,9 +300,16 @@ def main():
                      if (m := re.search(r"\.(\d+)\.json$", f.name))], default=0)
         fill |= {"对照稿": save(f"{u}.{a.card}.{n}.pair.md", quiet(B.cmd_export, bk, unit=[u], as_="pair", since=a.since, ids=ids)),
                  "抽中块": json.dumps(ids), "哈希": json.dumps({u: bk.unit_hash(u)}), "次数": n}
+    name = f"{u}.{a.card}"
+    if a.card in ("E.8", "E.9"):
+        if a.card == "E.9" and not a.about:
+            p.error("E.9 需要 --about，写明补查哪一类问题")
+        # 两张卡的记录同名，编号要连着排
+        fill |= {"次数": next_n(f"{u}.recheck", [f"{u}.E.8", f"{u}.E.9"]), "同类问题": a.about}
+        name += f".{fill['次数']}"
     src = SKILL / "assets/prompts.md"
     card = "E.4" if a.card.startswith("E.4") else a.card
-    finish(f"{u}.{a.card}", template(src, card) + "\n\n" + template(src, "共用"), fill)
+    finish(name, template(src, card) + "\n\n" + template(src, "共用"), fill)
 
 
 if __name__ == "__main__":

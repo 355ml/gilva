@@ -48,8 +48,8 @@
   reviews/<unit>.marks.json            冷读标记的回查结论
   reviews/final.spotcheck.<n>.json     第 n 次统稿改动抽查
   reviews/terms.<n>.json               第 n 组译名查证：每条 en、zh（定下的译名）、verdict（维持、改名、不收、交用户定）、source、reason
-  reviews/final.consistency.json       全书一致性
-  reviews/final.readthrough.json       全书连读
+  reviews/final.consistency.<n>.json   第 n 份全书一致性，写法同审校记录，意见编号用 N
+  reviews/final.readthrough.<n>.json   第 n 份全书连读，写法同冷读记录，标记编号写成 `<块编号>-T<n>-<序号>`
   work/                                导出的稿子和提示词，随时可重新生成
   glossary.json                        术语表（含版本号）
   decisions.md                         用户的决定
@@ -100,7 +100,7 @@
 {"en": "…", "zh": "…", "domain": "统计学", "banned": ["旧译法或禁用译法"], "context_rule": "本学科语境用此译法；日常义按字面译", "core": true, "status": "已定", "source": "实际查到的网址或资料名", "first_occurrence": "ch03-b0012", "gloss_at_first": "（原文）"}
 ```
 
-`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑；后两种送审前要定稿。单元的术语候选用同样的格式，统筹判定不进术语表的，`status` 改成“不收”，加 `reason`。`gloss_at_first` 是首次出现处要加的括注；不需要括注的留空。
+`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑；后两种送审前要定稿。单元的术语候选用同样的格式，统筹判定不进术语表的，`status` 改成“不收”，加 `reason`。`gloss_at_first` 是首次出现处要加的括注，术语定稿时照守则的括注标准填；不需要括注的写空字符串，不要省略这个字段，不然分不清是不用括注还是忘了定。
 
 审校记录（每块一条）：
 

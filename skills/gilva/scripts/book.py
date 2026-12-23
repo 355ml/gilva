@@ -8,7 +8,7 @@
   quotes    [--unit U]   审校和冷读引用的片段能否在对应块里逐字找到（找不到退出码 1）
   baseline  --unit U...  中文字符数／英文词数的基线比值
   sample    --unit U --kind revised|clean [--since N] [--seed N]   抽查用的随机块
-  sample    --kind final [--seed N]   统稿改动的抽查块：各单元与自己最近的快照相比
+  sample    --kind final [--seed N]   统稿改动的抽查块：与各单元最近的快照相比，措辞改动全看，其余抽样
   minor     --unit U [--reason 理由]   上次抽查后的小改动能不能免去再抽查；你对照原文核过的，用 --reason 登记
   snapshot  --unit U     把当前译文另存为下一个 .r<N>.json
   export    --unit U... --as zh|pair [--since N] [--ids ID...]   导出给审校、抽查、冷读的稿子，不带译者备注
@@ -21,7 +21,7 @@
 
 例: book.py status ~/books/ledger --unit ch03-r1
 """
-import argparse, collections, datetime, hashlib, json, math, random, re, shutil, sys
+import argparse, collections, datetime, difflib, hashlib, json, math, random, re, shutil, sys
 from pathlib import Path
 
 TRANSLATE = {"heading", "paragraph", "quote", "list", "figure_caption", "table_caption", "table", "note"}
@@ -184,7 +184,7 @@ class Book:
     def spotted(self, unit):
         """通过了的抽查查的是哪一稿：[(哈希, 抽查记录, 对得上的快照编号或 None)]。"""
         found = []
-        for s in (self.spots(unit).get("revised", {}), self.final_spot()):
+        for s in (self.spots(unit).get("revised", {}), self.final_spot(unit)):
             h = s.get("hashes", {}).get(unit)
             if h and s.get("passed"):
                 found.append((h, s, next((n for n, _ in reversed(self.snapshots(unit))
@@ -194,9 +194,10 @@ class Book:
     def minor(self, unit):
         """上次抽查以来的改动 (改动, 不能免抽查的原因)。改动是 [(块编号, 抽查时的译文, 现译文, 意见编号)]。"""
         now, resp = self.trans(unit)[0], {r["fid"]: r["action"] for r in self.review(unit, "responses")}
-        best = None
+        best, lost = None, False
         for _, s, n in self.spotted(unit):
             if n is None:
+                lost = True
                 continue
             old, rows_, why = self.snapshot(unit, n), [], []
             for i in self.need(unit):
@@ -210,20 +211,22 @@ class Book:
                 why.append(f"改了 {len(rows_)} 块，超过 {MINOR_BLOCKS} 块")
             if best is None or len(why) < len(best[1]):
                 best = rows_, why
+        if best and best[1] and lost:
+            best[1].append("有一次通过的抽查，查的那一稿没存快照，这里比的是更早的一稿，改动会显得偏多")
         return best or ([], ["找不到上次抽查那一稿的快照，或抽查没有通过"])
 
     def not_minor(self, a, b, fs, resp):
-        if not fs:
-            yield "不是照上次抽查的意见改的"
-        elif any(f["severity"] != "P3" for f in fs):
+        if any(f["severity"] != "P3" for f in fs):
             yield "对应的意见是 P1 或 P2"
         elif any(resp.get(f.get("fid")) != "已改" for f in fs):
             yield "对应的意见没有“已改”记录"
-        head = next((k for k, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-        tail = next((k for k, (x, y) in enumerate(zip(a[head:][::-1], b[head:][::-1])) if x != y), min(len(a), len(b)) - head)
-        n = max(len(a), len(b)) - head - tail
+        yield from self.not_small(a, b)
+
+    def not_small(self, a, b):
+        """这处改动为什么不算小改动；一条都没有就是小改动。只看文字，不看改动从哪里来。"""
+        n = sum(max(j - i, l - k) for tag, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if tag != "equal")
         if n > MINOR_CHARS:
-            yield f"改动跨了 {n} 个字，超过 {MINOR_CHARS} 个"
+            yield f"改了 {n} 个字，超过 {MINOR_CHARS} 个"
         guard = GUARD + [w for ws in self.cfg.get("limiters", LIMITERS).values() for w in ws if len(w) > 1]
         moved = [w for w in dict.fromkeys(guard) if a.count(w) != b.count(w)]
         if moved:
@@ -231,6 +234,9 @@ class Book:
         # 数词逐个比；阿拉伯数字整个比
         if any(re.findall(x, a) != re.findall(x, b) for x in (r"\d+(?:[.,，]\d+)*", r"[一二两三四五六七八九十百千万亿半]")):
             yield "动了数字"
+        # 断句一变，“因为”“如果”管到哪里也会变
+        if re.findall("[。；！？：]", a) != re.findall("[。；！？：]", b):
+            yield "动了句号、分号、冒号等断句的标点"
 
     def minor_ok(self, unit):
         """现在这一稿和上次抽查的只差登记过的小改动。改动合不合条件每次重算，不只看有没有登记。"""
@@ -429,11 +435,15 @@ class Book:
                 out.append(f"候选还没处理：{en} → {c.get('zh', '')}")
         return out
 
-    def final_spot(self):
-        """统稿改动抽查的最后一次记录。"""
+    def final_spot(self, unit):
+        """查过本单元的最后一次统稿改动抽查。统稿抽查可以分单元派，最后一份未必查了这个单元。"""
         found = [(int(m[1]), p) for p in (self.root / "reviews").glob("final.spotcheck.*.json")
                  if (m := re.fullmatch(r"final\.spotcheck\.(\d+)\.json", p.name))]
-        return self.spot(max(found)[1], "final") if found else {}
+        for _, p in sorted(found, reverse=True):
+            s = self.spot(p, "final")
+            if unit in s["hashes"]:
+                return s
+        return {}
 
 
 # 美元符号也用来写金额：成对的 $ 里侧不留空白、后面不跟数字，才当公式
@@ -792,18 +802,31 @@ def tell_hashes(book, units):
     print(f"译文哈希，照抄进抽查记录的 hashes：{h}", file=sys.stderr)
 
 
+# 括号里只有外文，如“（John Polkinghorne）”
+FOREIGN = re.compile(r"（[^（）\u4e00-\u9fff]*[A-Za-z][^（）\u4e00-\u9fff]*）")
+
+
 def sample_final(book, a):
-    changed, units = [], book.pick(a.unit)
+    changed, big, units = [], set(), book.pick(a.unit)
     for u in units:
         snaps = book.snapshots(u)
         if not snaps:
             die(f"{u} 没有快照，看不出统稿改了哪些块；统稿动手前要先 snapshot；只抽已译的单元，加 --unit")
         before, now = book.snapshot(u, snaps[-1][0]), book.trans(u)[0]
-        changed += [i for i in book.need(u) if now.get(i, {}).get("zh") != before.get(i)]
-    n = min(len(changed), max(10, math.ceil(len(changed) * 0.05)))
-    picked = set(random.Random(a.seed).sample(changed, n))
+        for i in book.need(u):
+            old, new = before.get(i, ""), now.get(i, {}).get("zh", "")
+            if old != new:
+                changed.append(i)
+                # 只加了外文括注的不算动措辞；括注对不对由 terms 查
+                if any(book.not_small(FOREIGN.sub("", old), FOREIGN.sub("", new))):
+                    big.add(i)
+    small = [i for i in changed if i not in big]
+    n = min(len(small), max(10, math.ceil(len(small) * 0.05)))
+    picked = big | set(random.Random(a.seed).sample(small, n))
     print(*(i for i in changed if i in picked), sep="\n")
-    print(f"统稿改过 {len(changed)} 块，抽 {n} 块", file=sys.stderr)
+    print(f"统稿改过 {len(changed)} 块：动了措辞的 {len(big)} 块全看，只加外文括注或改动很小的 {len(small)} 块抽 {n} 块", file=sys.stderr)
+    if len(picked) > 100 and len(units) > 1:
+        print("块数太多，一个子代理看不细：用 --unit 逐个单元分开派", file=sys.stderr)
     tell_hashes(book, units)
     return 0
 
@@ -850,7 +873,7 @@ def cmd_minor(book, a):
             print(f"{u}：抽查后没有再改")
             continue
         for i, old, new, fid in changes:
-            print(f"[{i}] 照 {fid or '（没有对应的意见）'} 改\n原文：{book.src[i]['text']}\n抽查时：{old}\n现译文：{new}\n")
+            print(f"[{i}] {f'照 {fid} 改' if fid else '不是照抽查意见改的'}\n原文：{book.src[i]['text']}\n抽查时：{old}\n现译文：{new}\n")
         if why:
             bad = 1
             print(f"{u}：要再抽查", *(f"  - {w}" for w in why), sep="\n")
@@ -915,6 +938,9 @@ def cmd_terms(book, a):
         print(*rows, sep="\n") if rows else None
         print(f"没定稿的译名 {len(rows)} 条", file=sys.stderr)
         return 1 if rows else 0
+    blank = [t["en"] for t in book.terms if "gloss_at_first" not in t]
+    if blank and not a.term:
+        print(f"{len(blank)} 条没写 gloss_at_first，看不出要不要括注：{'、'.join(blank[:5])}{' …' if len(blank) > 5 else ''}", file=sys.stderr)
     order = [i for _, us in book.chapters for u in us for i in book.units[u] if book.src[i]["type"] in TRANSLATE]
     zh = {i: b for u in book.units for i, b in book.trans(u)[0].items()}
     n = 0
