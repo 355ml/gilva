@@ -42,6 +42,7 @@
   reviews/<unit>.rejudge.json          驳回复判
   reviews/<unit>.spotcheck.revised.<n>.json  第 n 次修订后抽查
   reviews/<unit>.spotcheck.clean.<n>.json    第 n 次“无问题”块复审
+  reviews/<unit>.minor.json            免再抽查的小改动（由 `minor --reason` 登记，不手写）
   reviews/<unit>.recheck.<n>.json      补查与漏查复核
   reviews/<chapter>.coldread.json      冷读记录
   reviews/<unit>.marks.json            冷读标记的回查结论
@@ -51,7 +52,7 @@
   work/                                导出的稿子和提示词，随时可重新生成
   glossary.json                        术语表（含版本号）
   decisions.md                         用户的决定
-  rulings.md                           你的裁定
+  rulings.md                           你的裁定。每条以顶格的“- ”开头；只管某一章的，冒号前写明章号；管全书的写“全书”
   issues.md                            问题记录（原书错误、待查专名、外部反馈判定等）
   waivers.jsonl                        机械检查豁免
   check_config.json                    机械检查的本书设置（长度基线、限定语词表、备注字样）

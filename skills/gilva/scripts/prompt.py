@@ -12,7 +12,8 @@
   E.7 冷读（用 --chapter；前文提要取自前面各章的冷读记录）
 
 选项
-  --with FILE...   额外给子代理看的文件，如还没回写进守则的 decisions.md、rulings.md。E.7 不接受
+  --with FILE...   额外给子代理看的文件，如还没回写进守则的 decisions.md、rulings.md。E.7 不接受。
+                   E.6、E.6b 附 rulings.md 时，自动略去只管别的章的裁定
   --since N        E.6 与哪个快照比
   --seed N         E.6、E.6b、E.6c 抽样的随机种子
 
@@ -76,6 +77,33 @@ def source_sheet(bk, unit):
     return "\n".join(out)
 
 
+def chapters_named(text):
+    """文字里点名的章号：“第 7—9 章”“第 5、6 章”“ch04”“ch04-b0012”。"""
+    got = {int(n) for n in re.findall(r"\bch(\d+)", text)}
+    for x in re.findall(r"第\s*(\d[\d\s、，,和至到～~—–-]*)章", text):
+        for part in re.split(r"[、，,和]", x):
+            ends = [int(n) for n in re.findall(r"\d+", part)]
+            if ends:
+                got |= set(range(ends[0], ends[-1] + 1))
+    return got
+
+
+def rulings_for(path, chapter):
+    """去掉只管别的章的裁定。一条裁定从顶格的“- ”起；只看冒号前点了哪些章，拿不准的都留下。"""
+    m = re.search(r"(\d+)$", chapter)
+    if not m:
+        return None
+    parts = re.split(r"(?m)^(?=- )", path.read_text(encoding="utf-8"))
+    keep = []
+    for x in parts:
+        named = chapters_named(re.split(r"[：:]", x.split("\n")[0])[0])
+        if not x.startswith("- ") or "全书" in x or not named or int(m[1]) in named:
+            keep.append(x)
+    if len(keep) == len(parts):
+        return None
+    return f"（只摘了通用的和本章的裁定，略去 {len(parts) - len(keep)} 条只管别的章的；全文在 {path}）\n\n" + "".join(keep)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("book")
@@ -137,10 +165,17 @@ def main():
     tr, found = bk.trans(u)[0], {**bk.findings(u), **bk.spot_findings(u)}
     if a.card != "E.1" and not tr:
         B.die(f"{u} 还没有译文，先做 E.1")
-    extra = "".join(f"\n- 另外读：{Path(x).resolve()}" for x in a.extra)
     for x in a.extra:
         if not Path(x).exists():
             B.die(f"{x} 不存在")
+    more = [Path(x).resolve() for x in a.extra]
+    if a.card in ("E.6", "E.6b"):
+        # 抽查只看几块，不必读全书的裁定
+        ch = next(c for c, us in bk.chapters if u in us)
+        for k, x in enumerate(more):
+            if x == (bk.root / "rulings.md").resolve() and (text := rulings_for(x, ch)):
+                more[k] = save(f"{ch}.rulings.md", text)
+    extra = "".join(f"\n- 另外读：{x}" for x in more)
     fill = {"补充材料": extra.strip("\n"), "单元": u, "书目录": bk.root, "翻译原则": SKILL / "references/principles.md",
             "审校规则": SKILL / "references/review-rules.md", "检查说明": SKILL / "references/checks.md",
             "格式文件": SKILL / "references/formats.md", "守则": bk.root / "本书守则.md", "术语表": bk.root / "glossary.json",

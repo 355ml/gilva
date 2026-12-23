@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""图书翻译项目的确定性检查。只用标准库；除 snapshot 和带 --ids 的 rewaive 外都不写文件。
+"""图书翻译项目的确定性检查。只用标准库；除 snapshot、带 --ids 的 rewaive 和带 --reason 的 minor 外都不写文件。
 
 用法: book.py <命令> <书目录> [选项]
   status    [--unit U]   由文件推出各单元、各章走到哪一步；给单元号时列出卡住的条目
@@ -9,6 +9,7 @@
   baseline  --unit U...  中文字符数／英文词数的基线比值
   sample    --unit U --kind revised|clean [--since N] [--seed N]   抽查用的随机块
   sample    --kind final [--seed N]   统稿改动的抽查块：各单元与自己最近的快照相比
+  minor     --unit U [--reason 理由]   上次抽查后的小改动能不能免去再抽查；你对照原文核过的，用 --reason 登记
   snapshot  --unit U     把当前译文另存为下一个 .r<N>.json
   export    --unit U... --as zh|pair [--since N] [--ids ID...]   导出给审校、抽查、冷读的稿子，不带译者备注
   terms     [--term EN]  每个术语在哪些块没用定译，以及首现块和括注出现处
@@ -51,6 +52,11 @@ CATEGORY = set(MQM)
 WEIGHT = {"P1": 25, "P2": 5, "P3": 1}
 # 一次最多打印的报警数：再多会被代理的工具输出截断，反而看不到末尾的合计
 MAX_ALARMS = 80
+# 小改动免抽查的上限（unit-cycle.md 步骤 5）：几块、每块一处改动涉及几个字
+MINOR_BLOCKS, MINOR_CHARS = 3, 10
+# 这些字词的个数一变，否定、因果、程度或范围就可能跟着变，不算小改动
+GUARD = ["不", "没", "无", "未", "非", "否", "别", "勿", "因", "所以", "导致", "造成", "使", "由于", "从而", "如果", "即使", "虽", "但", "却",
+         "只", "仅", "都", "全", "所有", "最", "更", "必", "应", "须", "必须", "才", "已", "曾", "将", "会", "能", "被"]
 STALE = "步骤5 抽查后译文又改过"
 SPOT_LEFT = "步骤5 抽查意见待处理"
 WORK_NOTES = ["待核对", "底本", "待查", "待替换为现成译本", "原图跨页"]
@@ -167,8 +173,68 @@ class Book:
 
     def unit_hash(self, unit):
         """整个单元译文的哈希，不含译者备注。抽查记录靠它证明抽查的就是现在这一稿。"""
-        tr = self.trans(unit)[0]
-        return zh_hash(json.dumps([[i, tr.get(i, {}).get("zh", "")] for i in self.need(unit)], ensure_ascii=False))
+        return self.text_hash(unit, {i: b.get("zh", "") for i, b in self.trans(unit)[0].items()})
+
+    def text_hash(self, unit, zh):
+        return zh_hash(json.dumps([[i, zh.get(i, "")] for i in self.need(unit)], ensure_ascii=False))
+
+    def spotted(self, unit):
+        """通过了的抽查查的是哪一稿：[(哈希, 抽查记录, 对得上的快照编号或 None)]。"""
+        found = []
+        for s in (self.spots(unit).get("revised", {}), self.final_spot()):
+            h = s.get("hashes", {}).get(unit)
+            if h and s.get("passed"):
+                found.append((h, s, next((n for n, _ in reversed(self.snapshots(unit))
+                                          if self.text_hash(unit, self.snapshot(unit, n)) == h), None)))
+        return found
+
+    def minor(self, unit):
+        """上次抽查以来的改动 (改动, 不能免抽查的原因)。改动是 [(块编号, 抽查时的译文, 现译文, 意见编号)]。"""
+        now, resp = self.trans(unit)[0], {r["fid"]: r["action"] for r in self.review(unit, "responses")}
+        best = None
+        for _, s, n in self.spotted(unit):
+            if n is None:
+                continue
+            old, rows_, why = self.snapshot(unit, n), [], []
+            for i in self.need(unit):
+                a, b = old.get(i, ""), now.get(i, {}).get("zh", "")
+                if a == b:
+                    continue
+                fs = [f for f in s["findings"] if (f.get("id") or re.sub(r"-[SF]\d+-\d+$", "", f.get("fid", ""))) == i]
+                rows_.append((i, a, b, "、".join(f.get("fid", "") for f in fs)))
+                why += [f"{i} {x}" for x in self.not_minor(a, b, fs, resp)]
+            if len(rows_) > MINOR_BLOCKS:
+                why.append(f"改了 {len(rows_)} 块，超过 {MINOR_BLOCKS} 块")
+            if best is None or len(why) < len(best[1]):
+                best = rows_, why
+        return best or ([], ["找不到上次抽查那一稿的快照，或抽查没有通过"])
+
+    def not_minor(self, a, b, fs, resp):
+        if not fs:
+            yield "不是照上次抽查的意见改的"
+        elif any(f["severity"] != "P3" for f in fs):
+            yield "对应的意见是 P1 或 P2"
+        elif any(resp.get(f.get("fid")) != "已改" for f in fs):
+            yield "对应的意见没有“已改”记录"
+        head = next((k for k, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        tail = next((k for k, (x, y) in enumerate(zip(a[head:][::-1], b[head:][::-1])) if x != y), min(len(a), len(b)) - head)
+        n = max(len(a), len(b)) - head - tail
+        if n > MINOR_CHARS:
+            yield f"改动跨了 {n} 个字，超过 {MINOR_CHARS} 个"
+        guard = GUARD + [w for ws in self.cfg.get("limiters", LIMITERS).values() for w in ws if len(w) > 1]
+        moved = [w for w in dict.fromkeys(guard) if a.count(w) != b.count(w)]
+        if moved:
+            yield f"动了表示否定、因果、程度或把握的字词：{'、'.join(moved)}"
+        # 数词逐个比；阿拉伯数字整个比
+        if any(re.findall(x, a) != re.findall(x, b) for x in (r"\d+(?:[.,，]\d+)*", r"[一二两三四五六七八九十百千万亿半]")):
+            yield "动了数字"
+
+    def minor_ok(self, unit):
+        """现在这一稿和上次抽查的只差登记过的小改动。改动合不合条件每次重算，不只看有没有登记。"""
+        h = self.unit_hash(unit)
+        path = self.root / "reviews" / f"{unit}.minor.json"
+        done = any(r["hash"] == h for r in verify(path, rows(path), ["hash", "reason"]))
+        return done and not self.minor(unit)[1]
 
     def review(self, unit, name):
         path = self.root / "reviews" / f"{unit}.{name}.json"
@@ -423,20 +489,30 @@ def progress(book, unit):
     if left:
         return SPOT_LEFT, left
     if not spots["revised"].get("old"):
-        final, h = book.final_spot(), book.unit_hash(unit)
-        if h not in (spots["revised"]["hashes"][unit], final.get("passed") and final["hashes"].get(unit)):
-            return STALE, ["译文和抽查时的不一致：改动再抽查一次（sample --kind revised --since <改动前的快照>）"]
+        seen = book.spotted(unit)
+        if book.unit_hash(unit) not in [h for h, _, _ in seen] and not book.minor_ok(unit):
+            n = max((n for _, _, n in seen if n is not None), default="<上次抽查那一稿的快照>")
+            tip = f"译文和抽查时的不一致：改动再抽查一次（--since {n}）"
+            if not book.minor(unit)[1]:
+                tip += "；改动很小，也可以对照原文核过，用 minor 登记"
+            return STALE, [tip]
     return "单元完成", []
+
+
+def only_p3(book, unit):
+    s = book.spots(unit)["revised"]
+    return bool(s.get("findings")) and all(f["severity"] == "P3" for f in s["findings"])
 
 
 def chapter_progress(book, ch, units):
     stages = {u: progress(book, u)[0] for u in units}
     cr = book.coldread(ch)
     # 冷读回查本来就要改译文，改后到抽查前，仍要看得到还没回查的标记
-    if any(s != "单元完成" and not (s in (STALE, SPOT_LEFT) and cr) for s in stages.values()):
+    # 抽查通过、只剩 P3 的，改完可以先冷读，留到冷读回查后一起抽查
+    if any(s != "单元完成" and not (cr and s in (STALE, SPOT_LEFT)) and not (s == STALE and only_p3(book, u)) for u, s in stages.items()):
         return "单元未完成", []
     if not cr or not cr.get("summaries"):
-        return "待冷读", []
+        return "待冷读", [f"{u} 有零星改动，留到冷读回查后一起抽查" for u, s in stages.items() if s == STALE]
     todo = []
     resp = {r["fid"]: r for u in units for r in book.review(u, "responses")}
     for m in cr.get("marks", []):
@@ -722,6 +798,30 @@ def cmd_sample(book, a):
     return 0
 
 
+def cmd_minor(book, a):
+    bad = 0
+    for u in book.pick(a.unit):
+        changes, why = book.minor(u)
+        if not changes and not why:
+            print(f"{u}：抽查后没有再改")
+            continue
+        for i, old, new, fid in changes:
+            print(f"[{i}] 照 {fid or '（没有对应的意见）'} 改\n原文：{book.src[i]['text']}\n抽查时：{old}\n现译文：{new}\n")
+        if why:
+            bad = 1
+            print(f"{u}：要再抽查", *(f"  - {w}" for w in why), sep="\n")
+        elif not a.reason:
+            print(f"{u}：可以免去再抽查。逐条对照原文核过，再加 --reason 登记")
+        elif book.minor_ok(u):
+            print(f"{u}：已登记过")
+        else:
+            path = book.root / "reviews" / f"{u}.minor.json"
+            path.write_text(json.dumps(rows(path) + [{"hash": book.unit_hash(u), "ids": [c[0] for c in changes], "reason": a.reason,
+                                                      "date": datetime.date.today().isoformat()}], ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"{u}：已登记 {len(changes)} 块")
+    return bad
+
+
 def cmd_snapshot(book, a):
     for u in book.pick(a.unit):
         src = book.root / "translations" / f"{u}.json"
@@ -833,7 +933,7 @@ def cmd_score(book, a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["status", "check", "rewaive", "quotes", "baseline", "sample", "snapshot", "export", "terms", "score"])
+    p.add_argument("command", choices=["status", "check", "rewaive", "quotes", "baseline", "sample", "minor", "snapshot", "export", "terms", "score"])
     p.add_argument("book")
     p.add_argument("--unit", nargs="+")
     p.add_argument("--kind", choices=["revised", "clean", "final"])
@@ -842,8 +942,9 @@ def main():
     p.add_argument("--ids", nargs="+")
     p.add_argument("--seed", type=int)
     p.add_argument("--term")
+    p.add_argument("--reason", help="minor：你对照原文核过的结论，写了才登记")
     a = p.parse_args()
-    if a.command in ("rewaive", "baseline", "sample", "snapshot", "export") and not a.unit and a.kind != "final":
+    if a.command in ("rewaive", "baseline", "sample", "minor", "snapshot", "export") and not a.unit and a.kind != "final":
         p.error(f"{a.command} 需要 --unit")
     if a.command == "sample" and not a.kind:
         p.error("sample 需要 --kind revised、clean 或 final")

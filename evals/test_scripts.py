@@ -359,6 +359,85 @@ class SpotFindings(Base):
         self.assertNotIn("已改过两次", run("prompt.py", self.d, "--card", "E.5", "--unit", "ch01-r1").stderr)
 
 
+class Minor(Base):
+    """小改动免再抽查：条件由脚本把关。"""
+
+    FID = "ch01-b0004-S1-1"
+
+    def ready(self, new, severity="P3", action="已改"):
+        self.finish_ch01()
+        self.spot("revised", 1, findings=[{"category": "A2", "fid": self.FID, "severity": severity, "problem": "……", "introduced": True}])
+        self.write("reviews/ch01-r1.responses.json", self.read("reviews/ch01-r1.responses.json") + [{"fid": self.FID, "action": action, "reason": "……"}])
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        old = next(b["zh"] for b in self.read("translations/ch01-r1.json")["blocks"] if b["id"] == "ch01-b0004")
+        self.set_zh("ch01-b0004", new(old))
+
+    def minor(self, *a):
+        return run("book.py", "minor", self.d, "--unit", "ch01-r1", *a)
+
+    def stage(self):
+        return self.status("--unit", "ch01-r1").stdout
+
+    def test_small_edit_passes_only_when_logged(self):
+        self.ready(lambda z: z.replace("它数什么", "账册数什么"))
+        self.assertIn("用 minor 登记", self.stage())
+        self.assertIn("可以免去再抽查", self.minor().stdout)
+        self.assertIn("抽查后译文又改过", self.stage())
+        self.assertIn("已登记 1 块", self.minor("--reason", "对照原文核过，只点明所指").stdout)
+        self.assertIn("单元完成", self.stage())
+        # 登记以后又改，原来的登记不再管用
+        self.set_zh("ch01-b0002", "1871年，哈罗米尔斯镇议会开始数面包。")
+        self.assertIn("抽查后译文又改过", self.stage())
+        self.assertIn("不是照上次抽查的意见改的", self.minor("--reason", "……").stdout)
+
+    def test_meaning_words_are_refused(self):
+        for new, why in ((lambda z: z.replace("它并不否认", "它并否认"), "不"), (lambda z: z.replace("一种形式", "三种形式"), "动了数字"),
+                         (lambda z: z.replace("却让", "让"), "却"), (lambda z: "全部重写" + z[12:], "")):
+            with self.subTest(why=why):
+                self.setUp()
+                self.ready(new)
+                r = self.minor("--reason", "……")
+                self.assertEqual(r.returncode, 1)
+                self.assertIn(why, r.stdout.split("要再抽查")[1])
+                self.assertFalse((self.d / "reviews/ch01-r1.minor.json").exists())
+
+    def test_only_p3(self):
+        self.ready(lambda z: z.replace("它数什么", "账册数什么"), severity="P2")
+        self.assertIn("P1 或 P2", self.minor().stdout)
+
+    def test_forged_record_is_ignored(self):
+        self.ready(lambda z: z.replace("它并不否认", "它并否认"))
+        h = json.loads(run("book.py", "sample", self.d, "--unit", "ch01-r1", "--kind", "revised").stderr.split("：", 1)[1])["ch01-r1"]
+        self.write("reviews/ch01-r1.minor.json", [{"hash": h, "reason": "……"}])
+        self.assertIn("抽查后译文又改过", self.stage())
+
+    def test_cold_read_before_last_spotcheck(self):
+        self.ready(lambda z: z + "这一句是新加的，不算小改动。")
+        out = self.status().stdout
+        self.assertIn("ch01: 待冷读", out)
+        self.assertIn("一起抽查", out)
+        self.assertIn("--since 2", self.stage())
+
+    def test_no_cold_read_with_p2(self):
+        self.ready(lambda z: z + "新加一句。", severity="P2")
+        self.assertIn("ch01: 单元未完成", self.status().stdout)
+
+
+class Rulings(Base):
+    def test_spotcheck_gets_own_chapter_only(self):
+        (self.d / "rulings.md").write_text("# 裁定\n\n- 通用一条\n- 第 1 章冷读裁定：\n  - 本章细则\n- 第 2—3 章定稿：别章\n  - 别章细则\n"
+                                           "- ch02-b0001 某词（全书）：都这么译\n", encoding="utf-8")
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        a = ("prompt.py", self.d, "--unit", "ch01-r1", "--with", self.d / "rulings.md", "--card")
+        text = Path(run(*a, "E.6", "--since", 1).stdout.strip()).read_text(encoding="utf-8")
+        self.assertIn("work/ch01.rulings.md", text)
+        got = (self.d / "work/ch01.rulings.md").read_text(encoding="utf-8")
+        for x in ("通用一条", "本章细则", "都这么译"):
+            self.assertIn(x, got)
+        self.assertNotIn("别章", got.split("\n", 1)[1])
+        self.assertNotIn("ch01.rulings.md", Path(run(*a, "E.2").stdout.strip()).read_text(encoding="utf-8"))
+
+
 class Alarms(Base):
     """只换了写法的不报，真错的仍要报。"""
 
