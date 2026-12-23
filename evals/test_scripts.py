@@ -78,6 +78,55 @@ class Status(Base):
         self.assertIn("ledger → 枕木：原文出现 2 块，没用定译 1 块", out)
         self.assertIn("没用定译：ch01-b0004", out)
 
+    def add_term(self, **more):
+        g = self.read("glossary.json")
+        g["terms"].append({"en": "council", "zh": "镇议会", "status": "待定", **more})
+        self.write("glossary.json", g)
+
+    def test_pending_term_blocks_review(self):
+        for f in (self.d / "reviews").glob("ch01-r1.*"):
+            f.unlink()
+        self.assertIn("待审校", self.status("--unit", "ch01-r1").stdout)
+        for s in ("待定", "存疑"):
+            self.add_term(status=s)
+            out = self.status("--unit", "ch01-r1").stdout
+            self.assertIn("译名待定稿", out)
+            self.assertIn(f"译名{s}：council → 镇议会", out)
+        for card in ("E.2", "E.3"):
+            r = run("prompt.py", self.d, "--card", card, "--unit", "ch01-r1")
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("不能送审", r.stderr)
+
+    def test_pending_term_after_review(self):
+        """审校过才冒出来的：看得见后面的进度，但不算完成，也不能统稿。"""
+        self.add_term()
+        self.assertIn("待修订", self.status("--unit", "ch01-r1").stdout)
+        self.finish_ch01()
+        self.assertIn("译名待定稿", self.status("--unit", "ch01-r1").stdout)
+        self.assertIn("不能统稿", self.status().stdout)
+        self.assertIn("不能统稿", run("prompt.py", self.d, "--card", "E.6c", "--unit", "ch01-r1").stderr)
+        r = run("book.py", "terms", self.d, "--pending")
+        self.assertEqual((r.returncode, "council" in r.stdout), (1, True))
+
+    def test_pending_term_elsewhere_does_not_block(self):
+        self.finish_ch01()
+        self.add_term(en="zeppelin", zh="飞艇")
+        self.assertIn("单元完成", self.status("--unit", "ch01-r1").stdout)
+
+    def test_candidates_must_be_handled(self):
+        self.finish_ch01()
+        p = self.d / "notes/ch01-r1.term_candidates.jsonl"
+        c = {"en": "clerk", "zh": "文书", "status": "待定"}
+        p.write_text(json.dumps(c, ensure_ascii=False) + "\n", encoding="utf-8")
+        self.assertIn("候选还没处理：clerk", self.status("--unit", "ch01-r1").stdout)
+        self.assertIn("不能统稿", run("prompt.py", self.d, "--card", "E.6c", "--unit", "ch01-r1").stderr)
+        c["status"] = "不收"
+        p.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
+        self.assertIn("没写 reason", self.status("--unit", "ch01-r1").stderr)
+        p.write_text(json.dumps({**c, "reason": "普通词"}, ensure_ascii=False), encoding="utf-8")
+        self.assertIn("单元完成", self.status("--unit", "ch01-r1").stdout)
+        self.assertEqual(run("book.py", "terms", self.d, "--pending").returncode, 0)
+
     def test_final_spotcheck_restores(self):
         self.finish_ch01()
         run("book.py", "snapshot", self.d, "--unit", "ch01-r1")

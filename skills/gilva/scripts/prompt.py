@@ -144,6 +144,9 @@ def main():
 
     if a.card == "E.6c":
         units = bk.pick([a.unit] if a.unit else None)
+        left = len(bk.pending()) + sum(x.startswith("候选") for u in bk.units for x in bk.unsettled(u))
+        if left:
+            B.die(f"全书还有 {left} 条译名没定稿，不能统稿；用 book.py terms {a.book} --pending 列出，定稿后再来")
         ids = quiet(B.cmd_sample, bk, unit=units, kind="final", seed=a.seed).split()
         if not ids:
             B.die("译文和最近的快照相同，没有统稿改动可抽查")
@@ -165,6 +168,8 @@ def main():
     tr, found = bk.trans(u)[0], {**bk.findings(u), **bk.spot_findings(u)}
     if a.card != "E.1" and not tr:
         B.die(f"{u} 还没有译文，先做 E.1")
+    if a.card in ("E.2", "E.3") and (names := bk.unsettled(u)):
+        B.die(f"{u} 还有 {len(names)} 条译名没定稿，不能送审：{'；'.join(names[:5])}{' …' if len(names) > 5 else ''}")
     for x in a.extra:
         if not Path(x).exists():
             B.die(f"{x} 不存在")

@@ -13,6 +13,7 @@
   snapshot  --unit U     把当前译文另存为下一个 .r<N>.json
   export    --unit U... --as zh|pair [--since N] [--ids ID...]   导出给审校、抽查、冷读的稿子，不带译者备注
   terms     [--term EN]  每个术语在哪些块没用定译，以及首现块和括注出现处
+  terms     --pending [--unit U]   还没定稿的译名和还没处理的候选；审校、统稿前要清零（有则退出码 1）
   score     [--unit U]   各单元的罚分（P1 记 25、P2 记 5、P3 记 1，每千英文词），用来比较单元、选漏查复核的对象
 
 记录文件的字段和取值不合 formats.md 时，报出文件、条目和可用值，不往下算。
@@ -57,6 +58,7 @@ MINOR_BLOCKS, MINOR_CHARS = 3, 10
 # 这些字词的个数一变，否定、因果、程度或范围就可能跟着变，不算小改动
 GUARD = ["不", "没", "无", "未", "非", "否", "别", "勿", "因", "所以", "导致", "造成", "使", "由于", "从而", "如果", "即使", "虽", "但", "却",
          "只", "仅", "都", "全", "所有", "最", "更", "必", "应", "须", "必须", "才", "已", "曾", "将", "会", "能", "被"]
+NAMES = "步骤1 译名待定稿"
 STALE = "步骤5 抽查后译文又改过"
 SPOT_LEFT = "步骤5 抽查意见待处理"
 WORK_NOTES = ["待核对", "底本", "待查", "待替换为现成译本", "原图跨页"]
@@ -145,6 +147,7 @@ class Book:
         self.gver = g.get("version")
         self.terms = verify(self.root / "glossary.json", g.get("terms", []), ["en", "zh"], {"status": {"已定", "待定", "存疑"}})
         self.waivers = verify(self.root / "waivers.jsonl", rows(self.root / "waivers.jsonl"), ["id", "check", "snippet"])
+        self._unsettled = {}
         self._trans = {}
 
     def span(self, first, last):
@@ -393,6 +396,39 @@ class Book:
             die(f"{path.name} 的 passed 应是 true 或 false")
         return s
 
+    def pending(self):
+        """术语表里还没定稿的词条。"""
+        return [t for t in self.terms if t.get("status") in ("待定", "存疑")]
+
+    def unsettled(self, unit):
+        """本单元还没定稿的译名：原文里出现的待定、存疑词条，加上译者交了、统筹还没处理的候选。"""
+        if unit in self._unsettled:
+            return self._unsettled[unit]
+        out = self._unsettled[unit] = []
+        ids = set(self.units[unit])
+        text = "\n".join(self.src[i]["text"] for i in self.need(unit)).lower()
+        for t in self.pending():
+            en = t["en"].lower()
+            # 先查子串再用正则：待定的词条上千时，逐条跑正则太慢
+            if t.get("first_occurrence") in ids or (en in text and re.search(rf"(?<!\w){re.escape(en)}", text)):
+                out.append(f"译名{t['status']}：{t['en']} → {t['zh']}")
+        path = self.root / "notes" / f"{unit}.term_candidates.jsonl"
+        known = {t["en"].lower() for t in self.terms}
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines() if path.exists() else [], 1):
+            if not line.strip():
+                continue
+            try:
+                c = json.loads(line)
+                en = c["en"]
+            except (ValueError, KeyError, TypeError):
+                die(f"{path.name} 第 {n} 行不是合格的术语条目，格式见 formats.md")
+            if c.get("status") == "不收":
+                if not c.get("reason"):
+                    die(f"{path.name} 第 {n} 行（{en}）标了“不收”，但没写 reason")
+            elif en.lower() not in known:
+                out.append(f"候选还没处理：{en} → {c.get('zh', '')}")
+        return out
+
     def final_spot(self):
         """统稿改动抽查的最后一次记录。"""
         found = [(int(m[1]), p) for p in (self.root / "reviews").glob("final.spotcheck.*.json")
@@ -439,6 +475,10 @@ def progress(book, unit):
     if bad:
         return "步骤1 翻译不全", [f"{i} {why}" for i, why in bad]
     short = book.process == "精简"
+    names = book.unsettled(unit)
+    # 还没审校的，先定译名；审校过才冒出来的，不遮住后面的进度，但不算完成
+    if names and not any(book.review(unit, x) for x in "AB"):
+        return NAMES, names
     need, missing = set(book.need(unit)), []
     for layer in "A" if short else "AB":
         recs = book.review(unit, layer)
@@ -496,6 +536,8 @@ def progress(book, unit):
             if not book.minor(unit)[1]:
                 tip += "；改动很小，也可以对照原文核过，用 minor 登记"
             return STALE, [tip]
+    if names:
+        return NAMES, names
     return "单元完成", []
 
 
@@ -530,6 +572,8 @@ def chapter_progress(book, ch, units):
 
 
 def cmd_status(book, a):
+    if book.pending():
+        print(f"术语表还有 {len(book.pending())} 条译名没定稿：不能统稿，全书不算完成（terms --pending 列出）")
     lost = [i for i, b in book.src.items() if b["type"] in TRANSLATE and i not in book.unit_of]
     if lost:
         print(f"未分配给任何单元的块 {len(lost)} 个：{', '.join(lost[:10])}{' …' if len(lost) > 10 else ''}")
@@ -863,6 +907,14 @@ def cmd_export(book, a):
 
 
 def cmd_terms(book, a):
+    if a.pending:
+        rows = [f"{t['en']} → {t['zh']}（{t['status']}）{t.get('source') or ''}" for t in book.pending()] if not a.unit else []
+        for u in book.pick(a.unit):
+            # 不给单元号时，术语表的条目上面已经列过，这里只补候选
+            rows += [f"{u} {x}" for x in book.unsettled(u) if a.unit or x.startswith("候选")]
+        print(*rows, sep="\n") if rows else None
+        print(f"没定稿的译名 {len(rows)} 条", file=sys.stderr)
+        return 1 if rows else 0
     order = [i for _, us in book.chapters for u in us for i in book.units[u] if book.src[i]["type"] in TRANSLATE]
     zh = {i: b for u in book.units for i, b in book.trans(u)[0].items()}
     n = 0
@@ -942,6 +994,7 @@ def main():
     p.add_argument("--ids", nargs="+")
     p.add_argument("--seed", type=int)
     p.add_argument("--term")
+    p.add_argument("--pending", action="store_true")
     p.add_argument("--reason", help="minor：你对照原文核过的结论，写了才登记")
     a = p.parse_args()
     if a.command in ("rewaive", "baseline", "sample", "minor", "snapshot", "export") and not a.unit and a.kind != "final":

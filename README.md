@@ -163,6 +163,7 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 
 流程图中有几个步骤前面没有提到：
 
+- **译名定稿**：审校之前，把人名、地名和术语的译名查清、定下来。有争议的会列成短清单，请你决定。
 - **核验**：由另一个 AI 对照原文，判断审校意见是否成立。
 - **抽查**：译文修改后，再抽取一部分检查，确认没有改出新的错误。
 - **统稿**：全书译完后，统一各章的术语和写法。
@@ -173,31 +174,32 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 %%{init: {"flowchart": {"rankSpacing": 28}}}%%
 flowchart TD
     accTitle: gilva 的翻译流程
-    accDescr: 先读原文、定领域、查术语；确认立项清单后试译两章；确认试译稿后翻译其余各章，经审校、核验、修改、抽查和冷读，最后统稿并交付。
+    accDescr: 先读原文、定领域、查术语；确认立项清单后试译两章；确认试译稿后翻译其余各章，经译名定稿、审校、核验、修改、抽查和冷读，最后统稿并交付。
 
     domain[读原文、<br/>定领域、查术语] --> brief([你确认立项清单])
     brief --> trial[试译两章]
     trial --> sample([你确认试译稿])
     sample --> translate[翻译其余各章]
-    translate --> review[审校、核验，<br/>修改后抽查]
+    translate --> terms[译名定稿]
+    terms --> review[审校、核验，<br/>修改后抽查]
     review --> coldread[冷读中文稿、<br/>修改]
     coldread --> unify[全书统稿]
     unify --> deliver[交付译稿<br/>和交付说明]
 
     classDef step fill:#ffffff,stroke:#687376,color:#2d3436
     classDef confirm fill:#fbe9e4,stroke:#e17055,stroke-width:2px,color:#2d3436
-    class domain,trial,translate,review,coldread,unify,deliver step
+    class domain,trial,translate,terms,review,coldread,unify,deliver step
     class brief,sample confirm
 ```
 
-图中只列出主要步骤。从审校到冷读的步骤逐章进行，如果检查不通过，译文会退回修改。
+图中只列出主要步骤。从译名定稿到冷读的步骤逐章进行，如果检查不通过，译文会退回修改。
 
 需要你确认的两步是：
 
 - **立项清单**：和短文用的是同一份清单，但整本书通常还要确定索引、图片、书名页和作者简介等如何处理。
 - **试译稿**：请在这一步提出对文风和译名的意见。其余各章的文风和译名以试译稿为准。
 
-翻译过程中，有些事项需要你决定，例如书名。遇到这类事项时，gilva 会再次询问。
+翻译过程中，有些事项需要你决定，例如有争议的译名、书名。遇到这类事项时，gilva 会再次询问。
 
 ## 其他用法
 

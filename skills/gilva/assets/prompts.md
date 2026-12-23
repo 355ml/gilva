@@ -34,7 +34,7 @@
 输出
 - <书目录>/translations/<单元>.json：译文
 - <书目录>/notes/<单元>.chapter_notes.json：各节论点，节的划分见 <书目录>/structure.json
-- <书目录>/notes/<单元>.term_candidates.jsonl：新术语，写法同术语表条目
+- <书目录>/notes/<单元>.term_candidates.jsonl：新术语和专名，写法同术语表条目；普通词、普通搭配不写
 - <书目录>/notes/<单元>.decision_log.jsonl：译法取舍和理由
 - <书目录>/notes/<单元>.issues.jsonl：原书错误、待查专名、存疑处
 - <书目录>/notes/<单元>.waiver_requests.jsonl：豁免申请
