@@ -9,16 +9,18 @@
 任务卡
   E.1 翻译  E.2 忠实度审校  E.3 可读性审校  E.4 核验  E.4b 第二次核验  E.4c 驳回复判
   E.5 修订和冷读回查（要处理的意见和标记自动挑出）  E.6 修订后抽查  E.6b “无问题”块复审
-  E.6c 统稿后抽查（不给 --unit 就抽全书；与各单元最近的快照比）
+  E.6c 统稿后抽查（--unit 可给几个单元，不给就抽全书；与各单元最近的快照比；块数多时自动分成几份，每份一个文件）
   E.7 冷读（用 --chapter；前文提要取自前面各章的冷读记录）
   E.8 漏查复核  E.9 补查（用 --about 写明查哪一类问题）
   E.10 全书一致性  E.11 全书连读（都用 --chapter 给这一份的几章，不给就是全书）
+  E.16 译名查证（收齐没定稿的词条和没处理的候选；--unit 只取一个单元的，不给就是全书）
 
 选项
   --with FILE...   额外给子代理看的文件，如还没回写进守则的 decisions.md、rulings.md。E.7、E.11 不接受。
-                   E.6、E.6b 附 rulings.md 时，自动略去只管别的章的裁定
+                   E.6、E.6b 附 rulings.md 时，自动略去只管别的章的裁定；E.5 不用给，自动附上
   --since N        E.6 与哪个快照比
   --about TEXT     E.9 要补查的同类问题：怎么认出来，附一两个例子
+  （生成 E.6、E.6b 时自动把当前译文存成快照：抽查之后再改稿，才有得比）
   --seed N         E.6、E.6b、E.6c 抽样的随机种子
 
 标准输出是提示词文件的路径。派子代理时只需说：“读 <路径>，照它做。”
@@ -33,6 +35,11 @@ import book as B
 SKILL = Path(__file__).resolve().parent.parent
 # 译者看得到的上下文：前后各几块，够接上语气和指代
 CONTEXT = 5
+# 一份统稿抽查最多看几块，再多一个子代理看不细
+FINAL = 100
+# 译名查证一组最多几条。子代理一启动就要约 10 万 tokens，组越小摊到每条越贵：
+# 实测 38–40 条一组每条约 8,000，70 条约 4,000，132 条约 2,200，改名的比例没有变低
+TERMS = 130
 
 
 def template(path, card):
@@ -111,14 +118,17 @@ def rulings_for(path, chapter):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("book")
-    p.add_argument("--card", required=True, choices=["E.1", "E.2", "E.3", "E.4", "E.4b", "E.4c", "E.5", "E.6", "E.6b", "E.6c", "E.7", "E.8", "E.9", "E.10", "E.11"])
-    p.add_argument("--unit")
+    p.add_argument("--card", required=True, choices=["E.1", "E.2", "E.3", "E.4", "E.4b", "E.4c", "E.5", "E.6", "E.6b", "E.6c", "E.7", "E.8", "E.9", "E.10", "E.11", "E.16"])
+    p.add_argument("--unit", nargs="+", help="E.6c 可以给几个；其他卡一次一个")
     p.add_argument("--chapter", nargs="+")
     p.add_argument("--about")
     p.add_argument("--with", dest="extra", nargs="+", default=[])
     p.add_argument("--since", type=int)
     p.add_argument("--seed", type=int)
     a = p.parse_args()
+    picked, a.unit = a.unit, a.unit and a.unit[0]
+    if picked and len(picked) > 1 and a.card != "E.6c":
+        p.error(f"{a.card} 一次只能给一个单元")
     bk = B.Book(Path(a.book).resolve())
     work = bk.root / "work"
     (work / "prompts").mkdir(parents=True, exist_ok=True)
@@ -152,6 +162,55 @@ def main():
             before.append(f"{ch}：{' '.join(got)}" if got else f"{ch}：（还没有冷读记录）")
         return "\n".join(before) or "从全书开头读起，没有前文。"
 
+    if a.card == "E.16":
+        units = bk.pick([a.unit] if a.unit else None)
+        ids = {i for x in units for i in bk.units[x]}
+        text = {i: re.sub(r"<[^>]+>", "", bk.src[i]["text"]) for x in bk.units for i in bk.need(x)}
+
+        def spot(en):
+            """第一次出现的地方：(块编号, 前后一小段原文)。"""
+            # 先找整词，找不到再只比词头，免得 Psycho 配到 psychology
+            for tail in (r"(?!\w)", ""):
+                for i, s in text.items():
+                    if i in ids and (m := re.search(rf"(?<!\w){re.escape(en)}{tail}", s, re.I)):
+                        return i, " ".join(s[max(0, m.start() - 80):m.end() + 80].split())
+            return None, ""
+
+        todo = {}
+        for t in bk.pending() + [c for x in units for c in bk.candidates(x)]:
+            at, near = spot(t["en"])
+            first = t.get("first_occurrence")
+            if a.unit and not at and first not in ids:
+                continue
+            todo.setdefault((t["en"].lower(), t.get("domain", "")), (t, at or first or "", near))
+        # 已交出去的不重复交；要重查，就删掉那一组的清单
+        given = {}
+        for f in work.glob("terms.*.items.json"):
+            given.update({tuple(k): f.name for k in json.loads(f.read_text(encoding="utf-8"))})
+        again = [k for k in todo if k in given]
+        if again:
+            print(f"{len(again)} 条已在 {'、'.join(sorted({given[k] for k in again}))} 里，不重复交；结论回来还没并进术语表的先并，要重查的删掉那份清单", file=sys.stderr)
+        todo = {k: v for k, v in todo.items() if k not in given}
+        if not todo:
+            B.die("没有要查的译名")
+        keys, k = list(todo), -(-len(todo) // TERMS)
+        size = -(-len(keys) // k)
+        if len(keys) < 60:
+            print(f"只有 {len(keys)} 条。组越小每条越贵；还有别的单元要译的，等译完攒到一百条上下再派", file=sys.stderr)
+        for x in range(0, len(keys), size):
+            n, lines = next_n("terms", ["terms"]), []
+            for t, at, near in (todo[y] for y in keys[x:x + size]):
+                lines.append(f"- {t['en']} ｜ 现译：{t['zh']} ｜ {t.get('domain', '')} ｜ {at}{'：' + near if near else ''}"
+                             + (f" ｜ 译者写的出处：{t['source']}" if t.get("source") else ""))
+            save(f"terms.{n}.items.json", json.dumps(keys[x:x + size], ensure_ascii=False))
+            src = SKILL / "assets/prompts.md"
+            finish(f"terms.{n}", template(src, "E.16") + "\n\n" + template(src, "共用"), {
+                "定位": positioning(bk), "翻译原则": SKILL / "references/principles.md", "守则": bk.root / "本书守则.md",
+                "术语表": bk.root / "glossary.json", "格式文件": SKILL / "references/formats.md", "条数": len(lines),
+                "清单": save(f"terms.{n}.md", "\n".join(lines) + "\n"), "输出文件路径": bk.root / "reviews" / f"terms.{n}.json",
+                "补充材料": "\n".join(f"- 另外读：{Path(y).resolve()}" for y in a.extra)})
+        return
+
     cold = SKILL / "references/cold-read-prompt.md"
     if a.card == "E.7":
         if len(a.chapter or []) != 1:
@@ -168,6 +227,9 @@ def main():
         left = len(bk.pending()) + sum(x.startswith("候选") for u in bk.units for x in bk.unsettled(u))
         if left:
             B.die(f"全书还有 {left} 条译名没定稿，不能统稿；用 book.py terms {a.book} --pending 列出，定稿后再来")
+
+        if blank := bk.undecided():
+            print(f"{len(blank)} 条没定要不要首现括注，统稿前先定；用 book.py terms {a.book} --gloss 列出", file=sys.stderr)
 
     if a.card in ("E.10", "E.11"):
         mine = [c for c in chapters if c in (a.chapter or chapters)]
@@ -197,19 +259,39 @@ def main():
         return
 
     if a.card == "E.6c":
-        units = bk.pick([a.unit] if a.unit else None)
-        ids = quiet(B.cmd_sample, bk, unit=units, kind="final", seed=a.seed).split()
+        units = bk.pick(picked)
+        changed, _, ids = B.final_changes(bk, units, a.seed)
         if not ids:
             B.die("译文和最近的快照相同，没有统稿改动可抽查")
-        n = next_n("final.spotcheck", ["final.E.6c"])
-        sheet = "".join(quiet(B.cmd_export, bk, unit=[u], as_="pair", since=bk.snapshots(u)[-1][0], ids=mine)
-                        for u in units if (mine := [i for i in ids if bk.unit_of[i] == u]))
+        # 这里不能自动存：重新生成时要和统稿前的快照比
+        print("抽查做完、改抽查意见之前，先 snapshot", file=sys.stderr)
+        # 按单元分份，单元不拆开：每份的哈希只管自己查过的单元。有改动但没抽中的单元也要有哈希
+        parts = []
+        for u in units:
+            if not any(bk.unit_of[i] == u for i in changed):
+                continue
+            mine = [i for i in ids if bk.unit_of[i] == u]
+            if not parts or len(parts[-1][1]) + len(mine) > FINAL:
+                parts.append(([], []))
+            parts[-1][0].append(u)
+            parts[-1][1].extend(mine)
+        # 抽中 0 块的份没有东西可看，并进前一份
+        for k in range(len(parts) - 1, 0, -1):
+            if not parts[k][1]:
+                us, _ = parts.pop(k)
+                parts[k - 1][0].extend(us)
+        if len(parts) > 1:
+            print(f"分成 {len(parts)} 份，可以一起派", file=sys.stderr)
         src = SKILL / "assets/prompts.md"
-        finish(f"final.E.6c.{n}", template(src, "E.6c") + "\n\n" + template(src, "共用"), {
-            "对照稿": save(f"final.E.6c.{n}.pair.md", sheet), "抽中块": json.dumps(ids), "次数": n, "书目录": bk.root,
-            "哈希": json.dumps({u: bk.unit_hash(u) for u in units}), "审校规则": SKILL / "references/review-rules.md",
-            "格式文件": SKILL / "references/formats.md", "守则": bk.root / "本书守则.md", "术语表": bk.root / "glossary.json",
-            "补充材料": "\n".join(f"- 另外读：{Path(x).resolve()}" for x in a.extra)})
+        for us, mine in parts:
+            n = next_n("final.spotcheck", ["final.E.6c"])
+            sheet = "".join(quiet(B.cmd_export, bk, unit=[u], as_="pair", since=bk.snapshots(u)[-1][0], ids=its)
+                            for u in us if (its := [i for i in mine if bk.unit_of[i] == u]))
+            finish(f"final.E.6c.{n}", template(src, "E.6c") + "\n\n" + template(src, "共用"), {
+                "对照稿": save(f"final.E.6c.{n}.pair.md", sheet), "抽中块": json.dumps(mine), "次数": n, "书目录": bk.root,
+                "哈希": json.dumps({u: bk.unit_hash(u) for u in us}), "审校规则": SKILL / "references/review-rules.md",
+                "格式文件": SKILL / "references/formats.md", "守则": bk.root / "本书守则.md", "术语表": bk.root / "glossary.json",
+                "补充材料": "\n".join(f"- 另外读：{Path(x).resolve()}" for x in a.extra)})
         return
 
     if not a.unit:
@@ -220,12 +302,17 @@ def main():
         B.die(f"{u} 还没有译文，先做 E.1")
     if a.card in ("E.2", "E.3") and (names := bk.unsettled(u)):
         B.die(f"{u} 还有 {len(names)} 条译名没定稿，不能送审：{'；'.join(names[:5])}{' …' if len(names) > 5 else ''}")
+    if a.card in ("E.2", "E.3") and (blank := bk.undecided(bk.need(u))):
+        print(f"{u} 有 {len(blank)} 条译名没定要不要首现括注，趁译名定稿一起定；用 book.py terms {a.book} --gloss --unit {u} 列出", file=sys.stderr)
     for x in a.extra:
         if not Path(x).exists():
             B.die(f"{x} 不存在")
     more = [Path(x).resolve() for x in a.extra]
-    if a.card in ("E.6", "E.6b"):
-        # 抽查只看几块，不必读全书的裁定
+    rul = (bk.root / "rulings.md").resolve()
+    if a.card == "E.5" and rul.exists() and rul not in more:
+        more.append(rul)
+    if a.card in ("E.5", "E.6", "E.6b"):
+        # 只看这一章的，不必读全书的裁定
         ch = next(c for c, us in bk.chapters if u in us)
         for k, x in enumerate(more):
             if x == (bk.root / "rulings.md").resolve() and (text := rulings_for(x, ch)):
@@ -286,8 +373,7 @@ def main():
         hit = {found[f]["id"]: 0 for f in todo} | {m["id"]: 0 for m in marks}
         often = [i for i in hit if i not in rulings and sum(x.get(i) != y.get(i) for x, y in zip(drafts, drafts[1:])) >= 2]
         if often:
-            print(f"提醒：{'、'.join(often)} 已改过两次以上，又有新意见。若还是同一句，先由你定稿，写进 rulings.md，"
-                  "再派 E.5 时加 --with rulings.md", file=sys.stderr)
+            print(f"提醒：{'、'.join(often)} 已改过两次以上，又有新意见。若还是同一句，先由你定稿，写进 rulings.md，再派 E.5", file=sys.stderr)
         fill |= {"意见文件": findings(todo, log("rejudge", "rejudge_reason"), marks=marks),
                  "冷读记录": f"{bk.root / 'reviews' / f'{u}.marks.json'}：每条冷读标记一项，写 mid、resolution，判为译文问题的加 category、severity，其余的加 reason。"
                          "文件里已有的记录保留，在后面追加。不要改冷读记录本身。" if marks else "（这次没有冷读标记）"}
@@ -295,6 +381,7 @@ def main():
         kind = "revised" if a.card == "E.6" else "clean"
         if kind == "revised" and a.since is None:
             p.error("E.6 需要 --since N，写这次修订前的快照编号")
+        quiet(B.cmd_snapshot, bk, unit=[u])
         ids = quiet(B.cmd_sample, bk, unit=[u], kind=kind, since=a.since, seed=a.seed).split()
         n = 1 + max([int(m[1]) for f in (bk.root / "reviews").glob(f"{u}.spotcheck.{kind}.*.json")
                      if (m := re.search(r"\.(\d+)\.json$", f.name))], default=0)

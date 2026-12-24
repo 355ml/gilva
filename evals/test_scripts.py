@@ -312,6 +312,26 @@ class Prompts(Base):
         self.assertIn("账本是注意力的一种形式", s.split("# 本单元")[0])
 
 
+class TermCard(Base):
+    """E.16：收齐待定词条和候选，不重复交。"""
+
+    def test_collects_once(self):
+        g = self.read("glossary.json")
+        g["terms"][0]["status"] = "待定"
+        self.write("glossary.json", g)
+        (self.d / "notes").mkdir(exist_ok=True)
+        (self.d / "notes/ch01-r1.term_candidates.jsonl").write_text(
+            json.dumps({"en": "white bread", "zh": "白面包", "domain": "食品", "status": "待定"}, ensure_ascii=False) + "\n", encoding="utf-8")
+        r = run("prompt.py", self.d, "--card", "E.16")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        text = Path(r.stdout.strip()).read_text(encoding="utf-8")
+        self.assertIn("reviews/terms.1.json", text)
+        rows = (self.d / "work/terms.1.md").read_text(encoding="utf-8")
+        self.assertIn("white bread ｜ 现译：白面包 ｜ 食品 ｜ ch01-", rows)
+        self.assertIn(g["terms"][0]["en"], rows)
+        self.assertIn("没有要查的译名", run("prompt.py", self.d, "--card", "E.16").stderr)
+
+
 class SpotFindings(Base):
     """抽查通过了，报出的意见也要处理完才算完成。"""
 
@@ -512,6 +532,27 @@ class Minor(Base):
                 self.assertEqual(r.returncode, 1)
                 self.assertIn(why, r.stdout.split("要再抽查")[1])
                 self.assertFalse((self.d / "reviews/ch01-r1.minor.json").exists())
+
+    def test_fixed_words_are_not_numbers_or_negation(self):
+        """“一边”“非常”里的字不是数字和否定；真的数字、否定照样拦。"""
+        sys.path.insert(0, str(SKILL / "scripts"))
+        import book
+        b = book.Book(self.d)
+        small = lambda x, y: not list(b.not_small(x, y))
+        for x, y in (("他一边笑，一边走", "他笑着走"), ("方式非常特别", "方式很具体"), ("对一支球队不离不弃", "对球队不离不弃"), ("一个少数群体", "一小群人")):
+            self.assertTrue(small(x, y), (x, y))
+        for x, y in (("只有一支球队", "只有球队"), ("第一个进球", "第二个进球"), ("二十一个人", "二十个人"), ("并非常见", "很常见"), ("促使用户走", "帮助用户走"), ("一支球队", "几支球队"), ("一个人", "每个人"), ("促使他走", "帮助他走"),
+                     ("一个人也没来", "三个人也没来")):
+            self.assertFalse(small(x, y), (x, y))
+
+    def test_spotcheck_prompt_saves_snapshot(self):
+        self.finish_ch01()
+        before = len(list((self.d / "translations").glob("ch01-r1.r*.json")))
+        for _ in range(2):
+            self.assertEqual(run("prompt.py", self.d, "--card", "E.6", "--unit", "ch01-r1", "--since", "1").returncode, 0)
+        self.assertEqual(len(list((self.d / "translations").glob("ch01-r1.r*.json"))), before + 1)
+        sheet = max((self.d / "work").glob("ch01-r1.E.6*.pair.md"), key=lambda p: p.stat().st_mtime).read_text(encoding="utf-8")
+        self.assertIn("和译文相同，这次没改", sheet)
 
     def test_says_when_last_checked_draft_has_no_snapshot(self):
         self.ready(lambda z: z)
@@ -823,6 +864,108 @@ class Regression(Base):
         self.assertEqual((again["检出率"]["全部"]["hit"], again["误报"]["审校"]), (3, 1))
         # 机械检查：改了年份和丢了 may 会报警，译反的那句不会
         self.assertEqual({x["sid"]: x["check"] for x in got["植入明细"]}, {"s1": True, "s2": True, "s3": False})
+
+
+class Annotate(Base):
+    """首现括注和译者注。"""
+    def terms(self, **gloss):
+        g = self.read("glossary.json")
+        for t in g["terms"]:
+            t["gloss_at_first"] = gloss.get(t["en"].split()[0], "不要")
+        self.write("glossary.json", g)
+
+    def notes(self, *rows):
+        (self.d / "annotations.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+    def zh(self, i):
+        return next(b["zh"] for b in self.read("translations/ch01-r1.json")["blocks"] if b["id"] == i)
+
+    def test_blank_gloss_is_undecided(self):
+        r = run("book.py", "terms", self.d, "--gloss")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("ledger", r.stdout)
+        self.assertNotIn("legibility", r.stdout)
+        self.assertIn("没定要不要", run("book.py", "terms", self.d).stderr)
+        self.terms()
+        self.assertEqual(run("book.py", "terms", self.d, "--gloss").returncode, 0)
+        r = run("book.py", "terms", self.d)
+        self.assertNotIn("没定要不要", r.stderr)
+        self.assertNotIn("括注“不要”", r.stdout)
+
+    def test_gloss_goes_to_first_use_and_can_be_rerun(self):
+        self.terms(Edwin="（Edwin Tarrant）")
+        self.set_zh("ch01-b0004", "埃德温·塔兰特（Edwin Tarrant）的账册。")
+        self.assertEqual(run("annotate.py", self.d, "--write").returncode, 2)
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        before = self.zh("ch01-b0002")
+        run("annotate.py", self.d)
+        self.assertEqual(self.zh("ch01-b0002"), before)
+        self.assertEqual(run("annotate.py", self.d, "--write").returncode, 0)
+        self.assertIn("埃德温·塔兰特（Edwin Tarrant），", self.zh("ch01-b0002"))
+        self.assertEqual(self.zh("ch01-b0004"), "埃德温·塔兰特的账册。")
+        self.assertIn("改了 0 块", run("annotate.py", self.d, "--write").stderr)
+        self.assertNotIn("← 应只在首现处", run("book.py", "terms", self.d, "--term", "Edwin Tarrant").stdout)
+
+    def test_part_of_a_title_or_longer_name_is_not_first_use(self):
+        self.terms(ledger="（ledger）")
+        self.set_zh("ch01-b0002", "他读过《论账册》。")
+        self.set_zh("ch01-b0003", "账册到处都是。")
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        run("annotate.py", self.d, "--write")
+        self.assertEqual(self.zh("ch01-b0002"), "他读过《论账册》。")
+        self.assertEqual(self.zh("ch01-b0003"), "账册（ledger）到处都是。")
+
+    def test_notes(self):
+        self.terms(Edwin="（Edwin Tarrant）")
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        self.notes({"id": "ch01-b0002", "after": "只有一场感冒。", "note": "英语里“抓住”和“得病”是同一个词（catch）"},
+                   {"id": "ch01-b0001", "after": "小镇", "insert": "（约3公里）"})
+        run("annotate.py", self.d, "--write")
+        self.assertTrue(self.zh("ch01-b0002").endswith("只有一场感冒（译者注：英语里“抓住”和“得病”是同一个词（catch））。"))
+        self.assertTrue(self.zh("ch01-b0001").endswith("小镇（约3公里）"))
+        self.assertIn("改了 0 块", run("annotate.py", self.d, "--write").stderr)
+
+    def test_bad_notes_write_nothing(self):
+        self.terms(Edwin="（Edwin Tarrant）")
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        before = self.zh("ch01-b0002")
+        for row, why in (({"after": "译文里没有这句", "note": "……"}, "出现 0 次"), ({"after": "，", "note": "……"}, "正好一次"),
+                         ({"after": "埃德温·塔兰特", "note": "镇上的文书"}, "合成一条")):
+            self.notes({"id": "ch01-b0002", **row})
+            r = run("annotate.py", self.d, "--write")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(why, r.stdout)
+            self.assertEqual(self.zh("ch01-b0002"), before)
+
+    def test_length_ignores_annotations(self):
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        old = [x for x in run("book.py", "check", self.d, "--unit", "ch01-r1").stdout.split("\n") if "长度" in x or "分号" in x]
+        self.set_zh("ch01-b0003", self.zh("ch01-b0003") + "（译者注：" + "这是一条很长很长的说明；" * 20 + "）")
+        new = [x for x in run("book.py", "check", self.d, "--unit", "ch01-r1").stdout.split("\n") if "长度" in x or "分号" in x]
+        self.assertEqual(old, new)
+
+
+class FinalSplit(Base):
+    def test_parts_carry_their_own_hashes(self):
+        self.write("translations/ch02-r1.json", {"unit": "ch02-r1", "blocks": [
+            {"id": b["id"], "zh": f"第{n}块"} for n, b in enumerate(self.read("source/sections/ch02.json"))]})
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1", "ch02-r1")
+        self.set_zh("ch01-b0002", "这一块在统稿的时候从头到尾重新写过一遍。")
+        self.set_zh("ch02-b0002", "另一章的这一块也在统稿时整个重新写过了。", unit="ch02-r1")
+        code = "import sys; sys.path.insert(0, %r); import prompt; prompt.FINAL = 1; prompt.main()" % str(SKILL / "scripts")
+        r = subprocess.run([sys.executable, "-B", "-c", code, str(self.d), "--card", "E.6c", "--unit", "ch01-r1", "ch02-r1"], capture_output=True, text=True)
+        files = r.stdout.split()
+        self.assertEqual(len(files), 2, r.stderr)
+        for n, (f, unit, other) in enumerate(zip(files, ("ch01", "ch02"), ("ch02", "ch01")), 1):
+            text = Path(f).read_text(encoding="utf-8")
+            self.assertIn(f"final.spotcheck.{n}.json", text)
+            self.assertIn(f'"{unit}-r1": "', text)
+            self.assertNotIn(f"{other}-", text)
+        one = run("prompt.py", self.d, "--card", "E.6c", "--unit", "ch01-r1", "ch02-r1").stdout.split()
+        self.assertEqual(len(one), 1)
+
+    def test_other_cards_take_one_unit(self):
+        self.assertEqual(run("prompt.py", self.d, "--card", "E.2", "--unit", "ch01-r1", "ch02-r1").returncode, 2)
 
 
 if __name__ == "__main__":

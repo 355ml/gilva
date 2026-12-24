@@ -47,7 +47,7 @@
   reviews/<chapter>.coldread.json      冷读记录
   reviews/<unit>.marks.json            冷读标记的回查结论
   reviews/final.spotcheck.<n>.json     第 n 次统稿改动抽查
-  reviews/terms.<n>.json               第 n 组译名查证：每条 en、zh（定下的译名）、verdict（维持、改名、不收、交用户定）、source、reason
+  reviews/terms.<n>.json               第 n 组译名查证：每条 en、zh（定下的译名）、verdict（维持、改名、不收、交用户定）、gloss（首现括注，不括注的写“不要”）、source、reason
   reviews/final.consistency.<n>.json   第 n 份全书一致性，写法同审校记录，意见编号用 N
   reviews/final.readthrough.<n>.json   第 n 份全书连读，写法同冷读记录，标记编号写成 `<块编号>-T<n>-<序号>`
   work/                                导出的稿子和提示词，随时可重新生成
@@ -55,6 +55,7 @@
   decisions.md                         用户的决定
   rulings.md                           你的裁定。每条以顶格的“- ”开头；只管某一章的，冒号前写明章号；管全书的写“全书”
   issues.md                            问题记录（原书错误、待查专名、外部反馈判定等）
+  annotations.jsonl                    统稿时要加的译者注，由 annotate.py 插进译文
   waivers.jsonl                        机械检查豁免
   check_config.json                    机械检查的本书设置（长度基线、限定语词表、备注字样）
   editor_responses.jsonl               编辑意见处理
@@ -100,7 +101,7 @@
 {"en": "…", "zh": "…", "domain": "统计学", "banned": ["旧译法或禁用译法"], "context_rule": "本学科语境用此译法；日常义按字面译", "core": true, "status": "已定", "source": "实际查到的网址或资料名", "first_occurrence": "ch03-b0012", "gloss_at_first": "（原文）"}
 ```
 
-`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑；后两种送审前要定稿。单元的术语候选用同样的格式，统筹判定不进术语表的，`status` 改成“不收”，加 `reason`。`gloss_at_first` 是首次出现处要加的括注，术语定稿时照守则的括注标准填；不需要括注的写空字符串，不要省略这个字段，不然分不清是不用括注还是忘了定。
+`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑；后两种送审前要定稿。单元的术语候选用同样的格式，统筹判定不进术语表的，`status` 改成“不收”，加 `reason`。`gloss_at_first` 是首次出现处要加的括注，术语定稿时照守则的括注标准填；要连说明一起给的，写成“（译者注：原文，说明）”。不括注的写“不要”；空着或不写都算还没定，`terms --gloss` 会列出来。
 
 审校记录（每块一条）：
 
@@ -156,6 +157,13 @@
 
 ```json
 {"id": "ch03-b0012", "check": "数字", "snippet": "1980", "verdict": "合理", "reason": "写成“二十世纪八十年代”", "date": "2026-01-01", "zh_hash": "…"}
+```
+
+译者注清单（`annotations.jsonl`，每行一条；`after` 在这一块译文里只能出现一次，`note` 和 `insert` 写一个）：
+
+```json
+{"id": "ch03-b0012", "after": "译文里的一小段", "note": "说明，不写“译者注”三个字"}
+{"id": "ch03-b0020", "after": "二十英里", "insert": "（约32公里）"}
 ```
 
 检查设置（各项都可省略，省略即用默认值）：

@@ -142,13 +142,17 @@ def main():
     use = [i for i in ids if bk.src[i]["type"] not in skip]
     zh = {i: b.get("zh", "") for u in bk.units for i, b in bk.trans(u)[0].items()}
 
+    def cells(i, s):
+        """表格块用“ | ”分单元格，排成真正的表格后就没有这个符号了。"""
+        return s if md or bk.src[i]["type"] != "table" else s.replace(" | ", " ")
+
     def plain(i):
-        s = bk.src[i]["text"]
+        s = cells(i, bk.src[i]["text"])
         return s if md else "\n".join(x for x in s.split("\n") if not x.startswith("```"))
 
-    want = {"中文": {i: zh.get(i, "") if bk.src[i]["type"] in B.TRANSLATE else plain(i) for i in use}}
+    want = {"中文": {i: cells(i, zh.get(i, "")) if bk.src[i]["type"] in B.TRANSLATE else plain(i) for i in use}}
     if a.pair:
-        want["原文"] = {i: bk.src[i]["text"] for i in use if bk.src[i]["type"] in B.TRANSLATE}
+        want["原文"] = {i: cells(i, bk.src[i]["text"]) for i in use if bk.src[i]["type"] in B.TRANSLATE}
     bad, covered = 0, []
     for lang, texts in want.items():
         # 原注常集中排在章末或书末，单独按自己的次序查

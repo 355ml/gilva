@@ -14,6 +14,7 @@
   export    --unit U... --as zh|pair [--since N] [--ids ID...]   导出给审校、抽查、冷读的稿子，不带译者备注
   terms     [--term EN]  每个术语在哪些块没用定译，以及首现块和括注出现处
   terms     --pending [--unit U]   还没定稿的译名和还没处理的候选；审校、统稿前要清零（有则退出码 1）
+  terms     --gloss [--unit U]     还没定要不要首现括注的词条；统稿前要清零（有则退出码 1）
   score     [--unit U]   各单元的罚分（P1 记 25、P2 记 5、P3 记 1，每千英文词），用来比较单元、选漏查复核的对象
 
 记录文件的字段和取值不合 formats.md 时，报出文件、条目和可用值，不往下算。
@@ -57,10 +58,20 @@ MAX_ALARMS = 80
 MINOR_BLOCKS, MINOR_CHARS = 3, 10
 # 这些字词的个数一变，否定、因果、程度或范围就可能跟着变，不算小改动
 GUARD = ["不", "没", "无", "未", "非", "否", "别", "勿", "因", "所以", "导致", "造成", "使", "由于", "从而", "如果", "即使", "虽", "但", "却",
-         "只", "仅", "都", "全", "所有", "最", "更", "必", "应", "须", "必须", "才", "已", "曾", "将", "会", "能", "被"]
+         "只", "仅", "都", "全", "所有", "最", "更", "必", "应", "须", "必须", "才", "已", "曾", "将", "会", "能", "被", "多半"]
+COUNTER = "个支只位名种件条张场座项份篇句幅群批段"
+# 上面的单字落在这些词里时没有否定、因果、程度的意思，数字也不是在计数，比之前先去掉。只收没有歧义的
+# “并非常见”“促使用户”不是固定词，用前面的字排除
+FIXED = re.compile("(?<![并绝决若除莫])非常|特别|别人|别的|别处|个别|分别|类别|级别|性别|识别|告别|辨别|大使|天使|(?<![促致迫驱])使用|使者|反应|适应|供应|响应|"
+                   "能力|能源|能量|功能|性能|社会|机会|协会|大会|会议|委员会|都市|首都|将军|将领|天才|刚才|才华|人才|原因|基因|"
+                   "一边|一起|一样|一直|一同|一路|一下|一再|统一|一致|一小群|一大群|一小批|一大批|"
+                   # “一支球队”的“一”多半只是冠词；前面有“第”“只”“仅”“唯”或别的数词的照算
+                   "(?<![第只仅唯十百千万零两])(?<!只有)(?<!仅有)(?<!唯有)一[" + COUNTER + "]")
 NAMES = "步骤1 译名待定稿"
 STALE = "步骤5 抽查后译文又改过"
 SPOT_LEFT = "步骤5 抽查意见待处理"
+# gloss_at_first 写这个表示定过了、不括注；空着或缺这个字段都算还没定
+NO_GLOSS = "不要"
 WORK_NOTES = ["待核对", "底本", "待查", "待替换为现成译本", "原图跨页"]
 
 
@@ -213,7 +224,11 @@ class Book:
                 best = rows_, why
         if best and best[1] and lost:
             best[1].append("有一次通过的抽查，查的那一稿没存快照，这里比的是更早的一稿，改动会显得偏多")
-        return best or ([], ["找不到上次抽查那一稿的快照，或抽查没有通过"])
+        if best:
+            return best
+        if lost:
+            return [], ["上次抽查那一稿没存快照，比不了。把抽查后的改动退回去，译文和抽查记录的哈希对得上时 snapshot，再改一遍；或者直接再抽查"]
+        return [], ["还没有通过的抽查"]
 
     def not_minor(self, a, b, fs, resp):
         if any(f["severity"] != "P3" for f in fs):
@@ -228,12 +243,18 @@ class Book:
         if n > MINOR_CHARS:
             yield f"改了 {n} 个字，超过 {MINOR_CHARS} 个"
         guard = GUARD + [w for ws in self.cfg.get("limiters", LIMITERS).values() for w in ws if len(w) > 1]
-        moved = [w for w in dict.fromkeys(guard) if a.count(w) != b.count(w)]
+        x, y = (FIXED.sub("〇", s.replace("已经", "已").replace("多半", "多")) for s in (a, b))
+        # 单字在去掉固定词以后比，多字的词照原文比
+        moved = [w for w in dict.fromkeys(guard) if (x.count(w) != y.count(w) if len(w) == 1 else a.count(w) != b.count(w))]
         if moved:
             yield f"动了表示否定、因果、程度或把握的字词：{'、'.join(moved)}"
         # 数词逐个比；阿拉伯数字整个比
-        if any(re.findall(x, a) != re.findall(x, b) for x in (r"\d+(?:[.,，]\d+)*", r"[一二两三四五六七八九十百千万亿半]")):
+        if any(re.findall(p, x) != re.findall(p, y) for p in (r"\d+(?:[.,，]\d+)*", r"[一二两三四五六七八九十百千万亿半]")):
             yield "动了数字"
+        # “一支”去掉了不比，但“一支”换成“几支”“每支”要拦
+        elif any((a.count("一" + c) - b.count("一" + c)) * (len(re.findall(f"(?<!少)[几数多每各]{c}", a)) - len(re.findall(f"(?<!少)[几数多每各]{c}", b))) < 0
+                 for c in COUNTER):
+            yield "“一”和“几”“多”“每”之类互换"
         # 断句一变，“因为”“如果”管到哪里也会变
         if re.findall("[。；！？：]", a) != re.findall("[。；！？：]", b):
             yield "动了句号、分号、冒号等断句的标点"
@@ -402,9 +423,62 @@ class Book:
             die(f"{path.name} 的 passed 应是 true 或 false")
         return s
 
+    def gloss(self, t):
+        """这个词条首现处要加的括注；不要括注或还没定的返回空串。"""
+        g = (t.get("gloss_at_first") or "").strip()
+        return "" if g == NO_GLOSS else g
+
+    def undecided(self, ids=None):
+        """要不要首现括注还没定的词条；给了 ids，只看原文在这些块里出现的。"""
+        out = [t for t in self.terms if not (t.get("gloss_at_first") or "").strip()]
+        if ids is None:
+            return out
+        text = "\n".join(self.src[i].get("text", "") for i in ids).lower()
+        return [t for t in out if (en := t["en"].lower()) in text and re.search(rf"(?<!\w){re.escape(en)}(?!\w)", text)]
+
+    def order(self):
+        """全书阅读顺序里要译的块。"""
+        return list(dict.fromkeys(i for _, us in self.chapters for u in us for i in self.units[u] if self.src[i]["type"] in TRANSLATE))
+
+    def places(self, zh, text):
+        """译名在一段译文里单独出现的位置。落在更长的译名里、或只是书名一部分的不算。"""
+        if zh not in text:
+            return []
+        longer = [t["zh"] for t in self.terms if zh in t["zh"] and t["zh"] != zh and t["zh"] in text]
+        spans = [m.span() for z in longer for m in re.finditer(re.escape(z), text)]
+        if "《" not in zh:
+            spans += [m.span() for m in re.finditer("《[^《》]*》", text) if m[0] != f"《{zh}》"]
+        return [m.start() for m in re.finditer(re.escape(zh), text) if not any(a <= m.start() and m.end() <= b for a, b in spans)]
+
+    def first_use(self, t, zh, order):
+        """译名在正文里第一次单独出现的 (块编号, 位置)；原注不算。zh 是 {块编号: 译文}。"""
+        for i in order:
+            if self.src[i]["type"] != "note" and (at := self.places(t["zh"], zh.get(i, ""))):
+                return i, at[0]
+        return None, None
+
     def pending(self):
         """术语表里还没定稿的词条。"""
         return [t for t in self.terms if t.get("status") in ("待定", "存疑")]
+
+    def candidates(self, unit):
+        """译者交了、统筹还没处理的术语候选：不在术语表里，也没标“不收”。"""
+        path = self.root / "notes" / f"{unit}.term_candidates.jsonl"
+        known, out = {t["en"].lower() for t in self.terms}, []
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines() if path.exists() else [], 1):
+            if not line.strip():
+                continue
+            try:
+                c = json.loads(line)
+                en = c["en"]
+            except (ValueError, KeyError, TypeError):
+                die(f"{path.name} 第 {n} 行不是合格的术语条目，格式见 formats.md")
+            if c.get("status") == "不收":
+                if not c.get("reason"):
+                    die(f"{path.name} 第 {n} 行（{en}）标了“不收”，但没写 reason")
+            elif en.lower() not in known:
+                out.append(c)
+        return out
 
     def unsettled(self, unit):
         """本单元还没定稿的译名：原文里出现的待定、存疑词条，加上译者交了、统筹还没处理的候选。"""
@@ -418,21 +492,7 @@ class Book:
             # 先查子串再用正则：待定的词条上千时，逐条跑正则太慢
             if t.get("first_occurrence") in ids or (en in text and re.search(rf"(?<!\w){re.escape(en)}", text)):
                 out.append(f"译名{t['status']}：{t['en']} → {t['zh']}")
-        path = self.root / "notes" / f"{unit}.term_candidates.jsonl"
-        known = {t["en"].lower() for t in self.terms}
-        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines() if path.exists() else [], 1):
-            if not line.strip():
-                continue
-            try:
-                c = json.loads(line)
-                en = c["en"]
-            except (ValueError, KeyError, TypeError):
-                die(f"{path.name} 第 {n} 行不是合格的术语条目，格式见 formats.md")
-            if c.get("status") == "不收":
-                if not c.get("reason"):
-                    die(f"{path.name} 第 {n} 行（{en}）标了“不收”，但没写 reason")
-            elif en.lower() not in known:
-                out.append(f"候选还没处理：{en} → {c.get('zh', '')}")
+        out += [f"候选还没处理：{c['en']} → {c.get('zh', '')}" for c in self.candidates(unit)]
         return out
 
     def final_spot(self, unit):
@@ -609,8 +669,18 @@ def words(en):
     return len(re.findall(r"[A-Za-z][A-Za-z'’-]*", prose(en)))
 
 
+# 译者注，里面可以再套一层括号；括号里只有外文的括注，如“（John Polkinghorne）”
+REMARK = re.compile(r"（译者注：[^（）]*(?:（[^（）]*）[^（）]*)*）")
+FOREIGN = re.compile(r"（[^（）\u4e00-\u9fff]*[A-Za-z][^（）\u4e00-\u9fff]*）")
+
+
+def bare(zh):
+    """去掉译者注和外文括注。这些是译者加的，不该算进译文长短。"""
+    return FOREIGN.sub("", REMARK.sub("", zh))
+
+
 def ratio(en, zh):
-    return len(re.findall(r"[一-鿿]", prose(zh))) / words(en)
+    return len(re.findall(r"[一-鿿]", prose(bare(zh)))) / words(en)
 
 
 def notes_in(b, text):
@@ -707,7 +777,7 @@ def cmd_check(book, a):
     for ch, names in book.chapters:
         if set(names) <= set(units):
             en = sum(book.src[i]["text"].count(";") for u in names for i in book.need(u))
-            zh = sum(b.get("zh", "").count("；") for u in names for b in book.trans(u)[0].values())
+            zh = sum(REMARK.sub("", b.get("zh", "")).count("；") for u in names for b in book.trans(u)[0].values())
             if zh > en:
                 show("分号", chapter=ch, snippet=f"中文 {zh} 个，原文 {en} 个")
     if not a.unit:
@@ -790,7 +860,7 @@ def cmd_baseline(book, a):
             b = tr.get(i, {})
             if words(book.src[i]["text"]) >= 40 and b.get("zh") and not b.get("keep_original"):
                 en += words(book.src[i]["text"])
-                zh += len(re.findall(r"[一-鿿]", prose(b["zh"])))
+                zh += len(re.findall(r"[一-鿿]", prose(bare(b["zh"]))))
     if not en:
         die("这些单元里没有 40 个英文词以上的已译段落，算不出基线")
     print(f"{zh / en:.2f}")
@@ -802,12 +872,9 @@ def tell_hashes(book, units):
     print(f"译文哈希，照抄进抽查记录的 hashes：{h}", file=sys.stderr)
 
 
-# 括号里只有外文，如“（John Polkinghorne）”
-FOREIGN = re.compile(r"（[^（）\u4e00-\u9fff]*[A-Za-z][^（）\u4e00-\u9fff]*）")
-
-
-def sample_final(book, a):
-    changed, big, units = [], set(), book.pick(a.unit)
+def final_changes(book, units, seed=None):
+    """统稿改动 (改过的块, 其中动了措辞的, 要抽查的块)，按全书次序。"""
+    changed, big = [], set()
     for u in units:
         snaps = book.snapshots(u)
         if not snaps:
@@ -822,11 +889,14 @@ def sample_final(book, a):
                     big.add(i)
     small = [i for i in changed if i not in big]
     n = min(len(small), max(10, math.ceil(len(small) * 0.05)))
-    picked = big | set(random.Random(a.seed).sample(small, n))
-    print(*(i for i in changed if i in picked), sep="\n")
+    picked = big | set(random.Random(seed).sample(small, n))
     print(f"统稿改过 {len(changed)} 块：动了措辞的 {len(big)} 块全看，只加外文括注或改动很小的 {len(small)} 块抽 {n} 块", file=sys.stderr)
-    if len(picked) > 100 and len(units) > 1:
-        print("块数太多，一个子代理看不细：用 --unit 逐个单元分开派", file=sys.stderr)
+    return changed, big, [i for i in changed if i in picked]
+
+
+def sample_final(book, a):
+    units = book.pick(a.unit)
+    print(*final_changes(book, units, a.seed)[2], sep="\n")
     tell_hashes(book, units)
     return 0
 
@@ -915,7 +985,12 @@ def cmd_export(book, a):
         tr, before = book.trans(u)[0], book.snapshot(u, a.since) if a.since is not None else None
         for i in book.units[u]:
             b = book.src[i]
-            if b["type"] in ("anchor", "image", "decoration") or (a.ids and i not in a.ids):
+            if a.ids and i not in a.ids:
+                continue
+            if b["type"] in ("anchor", "image", "decoration"):
+                # 给只看中文的人一个记号，免得以为块编号跳了是漏了一段
+                if a.as_ == "zh" and b["type"] != "anchor":
+                    print(f"（此处有{'图' if b['type'] == 'image' else '分隔符'}）\n")
                 continue
             pre, todo = b.get("prefix", ""), b["type"] in TRANSLATE
             zh = tr.get(i, {}).get("zh", "") if todo else b["text"]
@@ -924,7 +999,7 @@ def cmd_export(book, a):
             elif not todo:
                 print(f"[{i}] {b['type']}，不译\n{b['text']}\n")
             else:
-                old = f"修订前：{before.get(i, '')}\n" if before is not None else ""
+                old = "" if before is None else "修订前：和译文相同，这次没改\n" if before.get(i, "") == zh else f"修订前：{before.get(i, '')}\n"
                 print(f"[{i}] {b['type']}\n原文：{b['text']}\n{old}译文：{zh}\n")
     return 0
 
@@ -938,11 +1013,17 @@ def cmd_terms(book, a):
         print(*rows, sep="\n") if rows else None
         print(f"没定稿的译名 {len(rows)} 条", file=sys.stderr)
         return 1 if rows else 0
-    blank = [t["en"] for t in book.terms if "gloss_at_first" not in t]
-    if blank and not a.term:
-        print(f"{len(blank)} 条没写 gloss_at_first，看不出要不要括注：{'、'.join(blank[:5])}{' …' if len(blank) > 5 else ''}", file=sys.stderr)
-    order = [i for _, us in book.chapters for u in us for i in book.units[u] if book.src[i]["type"] in TRANSLATE]
+    if a.gloss:
+        # 只列没定的，好逐条填；给了单元号，只列原文在这些单元里出现的
+        todo = book.undecided([i for u in book.pick(a.unit) for i in book.need(u)] if a.unit else None)
+        print(*(f"{t['en']} → {t['zh']}（{t.get('domain', '')}）" for t in todo), sep="\n") if todo else None
+        print(f"没定要不要首现括注的词条 {len(todo)} 条：照守则的标准，要的写括注，不要的写“{NO_GLOSS}”", file=sys.stderr)
+        return 1 if todo else 0
+    if not a.term and (blank := book.undecided()):
+        print(f"{len(blank)} 条没定要不要首现括注（空着不算“不要”），用 terms --gloss 列出", file=sys.stderr)
+    order = book.order()
     zh = {i: b for u in book.units for i, b in book.trans(u)[0].items()}
+    text = {i: b.get("zh", "") for i, b in zh.items()}
     n = 0
     for t in book.terms:
         if a.term and t["en"].lower() != a.term.lower():
@@ -955,15 +1036,15 @@ def cmd_terms(book, a):
         if miss:
             n += 1
             print(f"  没用定译：{', '.join(miss)}")
-        if t.get("gloss_at_first"):
-            first = next((i for i in order if book.src[i]["type"] != "note" and t["zh"] in zh.get(i, {}).get("zh", "")), None)
-            at = [i for i in order if t["zh"] + t["gloss_at_first"] in zh.get(i, {}).get("zh", "")]
+        if g := book.gloss(t):
+            first, _ = book.first_use(t, text, order)
+            at = [i for i in order for _ in range(text.get(i, "").count(t["zh"] + g))]
             if first is None:
                 print("  译文里还没出现，暂不查括注")
                 continue
             ok = at == [first]
             n += not ok
-            print(f"  首现 {first}；括注“{t['gloss_at_first']}”出现在 {at or '无'}{'' if ok else ' ← 应只在首现处'}")
+            print(f"  首现 {first}；括注“{g}”出现在 {at or '无'}{'' if ok else ' ← 应只在首现处'}")
     return 1 if n else 0
 
 
@@ -1021,6 +1102,7 @@ def main():
     p.add_argument("--seed", type=int)
     p.add_argument("--term")
     p.add_argument("--pending", action="store_true")
+    p.add_argument("--gloss", action="store_true", help="terms：列出还没定要不要首现括注的词条")
     p.add_argument("--reason", help="minor：你对照原文核过的结论，写了才登记")
     a = p.parse_args()
     if a.command in ("rewaive", "baseline", "sample", "minor", "snapshot", "export") and not a.unit and a.kind != "final":
