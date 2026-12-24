@@ -49,7 +49,7 @@
   reviews/final.spotcheck.<n>.json     第 n 次统稿改动抽查
   reviews/terms.<n>.json               第 n 组译名查证：每条 en、zh（定下的译名）、verdict（维持、改名、不收、交用户定）、gloss（首现括注，不括注的写“不要”）、source、reason
   reviews/final.consistency.<n>.json   第 n 份全书一致性，写法同审校记录，意见编号用 N
-  reviews/final.readthrough.<n>.json   第 n 份全书连读，写法同冷读记录，标记编号写成 `<块编号>-T<n>-<序号>`
+  reviews/final.readthrough.<n>.json   第 n 份全书连读，写法同冷读记录，标记编号写成 `<块编号>-T<n>-<序号>`；回查结论直接写在这个文件里，不写进 marks.json
   work/                                导出的稿子和提示词，随时可重新生成
   glossary.json                        术语表（含版本号）
   decisions.md                         用户的决定
@@ -72,6 +72,8 @@
 ```json
 {"id": "ch03-b0012", "section": "ch03", "type": "paragraph", "page": "57", "html": "<p>…</p>", "text": "…"}
 ```
+
+表格块一行写一行，各栏用“ | ”隔开，空格子也留着位置（`甲 |  | 丙`）；生成成品时按竖线拆，不能把空格子丢掉。原书公式是图片的，`text` 里写占位记号 `⟦编号⟧`，译文照抄，生成成品时换成图片。
 
 块编号格式：`ch03-b0012`（第三章正文第 12 块）、`ch03-notes-n0001`（第三章原注第 1 条）。`page` 只在保留页码时填写。
 

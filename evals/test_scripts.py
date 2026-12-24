@@ -968,5 +968,224 @@ class FinalSplit(Base):
         self.assertEqual(run("prompt.py", self.d, "--card", "E.2", "--unit", "ch01-r1", "ch02-r1").returncode, 2)
 
 
+class ManyChapters(Base):
+    """一个单元装两章。"""
+    def setUp(self):
+        super().setUp()
+        st = self.read("structure.json")
+        st["chapters"][1]["sections"][0]["unit"] = "ch01-r1"
+        self.write("structure.json", st)
+        t = self.read("translations/ch01-r1.json")
+        t["blocks"] += [{"id": b["id"], "zh": f"第二章第{n}块的译文。"} for n, b in enumerate(self.read("source/sections/ch02.json"))]
+        self.write("translations/ch01-r1.json", t)
+
+    def test_coldread_takes_one_chapter(self):
+        r = run("prompt.py", self.d, "--card", "E.7", "--chapter", "ch02")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        sheet = (self.d / "work/ch02.zh.md").read_text(encoding="utf-8")
+        self.assertIn("[ch02-b0001]", sheet)
+        self.assertNotIn("[ch01-", sheet)
+
+    def test_marks_of_the_other_chapter(self):
+        for ch in ("ch01", "ch02"):
+            i = f"{ch}-b0002"
+            self.write(f"reviews/{ch}.coldread.json", {"marks": [{"mid": f"{i}-R-1", "id": i, "zh_quote": "", "type": "读着绊", "note": ""}],
+                                                      "summaries": [{"section": "1", "reader_summary": "……"}]})
+        self.write("reviews/ch01-r1.marks.json", [{"mid": f"{c}-b0002-R-1", "resolution": "冷读误读"} for c in ("ch01", "ch02")])
+        self.assertNotIn("却有回查结论", self.status().stderr)
+        self.write("reviews/ch01-r1.marks.json", [{"mid": "ch01-b0009-R-1", "resolution": "冷读误读"}])
+        self.assertIn("却有回查结论", self.status().stderr)
+
+
+class FourthBook(Base):
+    """第四本书记下的问题。"""
+    terms, notes, zh = Annotate.terms, Annotate.notes, Annotate.zh
+
+    def src(self, i, **more):
+        f = f"source/sections/{i[:4]}.json"
+        data = self.read(f)
+        next(b for b in data if b["id"] == i).update(more)
+        self.write(f, data)
+
+    def add(self, *terms):
+        g = self.read("glossary.json")
+        g["terms"] += [{"banned": [], "core": False, "status": "已定", "source": "……", "gloss_at_first": "不要", **t} for t in terms]
+        self.write("glossary.json", g)
+
+    def annotate(self):
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        r = run("annotate.py", self.d, "--write")
+        self.assertIn("改了 0 块", run("annotate.py", self.d, "--write").stderr + ("改了 0 块" if r.returncode else ""))
+        return r
+
+    def test_gloss_skips_heading_and_brackets(self):
+        self.terms(ledger="（ledger）")
+        self.set_zh("ch01-b0001", "账册小镇")
+        self.set_zh("ch01-b0002", "他们数面包（记在账册里）。账册很厚。")
+        self.annotate()
+        self.assertEqual(self.zh("ch01-b0001"), "账册小镇")
+        self.assertEqual(self.zh("ch01-b0002"), "他们数面包（记在账册里）。账册（ledger）很厚。")
+
+    def test_gloss_goes_outside_quotes(self):
+        self.terms(ledger="（ledger）")
+        self.set_zh("ch01-b0002", "所谓“账册”不过如此。")
+        self.annotate()
+        self.assertEqual(self.zh("ch01-b0002"), "所谓“账册”（ledger）不过如此。")
+        self.assertNotIn("← 应只在首现处", run("book.py", "terms", self.d, "--term", "ledger").stdout)
+
+    def test_shared_translation_follows_the_english(self):
+        self.terms()
+        self.add({"en": "clerk", "zh": "书记", "gloss_at_first": "（clerk）"}, {"en": "scribe", "zh": "书记"})
+        self.src("ch01-b0002", text="The scribe counted.")
+        self.set_zh("ch01-b0002", "书记在数。")
+        self.set_zh("ch01-b0003", "书记承认了。")
+        self.annotate()
+        self.assertEqual(self.zh("ch01-b0002"), "书记在数。")
+        self.assertEqual(self.zh("ch01-b0003"), "书记（clerk）承认了。")
+
+    def test_same_note_twice_is_refused(self):
+        self.terms(Edwin="（译者注：Edwin Tarrant，镇上的文书）")
+        self.notes({"id": "ch01-b0002", "after": "只有一场感冒", "note": "Edwin Tarrant是文书"})
+        self.assertIn("会插两遍", self.annotate().stdout)
+
+    def test_waiver_survives_annotation(self):
+        self.src("ch01-b0002", text="In 1871 and 1999 the council began to count.")
+        one = lambda: [json.loads(x) for x in run("book.py", "check", self.d, "--unit", "ch01-r1").stdout.splitlines() if "1999" in x]
+        a = one()[0]
+        (self.d / "waivers.jsonl").write_text(json.dumps({k: a[k] for k in ("id", "check", "snippet", "zh_hash")} | {"reason": "合并了"}, ensure_ascii=False) + "\n", encoding="utf-8")
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        old = self.zh("ch01-b0002")
+        self.set_zh("ch01-b0002", old.replace("塔兰特", "塔兰特（Edwin Tarrant）") + "（译者注：说明）")
+        self.assertEqual(one(), [])
+        self.set_zh("ch01-b0002", old.replace("不老实", "不诚实"))
+        self.assertTrue(one()[0]["stale"])
+        self.assertIn("批豁免以后改了", run("book.py", "rewaive", self.d, "--unit", "ch01-r1").stdout)
+
+    def test_moving_a_note_is_a_small_edit(self):
+        sys.path.insert(0, str(SKILL / "scripts"))
+        import book
+        b, n = book.Book(self.d), "（译者注：古代以色列每五十年一次的圣年，要释放奴隶）"
+        self.assertEqual(list(b.not_small(f"在禧年免除债务{n}。", f"在禧年{n}免除债务。")), [])
+        self.assertTrue(list(b.not_small(f"在禧年{n}免除债务。", f"在禧年{n.replace('要释放奴隶', '不释放奴隶')}免除债务。")))
+
+    def test_short_words_match_whole(self):
+        sys.path.insert(0, str(SKILL / "scripts"))
+        import book
+        self.assertEqual(book.english("art", "The article on arts."), [15])
+        self.assertEqual(book.english("Universa", "a universal claim"), [])
+        self.assertEqual(book.english("agent", "The principal-agent problem", ["principal-agent problem"]), [])
+        self.assertTrue(book.english("heuristic", "heuristically"))
+
+    def test_italics_and_temp_dir_in_prompt(self):
+        self.src("ch01-b0004", html="<p>A ledger is a form of <i>attention</i>.</p>")
+        out = run("prompt.py", self.d, "--card", "E.2", "--unit", "ch01-r1").stdout.strip()
+        self.assertIn("work/tmp/ch01-r1.E.2", Path(out).read_text(encoding="utf-8"))
+        self.assertTrue((self.d / "work/tmp/ch01-r1.E.2").is_dir())
+        self.assertIn("原文斜体：attention", (self.d / "work/ch01-r1.pair.md").read_text(encoding="utf-8"))
+
+    def test_middle_chapter_is_not_the_beginning(self):
+        self.write("structure.json", {"chapters": self.read("structure.json")["chapters"][1:]})
+        text = lambda *a: Path(run("prompt.py", self.d, "--card", "E.7", "--chapter", "ch02", *a).stdout.strip()).read_text(encoding="utf-8")
+        self.assertIn("不是全书的开头", text())
+        self.assertIn("统筹补充：前一章讲面包", text("--about", "前一章讲面包"))
+
+    def test_half_written_json(self):
+        (self.d / "reviews/ch01-r1.A.json").write_text("[{", encoding="utf-8")
+        self.assertIn("还没写完", self.status().stderr)
+
+
+class Tables(Readback):
+
+    def table(self, rows):
+        return "<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
+
+    def test_empty_cell_must_stay(self):
+        data = self.read("source/sections/ch02.json")
+        data[2] = {**data[2], "type": "table", "text": "Rule | Silver | Golden\nNote |  | Do unto others"}
+        self.write("source/sections/ch02.json", data)
+        t = self.read("translations/ch02-r1.json")
+        t["blocks"][2]["zh"] = "规则 | 白银法则 | 黄金法则\n说明 |  | 你们愿意人怎样待你们"
+        self.write("translations/ch02-r1.json", t)
+        k = len(self.zh) - 7 + 2
+        head = ["规则", "白银法则", "黄金法则"]
+        for row, code in ((["说明", "", "你们愿意人怎样待你们"], 0), (["说明", "你们愿意人怎样待你们", ""], 1), (["说明", "你们愿意人怎样待你们"], 1)):
+            r = self.check("t.epub", self.zh[:k] + [self.table([head, row])] + self.zh[k + 1:])
+            self.assertEqual(r.returncode, code, r.stdout)
+            self.assertEqual("表格错栏" in r.stdout, bool(code))
+
+    def test_moved_chapter_is_only_listed(self):
+        r = self.check("m.epub", self.zh[4:] + self.zh[:4])
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("整章挪了位置", r.stdout)
+
+    def test_placeholder_entity_and_stars(self):
+        t = self.read("translations/ch02-r1.json")
+        t["blocks"][3]["zh"] = "先看⟦46⟧这个式子，其中s &lt; t，别说狗***屁不通的话。"
+        self.write("translations/ch02-r1.json", t)
+        k = len(self.zh) - 7 + 3
+        r = self.check("p.epub", self.zh[:k] + ['先看<img src="a.jpg"/>这个式子，其中s &lt; t，别说狗***屁不通的话。'] + self.zh[k + 1:])
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+
+class FifthBook(Base):
+    """第五本书（对话多、金额多的纪实书）记下的问题。"""
+    alarms, src, add = Alarms.alarms, FourthBook.src, FourthBook.add
+    terms, zh = Annotate.terms, Annotate.zh
+
+    def test_numbers_split_by_italics_and_ranges(self):
+        for en, zh in (("$3.1 <em>million</em>", "310万美元"), ("the early 2000s", "21世纪初"), ("more than $20 billion", "200多亿美元"),
+                       ("$200 to $400 billion", "2000亿～4000亿美元"), ("a 1-in-10,000 chance", "万分之一的可能"), ("a 1-in-500 chance", "五百分之一的可能")):
+            self.assertEqual(self.alarms(en, zh), [], en)
+        for en, zh, n in (("$3.1 <em>million</em>", "3100万美元", "3.1"), ("the early 2000s", "20世纪初", "2000"), ("$20 billion", "200多亿美元", "20"),
+                          ("$200 to $400 billion", "300亿～4000亿美元", "200"), ("a 1-in-500 chance", "千分之一的可能", "500")):
+            self.assertIn(("数字", n), self.alarms(en, zh), en)
+
+    def test_words_that_do_not_hedge(self):
+        for en in ("At some point he left.", "Banks, most notably Lehman, fell.", "It is not nearly as odd.", "She couldn't possibly own more.", "He sold so that they might buy."):
+            self.assertEqual(self.alarms(en, "他走了。"), [], en)
+        for en, w in (("Some men left.", "some"), ("Most men left.", "most"), ("He might leave.", "might")):
+            self.assertIn(("限定语", w), self.alarms(en, "他走了。"), en)
+
+    def test_mixed_apostrophes(self):
+        self.set_zh("ch01-b0002", "他去了McDonald's。")
+        self.assertNotIn("撇号", run("book.py", "check", self.d).stdout)
+        self.set_zh("ch01-b0003", "他去了Lloyd’s和Moody’s。")
+        self.assertIn("撇号", run("book.py", "check", self.d).stdout)
+
+    def test_old_names_in_rules(self):
+        self.terms()
+        self.add({"en": "clerk", "zh": "书记", "banned": ["文员"]})
+        (self.d / "rulings.md").write_text("- clerk 译“文员”\n- 用“书记”，不用“文员”\n", encoding="utf-8")
+        r = run("book.py", "terms", self.d, "--old")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("rulings.md:1 ", r.stdout)
+        self.assertNotIn("rulings.md:2 ", r.stdout)
+
+    def test_gloss_where_the_english_is_missing(self):
+        self.terms()
+        self.add({"en": "buy side", "zh": "买方", "gloss_at_first": "（buy side）"})
+        self.set_zh("ch01-b0002", "互换的买方来了。")
+        for en, told in (("The buyer of the swap came.", True), ("The buy-side people came.", False)):
+            self.src("ch01-b0002", text=en)
+            (self.assertIn if told else self.assertNotIn)("原文里没有 buy side", run("annotate.py", self.d).stdout)
+
+    def test_readthrough_marks_belong_elsewhere(self):
+        self.write("reviews/ch01.coldread.json", {"chapter": "ch01", "marks": [], "summaries": []})
+        self.write("reviews/ch01-r1.marks.json", [{"mid": "ch01-b0002-T1-1", "resolution": "冷读误读", "reason": "……"}])
+        r = self.status()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("final.readthrough", r.stderr)
+
+    def test_readthrough_lists_settled_marks(self):
+        zh = self.zh("ch01-b0002")
+        mark = {"id": "ch01-b0002", "type": "读着绊", "note": "……", "resolution": "原文本身就难"}
+        self.write("reviews/ch01.coldread.json", {"chapter": "ch01", "summaries": [], "marks": [
+            {**mark, "mid": "ch01-b0002-R-1", "zh_quote": zh[:6]}, {**mark, "mid": "ch01-b0002-R-2", "zh_quote": "早就改掉的一句"}]})
+        run("prompt.py", self.d, "--card", "E.11", "--chapter", "ch01")
+        text = (self.d / "work/final.E.11.1.settled.md").read_text(encoding="utf-8")
+        self.assertIn(zh[:6], text)
+        self.assertNotIn("早就改掉", text)
+
+
 if __name__ == "__main__":
     unittest.main()

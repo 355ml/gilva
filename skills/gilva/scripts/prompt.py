@@ -20,6 +20,7 @@
                    E.6、E.6b 附 rulings.md 时，自动略去只管别的章的裁定；E.5 不用给，自动附上
   --since N        E.6 与哪个快照比
   --about TEXT     E.9 要补查的同类问题：怎么认出来，附一两个例子
+                   E.7、E.11：前面有几章还没译、没有冷读记录时，由你写几句前文讲过什么，附在前文提要里
   （生成 E.6、E.6b 时自动把当前译文存成快照：抽查之后再改稿，才有得比）
   --seed N         E.6、E.6b、E.6c 抽样的随机种子
 
@@ -37,6 +38,8 @@ SKILL = Path(__file__).resolve().parent.parent
 CONTEXT = 5
 # 一份统稿抽查最多看几块，再多一个子代理看不细
 FINAL = 100
+# 连读时附上前一章末尾几块
+TAIL = 8
 # 译名查证一组最多几条。子代理一启动就要约 10 万 tokens，组越小摊到每条越贵：
 # 实测 38–40 条一组每条约 8,000，70 条约 4,000，132 条约 2,200，改名的比例没有变低
 TERMS = 130
@@ -71,13 +74,14 @@ def positioning(bk):
 
 def source_sheet(bk, unit):
     ids = bk.units[unit]
-    order = [i for _, us in bk.chapters for u in us for i in bk.units[u]]
+    order = list(dict.fromkeys(i for _, us in bk.chapters for u in us for i in bk.units[u]))
     a, z = order.index(ids[0]), order.index(ids[-1])
 
     def show(i):
         b = bk.src[i]
         tag = "" if b["type"] in B.TRANSLATE else "，不译"
-        return f"[{i}] {b['type']}{tag}\n{b.get('prefix', '')}{b.get('text', '')}\n"
+        marks = f"（斜体：{'｜'.join(x)}）\n" if tag == "" and (x := B.italics(b)) else ""
+        return f"[{i}] {b['type']}{tag}\n{b.get('prefix', '')}{b.get('text', '')}\n{marks}"
 
     out = ["# 前文（只供衔接，不译）\n"]
     for i in order[max(0, a - CONTEXT):a]:
@@ -99,16 +103,16 @@ def chapters_named(text):
     return got
 
 
-def rulings_for(path, chapter):
+def rulings_for(path, chapters):
     """去掉只管别的章的裁定。一条裁定从顶格的“- ”起；只看冒号前点了哪些章，拿不准的都留下。"""
-    m = re.search(r"(\d+)$", chapter)
-    if not m:
+    nums = [int(m[1]) for c in chapters if (m := re.search(r"(\d+)$", c))]
+    if len(nums) < len(chapters):
         return None
     parts = re.split(r"(?m)^(?=- )", path.read_text(encoding="utf-8"))
     keep = []
     for x in parts:
         named = chapters_named(re.split(r"[：:]", x.split("\n")[0])[0])
-        if not x.startswith("- ") or "全书" in x or not named or int(m[1]) in named:
+        if not x.startswith("- ") or "全书" in x or not named or named & set(nums):
             keep.append(x)
     if len(keep) == len(parts):
         return None
@@ -138,7 +142,10 @@ def main():
         return str(work / name)
 
     def finish(name, text, fill):
-        for k, v in fill.items():
+        # 几个子代理同时跑，各用各的临时目录，免得同名脚本互相覆盖
+        tmp = work / "tmp" / name
+        tmp.mkdir(parents=True, exist_ok=True)
+        for k, v in {**fill, "临时目录": tmp}.items():
             text = text.replace(f"<{k}>", str(v))
         print(save(f"prompts/{name}.md", text + "\n"))
 
@@ -160,7 +167,30 @@ def main():
         for ch, _ in bk.chapters[:list(chapters).index(chapter)]:
             got = [s["reader_summary"] for s in (bk.coldread(ch) or {}).get("summaries", [])]
             before.append(f"{ch}：{' '.join(got)}" if got else f"{ch}：（还没有冷读记录）")
+        # 单独试译中间一章时，结构表里没有前面的章，不能说成“全书开头”
+        num = re.search(r"(\d+)$", chapter)
+        first = not before and not (num and int(num[1]) > 1)
+        if a.about:
+            before.append(f"统筹补充：{a.about}")
+        elif not first and all("还没有冷读记录" in x for x in before):
+            print(f"{chapter} 前面的章没有冷读记录，读者不知道前文讲过什么；可用 --about 写几句", file=sys.stderr)
+            before.append("这一章不是全书的开头，前面的内容没有给你。看着像前文讲过的概念和人物，照样标“不知是什么”，说明里写上“可能前文讲过”。")
         return "\n".join(before) or "从全书开头读起，没有前文。"
+
+    def settled(names):
+        """逐章冷读标过、对照原文判为不用改的地方，译文没变的。连读的人看不到原文，不告诉他就会再标一遍。"""
+        out = []
+        for c in names:
+            for m in (bk.coldread(c) or {}).get("marks", []):
+                now = B.bare(bk.trans(bk.unit_of[m["id"]])[0].get(m["id"], {}).get("zh", "")) if m["id"] in bk.unit_of else ""
+                if m.get("resolution") in ("原文本身就难", "冷读误读") and (q := B.bare(m.get("zh_quote") or "")) and q in now:
+                    out.append(f"[{m['id']}] {m['type']}：{q}")
+        return out
+
+    def chapter_sheet(names):
+        """这几章的中文稿。一个单元装了几章的，只取这几章的块。"""
+        return "".join(quiet(B.cmd_export, bk, unit=[u], as_="zh", ids=ids) for c in names for u in chapters[c]
+                       if (ids := [i for i in bk.units[u] if i in set(bk.chapter_ids[c])]))
 
     if a.card == "E.16":
         units = bk.pick([a.unit] if a.unit else None)
@@ -216,7 +246,7 @@ def main():
         if len(a.chapter or []) != 1:
             p.error(f"E.7 需要 --chapter，一次一章，可用值：{', '.join(chapters)}")
         ch = a.chapter[0]
-        sheet = save(f"{ch}.zh.md", quiet(B.cmd_export, bk, unit=chapters[ch], as_="zh"))
+        sheet = save(f"{ch}.zh.md", chapter_sheet([ch]))
         finish(f"{ch}.E.7", template(cold, None), {
             "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": earlier(ch),
             "第 <N> 章": ch, "N": ch, "本章中文稿，每块带块编号": f"在 {sheet}，方括号里是块编号",
@@ -233,12 +263,11 @@ def main():
 
     if a.card in ("E.10", "E.11"):
         mine = [c for c in chapters if c in (a.chapter or chapters)]
-        units = [u for c in mine for u in chapters[c]]
         record = "final.consistency" if a.card == "E.10" else "final.readthrough"
         n = next_n(record, [f"final.{a.card}"])
         name = f"final.{a.card}.{n}"
         fill = {"本份": "、".join(mine), "次数": n, "输出文件路径": bk.root / "reviews" / f"{record}.{n}.json",
-                "本份中文稿": save(f"{name}.zh.md", quiet(B.cmd_export, bk, unit=units, as_="zh"))}
+                "本份中文稿": save(f"{name}.zh.md", chapter_sheet(mine))}
         if a.card == "E.10":
             src = SKILL / "assets/prompts.md"
             finish(name, template(src, "E.10") + "\n\n" + template(src, "共用"), {
@@ -252,9 +281,21 @@ def main():
         head = template(cold, None).split("\n输出\n")[0]
         head, k = re.subn(r"现在请你读第 <N> 章：<[^>]*>", "现在请你一口气连读 <本份>：在 <本份中文稿>，方括号里是块编号", head)
         assert k == 1, "cold-read-prompt.md 的开头改过，E.11 接不上"
-        seams = [next(i for i in bk.units[u] if i in bk.need(u)) for u in units[1:]]
+        # 单元的开头和章的开头都是交接处
+        parts = [[i for i in bk.need(u) if i in set(bk.chapter_ids[c])] for c in mine for u in chapters[c]]
+        seams = [x[0] for x in parts if x][1:]
+        # 接在前一份后面读的，附上前一章的结尾，不必让两份重叠整章
+        at = list(chapters).index(mine[0])
+        if at:
+            prev = list(chapters)[at - 1]
+            tail = [i for i in bk.chapter_ids[prev] if bk.src[i]["type"] in B.BODY - {"note"}][-TAIL:]
+            sheet = Path(fill["本份中文稿"])
+            lead = "".join(quiet(B.cmd_export, bk, unit=[bk.unit_of[i]], as_="zh", ids=[i]) for i in tail)
+            sheet.write_text(f"# 前一章的结尾（只供衔接，不标）\n\n{lead}# 从这里开始读\n\n{sheet.read_text(encoding='utf-8')}", encoding="utf-8")
+            seams = [parts[0][0]] + seams if parts and parts[0] else seams
+        known = settled(mine)
         finish(name, head + "\n\n" + template(cold, "E.11"), {
-            **fill, "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": earlier(mine[0]),
+            **fill, "已核过": f"{save(f'{name}.settled.md', chr(10).join(known) + chr(10))}，共 {len(known)} 处" if known else "（没有）", "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": earlier(mine[0]),
             "交接处": "、".join(seams) or "（这一份只有一个单元，没有交接处）"})
         return
 
@@ -311,12 +352,12 @@ def main():
     rul = (bk.root / "rulings.md").resolve()
     if a.card == "E.5" and rul.exists() and rul not in more:
         more.append(rul)
+    own = [c for c, us in bk.chapters if u in us]
     if a.card in ("E.5", "E.6", "E.6b"):
-        # 只看这一章的，不必读全书的裁定
-        ch = next(c for c, us in bk.chapters if u in us)
+        # 只看这一单元所在章的，不必读全书的裁定
         for k, x in enumerate(more):
-            if x == (bk.root / "rulings.md").resolve() and (text := rulings_for(x, ch)):
-                more[k] = save(f"{ch}.rulings.md", text)
+            if x == (bk.root / "rulings.md").resolve() and (text := rulings_for(x, own)):
+                more[k] = save(f"{'+'.join(own)}.rulings.md", text)
     extra = "".join(f"\n- 另外读：{x}" for x in more)
     fill = {"补充材料": extra.strip("\n"), "单元": u, "书目录": bk.root, "翻译原则": SKILL / "references/principles.md",
             "审校规则": SKILL / "references/review-rules.md", "检查说明": SKILL / "references/checks.md",
@@ -364,8 +405,7 @@ def main():
         resp = {r["fid"]: r["action"] for r in bk.review(u, "responses")}
         todo = [f for f in got["valid"] if f not in resp or (resp[f] == "不改" and again.get(f) == "成立")]
         todo += [f for f, why in bk.spot_todo(u).items() if why != "不改，待复判"]
-        ch = next(c for c, us in bk.chapters if u in us)
-        marks = [m for m in (bk.coldread(ch) or {}).get("marks", []) if bk.unit_of.get(m["id"]) == u and not m.get("resolution")]
+        marks = [m for ch in own for m in (bk.coldread(ch) or {}).get("marks", []) if bk.unit_of.get(m["id"]) == u and not m.get("resolution")]
         # 规则（unit-cycle.md 步骤 4）：改过两次又被提出问题的句子由统筹定稿
         drafts = [bk.snapshot(u, n) for n, _ in snaps]
         rul = bk.root / "rulings.md"

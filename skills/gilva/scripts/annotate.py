@@ -4,7 +4,8 @@
 用法: annotate.py <书目录>            只演练：列出要改哪些块、哪些地方要你看
       annotate.py <书目录> --write    写进译文
 
-首现括注取自 glossary.json 的 gloss_at_first，插在译名在全书正文里第一次单独出现的地方，别处的同一括注删掉。
+首现括注取自 glossary.json 的 gloss_at_first，插在译名在全书正文段落里第一次单独出现的地方，别处的同一括注删掉。
+落在标题、图表题和括号里的往后顺延；译名外面套着引号的，括注放在引号外。
 译者注取自书目录的 annotations.jsonl，每行一条：
   {"id": "ch03-b0012", "after": "译文里的一小段", "note": "说明"}        插入“（译者注：说明）”
   {"id": "ch03-b0012", "after": "二十英里", "insert": "（约32公里）"}     原样插入，换算单位一类用
@@ -15,7 +16,7 @@ after 在这一块译文里只能出现一次（不算括注和译者注）；�
 
 退出码: 0 正常；1 有对不上的条目；2 用法或文件错误。
 """
-import argparse, collections, json, sys
+import argparse, collections, json, re, sys
 from pathlib import Path
 
 import book as B
@@ -34,6 +35,12 @@ def load_notes(bk):
     return [(x["id"], x["after"], f"（译者注：{x['note']}）" if x.get("note") else x["insert"]) for x in notes]
 
 
+def akin(en, text):
+    """原文里有没有这个词，或者它的变体：每个词都有开头几个字母相同的就算。"""
+    low = text.lower()
+    return all(re.search(rf"\b{re.escape(w[:max(3, len(w) - 3)])}", low) for w in re.findall(r"[a-z]+", en.lower()))
+
+
 def plan(bk):
     """返回 (现译文, 新译文, 对不上的, 要看一眼的)。"""
     now = {i: b.get("zh", "") for u in bk.units for i, b in bk.trans(u)[0].items()}
@@ -44,21 +51,33 @@ def plan(bk):
         clean[i] = clean.get(i, "").replace(text, "")
     for t, g in glossed:
         for i in order:
-            clean[i] = clean[i].replace(t["zh"] + g, t["zh"])
+            for x in bk.gloss_forms(t, g):
+                clean[i] = clean[i].replace(x, x[:-len(g)])
     put = collections.defaultdict(dict)
     for t, g in glossed:
         i, at = bk.first_use(t, clean, order)
         if i is None:
             look.append(f"{t['en']}：译文里没有单独出现“{t['zh']}”，没插括注")
             continue
-        end = at + len(t["zh"])
+        end = bk.after_quote(clean[i], at, t["zh"])
         if put[i].get(end, g) != g:
             bad.append(f"{i} “{t['zh']}”后面有两种括注：{put[i][end]}、{g}；术语表里留一条")
         put[i][end] = g
+        if not t["en"][:1].isupper() and not akin(t["en"], bk.src[i]["text"]):
+            look.append(f"{i} 原文里没有 {t['en']}，看“{t['zh']}”在这里是不是这个词；不是的，术语表写“不要”，改用 annotations.jsonl 插：{clean[i][max(0, at - 8):end + 8]}")
         if bk.src[i]["type"] not in B.BODY:
             look.append(f"{i} 括注落在{bk.src[i]['type']}里：{t['zh']}{g}")
+    here = collections.defaultdict(list)
+    for t, g in glossed:
+        i, _ = bk.first_use(t, clean, order)
+        # 括注里带着说明，清单里又给同一个词写了注，读者会连着看两遍
+        if i and g.startswith("（译者注："):
+            here[i].append((t, g))
     for i, after, text in notes:
         zh = clean[i]
+        for t, g in here[i]:
+            if text.startswith("（译者注：") and t["en"] in g and (t["en"] in text or t["zh"] in after):
+                bad.append(f"{i} “{t['zh']}”在术语表和 annotations.jsonl 里各有一条注，会插两遍；留一条")
         if (n := zh.count(after)) != 1:
             bad.append(f"{i} “{after}”在译文里出现 {n} 次，要正好一次")
             continue
@@ -69,6 +88,8 @@ def plan(bk):
             bad.append(f"{i} “{after}”后面已有别的译者注；先在译文里删掉旧的")
         else:
             put[i][end] = text
+            if text.startswith("（译者注：") and any(m.start() < end < m.end() for m in B.PAREN.finditer(zh)):
+                look.append(f"{i} 译者注插进了作者自己的括号里，会套成两层；after 写到后括号为止：{after}")
     new = dict(now)
     for i, adds in put.items():
         zh = clean[i]

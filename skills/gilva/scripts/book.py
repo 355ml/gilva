@@ -15,6 +15,7 @@
   terms     [--term EN]  每个术语在哪些块没用定译，以及首现块和括注出现处
   terms     --pending [--unit U]   还没定稿的译名和还没处理的候选；审校、统稿前要清零（有则退出码 1）
   terms     --gloss [--unit U]     还没定要不要首现括注的词条；统稿前要清零（有则退出码 1）
+  terms     --old        守则、裁定、样板段落里还写着旧译名（术语表的 banned）的行，改译名后看一遍
   score     [--unit U]   各单元的罚分（P1 记 25、P2 记 5、P3 记 1，每千英文词），用来比较单元、选漏查复核的对象
 
 记录文件的字段和取值不合 formats.md 时，报出文件、条目和可用值，不往下算。
@@ -22,7 +23,7 @@
 
 例: book.py status ~/books/ledger --unit ch03-r1
 """
-import argparse, collections, datetime, difflib, hashlib, json, math, random, re, shutil, sys
+import argparse, collections, datetime, difflib, hashlib, html, json, math, random, re, shutil, sys, time
 from pathlib import Path
 
 TRANSLATE = {"heading", "paragraph", "quote", "list", "figure_caption", "table_caption", "table", "note"}
@@ -41,6 +42,9 @@ FORMS = {"seem": "seems?|seemed",
          "about": r"about(?=\s+(?:US)?[$£€]?(?:\d|(?:an?\s+)?(?:half|third|quarter|dozen|hundred|thousand|million|billion)\b"
                   r"|(?:an?|another)\s+(?:minute|hour|day|week|fortnight|month|year|decade|century|mile)\b"
                   r"|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b))"}
+# 词表里的词落在这些说法里时不是限定语，查之前先去掉
+NOT_LIMITING = re.compile(r"\bat some point\b|\bmost notably\b|(?:\bnot|n['’]t) nearly\b|(?:\bcould|\bcan)(?:not|n['’]t)? possibly\b"
+                          r"|\bso that (?:\w+ ){1,3}might\b", re.I)
 SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12, "万": 1e4, "亿": 1e8, "万亿": 1e12}
 # 复审“无问题”的块时优先抽这些；标题和图表题太短，看不出审校有没有漏
 BODY = {"paragraph", "quote", "list", "note"}
@@ -89,7 +93,8 @@ def load(path, default=None):
             return [json.loads(l) for l in text.splitlines() if l.strip()]
         return json.loads(text)
     except json.JSONDecodeError as e:
-        die(f"{path} 不是合法的 JSON：{e}")
+        fresh = time.time() - path.stat().st_mtime < 120
+        die(f"{path} 不是合法的 JSON：{e}" + ("。这个文件两分钟内刚写过，可能是子代理还没写完；等它交回再看" if fresh else ""))
 
 
 def rows(path):
@@ -124,6 +129,11 @@ def zh_hash(zh):
     return hashlib.sha1(zh.encode()).hexdigest()[:12]
 
 
+def waiver_hash(zh):
+    """豁免用的哈希，不计译者注和外文括注：统稿插括注，不该让批过的豁免失效。"""
+    return zh_hash(bare(zh))
+
+
 class Book:
     def __init__(self, root):
         self.root = Path(root)
@@ -142,13 +152,14 @@ class Book:
         self.process = st.get("process", "完整")
         if self.process not in ("完整", "精简"):
             die(f"structure.json 的 process 是 {self.process!r}，可用值：完整、精简")
-        self.units, self.chapters = {}, []
+        self.units, self.chapters, self.chapter_ids = {}, [], {}
         for ch in verify(self.root / "structure.json", st.get("chapters") or [], ["chapter", "sections"]):
             names = []
             for s in verify(self.root / "structure.json", ch["sections"], ["section", "first", "last", "unit"]):
                 ids = self.span(s["first"], s["last"])
                 got = self.units.setdefault(s["unit"], [])
                 got += [i for i in ids if i not in got]
+                self.chapter_ids.setdefault(ch["chapter"], []).extend(ids)
                 if s["unit"] not in names:
                     names.append(s["unit"])
             self.chapters.append((ch["chapter"], names))
@@ -238,7 +249,16 @@ class Book:
         yield from self.not_small(a, b)
 
     def not_small(self, a, b):
-        """这处改动为什么不算小改动；一条都没有就是小改动。只看文字，不看改动从哪里来。"""
+        """这处改动为什么不算小改动；一条都没有就是小改动。只看文字，不看改动从哪里来。
+
+        译者注另外比：把注换个位置，正文和注都没有改字。
+        """
+        notes = ["".join(REMARK.findall(s)) for s in (a, b)]
+        yield from self.not_small_text(*(REMARK.sub("", s) for s in (a, b)))
+        if notes[0] != notes[1]:
+            yield from (f"译者注：{x}" for x in self.not_small_text(*notes))
+
+    def not_small_text(self, a, b):
         n = sum(max(j - i, l - k) for tag, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if tag != "equal")
         if n > MINOR_CHARS:
             yield f"改了 {n} 个字，超过 {MINOR_CHARS} 个"
@@ -357,6 +377,11 @@ class Book:
         every = valid and self.process != "精简" and len(refused) / len(valid) >= 0.3
         return [f for f in refused if every or found[f]["severity"] in ("P1", "P2")]
 
+    def elsewhere(self, mid, chapter):
+        """这条冷读标记的块在别的章里。"""
+        i = re.sub(r"-R-\d+$", "", mid)
+        return i in self.unit_of and i not in self.chapter_ids.get(chapter, [])
+
     def coldread(self, chapter):
         path = self.root / "reviews" / f"{chapter}.coldread.json"
         data = load(path)
@@ -369,8 +394,11 @@ class Book:
         done = {}
         for u in dict(self.chapters).get(chapter, []):
             f = self.root / "reviews" / f"{u}.marks.json"
-            done.update({m["mid"]: m for m in verify(f, rows(f), ["mid", "resolution"], enums)})
+            # 一个单元可以装几章，别的章的标记留给那一章
+            done.update({m["mid"]: m for m in verify(f, rows(f), ["mid", "resolution"], enums) if not self.elsewhere(m["mid"], chapter)})
         marks = [{**m, **done.pop(m.get("mid"), {})} for m in data.get("marks", [])]
+        if late := [x for x in done if re.search(r"-T\d+-\d+$", x)]:
+            die(f"{'、'.join(late)} 是全书连读的标记，结论直接写进 reviews/final.readthrough.<n>.json 里对应的那一条，不写进 marks.json")
         if done:
             die(f"{chapter} 的冷读记录里没有这些标记，却有回查结论：{'、'.join(done)}")
         data["marks"] = verify(path, marks, ["mid", "id", "type"], {"type": {"读不懂", "读着绊", "像是错了", "不知是什么"}, **enums})
@@ -451,11 +479,39 @@ class Book:
         return [m.start() for m in re.finditer(re.escape(zh), text) if not any(a <= m.start() and m.end() <= b for a, b in spans)]
 
     def first_use(self, t, zh, order):
-        """译名在正文里第一次单独出现的 (块编号, 位置)；原注不算。zh 是 {块编号: 译文}。"""
-        for i in order:
-            if self.src[i]["type"] != "note" and (at := self.places(t["zh"], zh.get(i, ""))):
-                return i, at[0]
-        return None, None
+        """首现括注该插的 (块编号, 位置)。zh 是 {块编号: 译文}。
+
+        取正文段落、引文、列表里第一次单独出现、又不在括号里的地方。最早那次落在括号或图表题里、正文那次又在 NEAR 块以外的，
+        仍用最早那次，免得读者先见到陌生名字、隔很久才见到原文。标题里的总往后顺延，除非正文里没有。原注不算。
+        几个词条共用一个译名的，只认原文里有这个英文词的块，不然会插成别的词的原文。别的词条不这样限制：
+        原文常写缩写和变体（ARM、asset-backed bonds），一限制，括注会落到读者早已见过这个词之后。
+        """
+        shared = any(x is not t and x["zh"] == t["zh"] and x["en"].lower() != t["en"].lower() for x in self.terms)
+        spare = None
+        for n, i in enumerate(order):
+            if spare and spare[2] is not None and n - spare[2] > NEAR:
+                break
+            b, text = self.src[i], zh.get(i, "")
+            if b["type"] == "note" or t["zh"] not in text or (shared and not english(t["en"], b["text"])):
+                continue
+            inside = [m.span() for m in PAREN.finditer(text)]
+            for at in self.places(t["zh"], text):
+                if b["type"] in BODY and not any(x <= at < y for x, y in inside):
+                    return i, at
+                if spare is None or (spare[2] is None and b["type"] != "heading"):
+                    spare = (i, at, None if b["type"] == "heading" else n)
+        return spare[:2] if spare else (None, None)
+
+    @staticmethod
+    def after_quote(text, at, zh):
+        """译名外面正好套着一层引号的，括注放在引号外。返回插入位置。"""
+        end = at + len(zh)
+        return end + 1 if at and text[at - 1] + text[end:end + 1] in ("“”", "‘’") else end
+
+    @staticmethod
+    def gloss_forms(t, g):
+        """译名带括注的几种写法。"""
+        return [t["zh"] + q + g for q in ("", "”", "’")]
 
     def pending(self):
         """术语表里还没定稿的词条。"""
@@ -506,8 +562,29 @@ class Book:
         return {}
 
 
+# 全角括号，里面可以再套一层
+PAREN = re.compile(r"（[^（）]*(?:（[^（）]*）[^（）]*)*）")
+# 首现括注最多往后顺延几块
+NEAR = 5
+# 查短词时认得的词尾。长词不限词尾：ergodicity 的写法多，heuristic 也算见到 heuristically
+TAIL = r"(?:s|es|ed|d|ing|ly|['’]s|s['’])?(?!\w)"
+
+
+def loose(en):
+    """buy side 也认 buy-side，撇号直的弯的都认。"""
+    return re.sub(r"['’]", "['’]", re.sub(r"(?:\\ |\\-)+", lambda m: r"[\s-]+", re.escape(en)))
+
+
+def english(en, text, longer=()):
+    """英文词在原文里单独出现的位置。只有几个字母的要整个词对上，免得 art 配到 article；落在更长的词条里的不算。"""
+    rx = rf"(?<!\w){loose(en)}{TAIL if len(en) <= 7 else ''}"
+    spans = [m.span() for x in longer for m in re.finditer(rf"(?<!\w){loose(x)}", text, re.I)]
+    # 大写开头的是专名，不认小写的普通词：Universa 不该配到 universal
+    return [m.start() for m in re.finditer(rx, text, re.I) if (m[0][0].isupper() or not en[0].isupper()) and not any(a <= m.start() and m.start() + len(en) <= b for a, b in spans)]
+
+
 # 美元符号也用来写金额：成对的 $ 里侧不留空白、后面不跟数字，才当公式
-MATH = re.compile(r"https?://[^\s)）]+|\$(?!\s)[^$]+(?<!\s)\$(?!\d)|:(?:eqref|numref|citet|citep|ref):`[^`]+`")
+MATH = re.compile(r"https?://[^\s)）]+|\$(?!\s)[^$]+(?<!\s)\$(?!\d)|:(?:eqref|numref|citet|citep|ref):`[^`]+`|⟦[^⟧\n]+⟧")
 
 
 def prose(text):
@@ -541,7 +618,7 @@ def progress(book, unit):
         return "步骤1 待翻译", []
     zh = book.trans(unit)[0]
     ok = {(w["id"], w["snippet"], w.get("zh_hash")) for w in book.waivers if w["check"] == "缺译"}
-    bad = [(i, why) for i, why in untranslated(book, unit) if (i, why, zh_hash(zh.get(i, {}).get("zh", ""))) not in ok]
+    bad = [(i, why) for i, why in untranslated(book, unit) if not {(i, why, h(zh.get(i, {}).get("zh", ""))) for h in (waiver_hash, zh_hash)} & ok]
     if bad:
         return "步骤1 翻译不全", [f"{i} {why}" for i, why in bad]
     short = book.process == "精简"
@@ -658,7 +735,7 @@ def cmd_status(book, a):
         for u in units:
             s, t = progress(book, u)
             old = book.trans(u)[1]
-            stale = f"；术语表版本 {old}，当前 {book.gver}" if old is not None and book.gver is not None and old != book.gver else ""
+            stale = f"；术语表版本 {old}，当前 {book.gver}" if s != "单元完成" and old is not None and book.gver is not None and old != book.gver else ""
             if s == "单元完成" and book.spots(u)["revised"].get("old"):
                 stale += "；抽查记录是旧格式，查不出抽查后有没有再改"
             print(f"  {u}: {s}{f'（{len(t)} 项）' if t else ''}{stale}")
@@ -690,15 +767,36 @@ def notes_in(b, text):
     return found or [m.translate(sup) for m in re.findall(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+", text)]
 
 
+def hanzi(n):
+    """只有一位有效数字的整数写成汉字：10000 → 万，500 → 五百。别的返回原样。"""
+    m = re.fullmatch(r"([1-9])(0{1,5})", n)
+    if not m:
+        return n
+    unit = ["十", "百", "千", "万", "十万"][len(m[2]) - 1]
+    return unit if m[1] == "1" else "一二三四五六七八九"[int(m[1]) - 1] + unit
+
+
 def rewritten(en, n, zh):
-    """数字 n 不在译文里，是不是只换了写法：1960s 写成“20世纪60年代”，30,000 写成“3万”。n 的每一处都要对得上。"""
-    big = [float(x) * SCALE[k] for x, k in re.findall(r"(\d+(?:\.\d+)?)\s*(万亿|亿|万)", zh)]
-    for m in re.finditer(rf"(?<![\d.]){re.escape(n)}(?!\.?\d)(['’]?s\b)?(?:[\s-]+(thousand|million|billion|trillion)\b)?", en):
-        if m[1]:
+    """数字 n 不在译文里，是不是只换了写法。n 的每一处都要对得上。
+
+    认得的：1960s 写成“20世纪60年代”，2000s 写成“21世纪”，30,000 写成“3万”，more than $20 billion 写成“200多亿”，
+    $200 to $400 billion 写成“2000亿～4000亿”，1-in-10,000 写成“万分之一”。
+    """
+    over = re.search(r"\b(?:more than|over|above|upwards? of|exceed\w*|at least|plus)\b", en, re.I)
+    big = [float(x) * SCALE[k] for x, k in re.findall(rf"(\d+(?:\.\d+)?)\s*{'[多余]?' if over else ''}(万亿|亿|万)", zh)]
+    unit = "(thousand|million|billion|trillion)\\b"
+    odds = [m.span(k) for m in re.finditer(r"(?<![\d.,])(1)[\s-]in[\s-](\d+)(?!\.?\d)", en) if f"{hanzi(m[2])}分之一" in zh for k in (1, 2)]
+    for m in re.finditer(rf"(?<![\d.]){re.escape(n)}(?!\.?\d)(['’]?s\b)?(?:[\s-]+{unit}|(?=\s*(?:to|-|–|—)\s*\$?\d[\d.]*\s+{unit}))?", en):
+        if (m.start(), m.start() + len(n)) in odds:
+            continue
+        if m[1] and n == "2000":
+            if not re.search(r"21\s*世纪", zh):
+                return False
+        elif m[1]:
             d = re.fullmatch(r"(\d\d)([1-9])0", n)
             if not (d and re.search(rf"{int(d[1]) + 1}\s*世纪", zh) and re.search(rf"(?<!\d){d[2]}0\s*年代", zh)):
                 return False
-        elif not any(math.isclose(float(n) * SCALE.get(m[2], 1), x) for x in big):
+        elif not any(math.isclose(float(n) * SCALE.get(m[2] or m[3], 1), x) for x in big):
             return False
     return True
 
@@ -726,6 +824,7 @@ def alarms(book, unit):
             lost, extra = [x for x in fa if fa.count(x) > fb.count(x)], [x for x in fb if fb.count(x) > fa.count(x)]
             yield i, "公式", f"原文多出 {list(dict.fromkeys(lost))}，译文多出 {list(dict.fromkeys(extra))}"
         plain = re.sub(r"<sup.*?</sup>|[⁰¹²³⁴⁵⁶⁷⁸⁹]+", "", en)
+        plain = re.sub(r"</?(?:em|i|b|strong)\b[^>]*>", "", plain)
         plain, flat = re.sub(r"(?<=\d),(?=\d{3})", "", plain), re.sub(r"(?<=\d)[,，](?=\d{3})", "", zh)
         have = re.findall(r"\d+(?:\.\d+)?", flat)
         for n in dict.fromkeys(re.findall(r"\d+(?:\.\d+)?", plain)):
@@ -733,9 +832,10 @@ def alarms(book, unit):
                 yield i, "数字", n
         for x in dict.fromkeys(re.findall(r"(?<![\d,，.])\d[,，]\d{3}(?![\d,，])", prose(zh))):
             yield i, "数字分节", f"{x}：四位数不分节"
+        hedged = NOT_LIMITING.sub(" ", en)
         for w, says in limiters.items():
             # 大写的 May 是月份
-            if re.search(rf"\b(?:{FORMS.get(w, re.escape(w))})\b", en, 0 if w == "may" else re.I) and not any(s in zh for s in says):
+            if re.search(rf"\b(?:{FORMS.get(w, re.escape(w))})\b", hedged, 0 if w == "may" else re.I) and not any(s in zh for s in says):
                 yield i, "限定语", w
         for t in book.terms:
             for x in t.get("banned", []):
@@ -771,16 +871,29 @@ def cmd_check(book, a):
     for u in units:
         tr, _ = book.trans(u)
         for i, check, snippet in alarms(book, u):
-            h = zh_hash(tr.get(i, {}).get("zh", ""))
-            if (i, check, snippet, h) not in waived:
+            text = tr.get(i, {}).get("zh", "")
+            h = waiver_hash(text)
+            # 旧书的豁免记的是连注一起算的哈希，也认
+            if not {(i, check, snippet, h), (i, check, snippet, zh_hash(text))} & waived:
                 show(check, unit=u, id=i, snippet=snippet, zh_hash=h, **({"stale": True} if (i, check, snippet) in before else {}))
     for ch, names in book.chapters:
         if set(names) <= set(units):
-            en = sum(book.src[i]["text"].count(";") for u in names for i in book.need(u))
-            zh = sum(REMARK.sub("", b.get("zh", "")).count("；") for u in names for b in book.trans(u)[0].values())
+            mine = set(book.chapter_ids[ch])
+            en = sum(book.src[i]["text"].count(";") for u in names for i in book.need(u) if i in mine)
+            zh = sum(REMARK.sub("", b.get("zh", "")).count("；") for u in names for i, b in book.trans(u)[0].items() if i in mine)
             if zh > en:
                 show("分号", chapter=ch, snippet=f"中文 {zh} 个，原文 {en} 个")
     if not a.unit:
+        # 译文里保留的外文，撇号直的弯的混着用；只报少的那种
+        curl = {"'": [], "’": []}
+        for u in units:
+            for i, b in book.trans(u)[0].items():
+                if i in book.src and book.src[i]["type"] in TRANSLATE and not b.get("keep_original"):
+                    for q in set(re.findall(r"(?<=[A-Za-z])['’](?=[A-Za-z])", re.sub(r"`[^`]*`|<[^>]*>", "", prose(b.get("zh", ""))))):
+                        curl[q].append(i)
+        few = min(curl, key=lambda q: len(curl[q]))
+        if all(curl.values()):
+            show("撇号", snippet=f"外文里的撇号两种写法混用，用“{few}”的较少：{'、'.join(curl[few])}")
         for t in book.terms:
             if t.get("status") == "已定" and not t.get("source"):
                 show("术语出处", term=t["en"], snippet="状态已定但出处为空")
@@ -790,17 +903,26 @@ def cmd_check(book, a):
     return 1 if n else 0
 
 
+def changes(a, b, around=4):
+    """两稿之间改了哪几处，每处带几个字的前后文。"""
+    ops = [o for o in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if o[0] != "equal"]
+    return "；".join(f"“{a[max(0, i - around):j + around]}”→“{b[max(0, k - around):l + around]}”" for _, i, j, k, l in ops)
+
+
 def cmd_rewaive(book, a):
     """译文一改，豁免就按哈希失效。同一块、同一检查、同一片段的，看过现在的译文后可以照原理由续批。"""
     known = {(w["id"], w["check"], w["snippet"]): w for w in book.waivers}
     waived = {(*k, w.get("zh_hash")) for w in book.waivers for k in [(w["id"], w["check"], w["snippet"])]}
-    stale = []
+    stale, old = [], {}
     for u in book.pick(a.unit):
         tr = book.trans(u)[0]
         for i, check, snippet in alarms(book, u):
             zh = tr.get(i, {}).get("zh", "")
-            if (i, check, snippet) in known and (i, check, snippet, zh_hash(zh)) not in waived:
-                stale.append(({**known[i, check, snippet], "zh_hash": zh_hash(zh), "date": datetime.date.today().isoformat()}, zh))
+            if (i, check, snippet) in known and not {(i, check, snippet, h(zh)) for h in (waiver_hash, zh_hash)} & waived:
+                was = known[i, check, snippet]
+                stale.append(({**was, "zh_hash": waiver_hash(zh), "date": datetime.date.today().isoformat()}, zh))
+                drafts = [book.snapshot(u, n).get(i, "") for n, _ in reversed(book.snapshots(u))]
+                old[i, check, snippet] = next((x for x in drafts if was.get("zh_hash") in (waiver_hash(x), zh_hash(x))), None)
     ids = {w["id"] for w, _ in stale}
     for i in a.ids or []:
         if i not in ids:
@@ -814,7 +936,9 @@ def cmd_rewaive(book, a):
         print(f"续批 {len(new)} 条")
         return 0
     for w, zh in stale:
-        print(f"{w['id']} {w['check']} {w['snippet']}\n  原理由：{w.get('reason', '')}\n  现译文：{zh}")
+        was = old.get((w["id"], w["check"], w["snippet"]))
+        diff = f"\n  批豁免以后改了：{changes(was, zh)}" if was else ""
+        print(f"{w['id']} {w['check']} {w['snippet']}\n  原理由：{w.get('reason', '')}{diff}\n  现译文：{zh}")
     print(f"失效的豁免 {len(stale)} 条", file=sys.stderr)
     return 0
 
@@ -927,7 +1051,12 @@ def cmd_sample(book, a):
         # 改动不足 10 块的全看
         n, pool = max(5, math.ceil(len(ids) * 0.10), min(10, len(changed))), ids
         rnd = random.Random(a.seed)
-        first = rnd.sample(changed, min(n, len(changed)))
+        # 只加了外文括注的排在后面，不占动过措辞的块的名额
+        now = book.trans(u)[0]
+        light = [i for i in changed if FOREIGN.sub("", before.get(i, "")) == FOREIGN.sub("", now.get(i, {}).get("zh", ""))]
+        heavy = [i for i in changed if i not in light]
+        first = rnd.sample(heavy, min(n, len(heavy)))
+        first += rnd.sample(light, min(n - len(first), len(light)))
         rest = [i for i in ids if i not in first]
         print(*sorted(first + rnd.sample(rest, min(n - len(first), len(rest)))), sep="\n")
         return 0
@@ -974,6 +1103,12 @@ def cmd_snapshot(book, a):
     return 0
 
 
+def italics(b):
+    """原文里排成斜体的片段。只看 text 就看不出作者强调了哪个词。"""
+    found = [re.sub(r"<[^>]+>", "", m).strip() for m in re.findall(r"<(?:i|em)\b[^>]*>(.*?)</(?:i|em)>", b.get("html") or "", re.S)]
+    return [html.unescape(" ".join(x.split())) for x in found if re.search(r"\w", x)]
+
+
 def cmd_export(book, a):
     """zh：只有中文，公式和代码按原位给出；pair：原文、（修订前、）译文逐块并排。都不带 note。"""
     units = book.pick(a.unit)
@@ -999,8 +1134,28 @@ def cmd_export(book, a):
             elif not todo:
                 print(f"[{i}] {b['type']}，不译\n{b['text']}\n")
             else:
+                marks = f"原文斜体：{'｜'.join(x)}\n" if (x := italics(b)) else ""
                 old = "" if before is None else "修订前：和译文相同，这次没改\n" if before.get(i, "") == zh else f"修订前：{before.get(i, '')}\n"
-                print(f"[{i}] {b['type']}\n原文：{b['text']}\n{old}译文：{zh}\n")
+                print(f"[{i}] {b['type']}\n原文：{b['text']}\n{marks}{old}译文：{zh}\n")
+    return 0
+
+
+def old_names(book):
+    """译名改了以后，抄在守则、裁定里的旧译名不会跟着变，审校和译者照着读会改回去。只列出来，由统筹判断。"""
+    n = 0
+    for name in ("本书守则.md", "rulings.md", "decisions.md", "样板段落.md"):
+        path = book.root / name
+        for k, line in enumerate(path.read_text(encoding="utf-8").splitlines() if path.exists() else [], 1):
+            for t in book.terms:
+                for x in t.get("banned", []):
+                    # 同一行也写着定译的，多半是在说“不用旧译名”；落在更长的译名里的是别的词
+                    rest = line
+                    for z in sorted({y["zh"] for y in book.terms if x in y["zh"] and y["zh"] != x}, key=len, reverse=True):
+                        rest = rest.replace(z, "")
+                    if x and x in rest and t["zh"] not in line:
+                        n += 1
+                        print(f"{name}:{k} “{x}”，{t['en']} 现在译“{t['zh']}”：{line.strip()[:80]}")
+    print(f"可能还写着旧译名的 {n} 处", file=sys.stderr)
     return 0
 
 
@@ -1021,6 +1176,8 @@ def cmd_terms(book, a):
         return 1 if todo else 0
     if not a.term and (blank := book.undecided()):
         print(f"{len(blank)} 条没定要不要首现括注（空着不算“不要”），用 terms --gloss 列出", file=sys.stderr)
+    if a.old:
+        return old_names(book)
     order = book.order()
     zh = {i: b for u in book.units for i, b in book.trans(u)[0].items()}
     text = {i: b.get("zh", "") for i, b in zh.items()}
@@ -1028,7 +1185,9 @@ def cmd_terms(book, a):
     for t in book.terms:
         if a.term and t["en"].lower() != a.term.lower():
             continue
-        hits = [i for i in order if i in zh and re.search(rf"\b{re.escape(t['en'])}", book.src[i]["text"], re.I)]
+        # “agent”落在“principal-agent problem”里的，归那一条管
+        longer = [x["en"] for x in book.terms if t["en"].lower() in x["en"].lower() and x["en"].lower() != t["en"].lower()]
+        hits = [i for i in order if i in zh and english(t["en"], book.src[i]["text"], longer)]
         # 同一个词在几个领域各有译名时，用了其中任何一个都算用了定译；用得对不对由审校按语境规则判断
         ok_zh = [x["zh"] for x in book.terms if x["en"].lower() == t["en"].lower()]
         miss = [i for i in hits if not any(z in zh[i].get("zh", "") for z in ok_zh) and not zh[i].get("keep_original")]
@@ -1038,7 +1197,7 @@ def cmd_terms(book, a):
             print(f"  没用定译：{', '.join(miss)}")
         if g := book.gloss(t):
             first, _ = book.first_use(t, text, order)
-            at = [i for i in order for _ in range(text.get(i, "").count(t["zh"] + g))]
+            at = [i for i in order for x in book.gloss_forms(t, g) for _ in range(text.get(i, "").count(x))]
             if first is None:
                 print("  译文里还没出现，暂不查括注")
                 continue
@@ -1103,6 +1262,7 @@ def main():
     p.add_argument("--term")
     p.add_argument("--pending", action="store_true")
     p.add_argument("--gloss", action="store_true", help="terms：列出还没定要不要首现括注的词条")
+    p.add_argument("--old", action="store_true", help="terms：列出守则、裁定里还写着旧译名的行")
     p.add_argument("--reason", help="minor：你对照原文核过的结论，写了才登记")
     a = p.parse_args()
     if a.command in ("rewaive", "baseline", "sample", "minor", "snapshot", "export") and not a.unit and a.kind != "final":
