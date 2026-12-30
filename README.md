@@ -1,6 +1,8 @@
 # gilva
 
-gilva 是一个 skill，用来把英文书和长文译成中文。skill 是写给 AI 的工作说明，安装在 AI 编程工具中。gilva 目前用于 [Claude Code](https://claude.com/claude-code)。
+gilva 是一个 skill，用来把英文书和长文译成中文。skill 是写给 AI 的工作说明，安装在 AI 编程工具中。
+
+gilva 可在 [Claude Code](https://claude.com/claude-code) 和 [Codex](https://openai.com/codex/) 中使用。目前只在 Claude Code 中测试过完整的翻译流程。
 
 gilva 的翻译方法最初来自两本英文书的翻译实践。此后，我们又根据翻译和审校另外三本书时发现的问题，修订了翻译流程和检查规则。
 
@@ -35,6 +37,8 @@ gilva 步骤较多，用量较高，不适合这类任务。
 gilva 的翻译和检查都由 AI 完成，不能代替专业译者或编辑的修订。如果译稿要正式出版，建议先请有资质的人对照原文修订一遍。
 
 ## 使用前须知
+
+下文以 Claude Code 为例。如果你用的是 Codex，请参阅[在 Codex 中使用](#在-codex-中使用)。
 
 | 项目 | 要求或现状 |
 |---|---|
@@ -257,7 +261,7 @@ rm ~/.claude/skills/gilva
 
 ### 在 Codex 中使用
 
-gilva 尚未在 Codex 中测试，建议先用一篇短文试用。最初的两本英文书是在 Codex 中翻译的，但当时翻译方法还没有整理成 skill。整理成 skill 之后，gilva 目前只在 Claude Code 中测试过。
+最初的两本英文书是在 Codex 中翻译的，当时这套翻译方法还没有整理成 skill。整理成 skill 后，我们在 Codex CLI 中验证了 gilva 的安装和加载，还没有测试完整的翻译流程。建议先用一篇短文试用。
 
 安装时，把第 3 步的命令换成：
 
