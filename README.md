@@ -2,7 +2,7 @@
 
 gilva 是一个 skill，用来把英文书和长文译成中文。skill 是写给 AI 的工作说明，安装在 AI 编程工具中。gilva 目前用于 [Claude Code](https://claude.com/claude-code)。
 
-gilva 依据的翻译方法已用于翻译两本英文书，并根据译稿中发现的问题作了修订。
+gilva 的翻译方法最初来自两本英文书的翻译实践。此后，我们又根据翻译和审校另外三本书时发现的问题，修订了翻译流程和检查规则。
 
 直接用 AI 翻译长篇内容，容易出现以下问题：
 
@@ -38,14 +38,15 @@ gilva 的翻译和检查都由 AI 完成，不能代替专业译者或编辑的�
 
 | 项目 | 要求或现状 |
 |---|---|
-| Claude Code | 需要安装并登录 |
+| Claude Code | 需要安装并登录。翻译和检查译稿时，Claude Code 需要调用多个独立的 AI（子代理） |
+| 文件和网络访问 | 需要允许 Claude Code 读写本地文件、运行 Python 脚本，并联网查证术语和专有名词 |
 | Python | 需要 3.8 或更高版本，用于记录进度、检查漏译和核对译稿 |
 | 操作系统 | 仅在 macOS 上测试过。本文的命令也按 macOS 编写 |
 | 原文格式 | 使用过 EPUB 和 Markdown（`.md`）。Word、PDF 等格式尚未测试 |
-| 用量 | 篇幅越长，用量越高。431 个英文词的短文采用精简流程，约用 47 万 tokens。约 1,900 个英文词的教材采用完整流程，约用 120 万 tokens |
+| 以往的实测用量 | 一篇 431 个英文词的短文采用精简流程，约用 47 万 tokens。一份约 1,900 个英文词的教材采用完整流程，约用 120 万 tokens |
 | 翻译授权 | 需要自行取得。gilva 只作提醒 |
 
-token 是 AI 处理文字的计量单位，用量会计入 Claude 的使用额度或费用。建议先用一篇短文试用。
+token 是 AI 处理文字的计量单位，用量会计入 Claude 的使用额度或费用。实际用量还取决于原文的专业程度、有多少译名需要查证，以及审校后有多少内容需要修改和复查。光看字数很难估算用量，建议先用一篇短文试用。
 
 ## 安装
 
@@ -130,6 +131,8 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
    open ~/译稿/第一篇
    ```
 
+   如果手头没有原文，可以试译 [The Last Timetable](evals/files/short-essay.md)（约 430 个英文词）。把 `~/gilva/evals/files/` 里的 `short-essay.md` 复制到项目文件夹即可。
+
 3. **在项目文件夹中打开 Claude Code：**
 
    ```bash
@@ -139,6 +142,8 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 4. **输入任务说明。** 写明原文的文件名、译文用途和授权情况。例如：
 
    > /gilva 把 essay.md 译成中文，准备发表在博客上，已取得作者授权。
+
+   如果用的是示例短文，可以输入 `/gilva 把 short-essay.md 译成中文，仅供个人试用。`
 
 5. **确认立项清单。** gilva 先阅读原文，判断所属领域，再上网查找术语的规范译名，然后列出一份立项清单，并逐项给出建议。清单中的主要事项有：
 
@@ -151,7 +156,9 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 
    如果全部同意，回复“按建议来”。如果有不同意见，逐项说明。
 
-   如果短文在约 5,500 个英文词以内，清单通常会建议采用精简流程，省去部分审校环节，用量也较低。但如果译错的后果严重，无论篇幅长短，都会采用完整流程。
+   短文在约 5,500 个英文词以内，通常建议采用精简流程。如果译错的后果严重，无论篇幅长短，都会采用完整流程。
+
+   采用精简流程时，译稿仍要经过一次对照原文的审校和一次冷读，修改后还要抽查。为节省用量，gilva 会省去另一次独立审校和对审校意见的核验，也不再复查审校中未发现问题的段落。如果审校发现的错误较多或较严重，译者也确认有误，gilva 会补做省去的检查。
 
 6. **确认译稿。** gilva 完成翻译、审校和冷读后，会请你确认全文初稿。请在这一步提出对文风和译名的意见。
 
@@ -159,40 +166,43 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 
 ## 翻译整本书
 
-准备工作与短文相同。不同的是，gilva 会先试译两章，等你确认试译稿后，再翻译其余各章。
+准备工作与短文相同。gilva 会挑选文体差别较大的两章，按完整流程试译，再请你确认试译稿。如果全书只有一两章，试译稿就是全文初稿，确认后直接进入统稿。
 
 流程图中有几个步骤前面没有提到：
 
 - **译名定稿**：审校之前，把人名、地名和术语的译名查清、定下来。有争议的会列成短清单，请你决定。
 - **核验**：由另一个 AI 对照原文，判断审校意见是否成立。
 - **抽查**：译文修改后，再抽取一部分检查，确认没有改出新的错误。
-- **统稿**：全书译完后，统一各章的术语和写法。
+- **统稿**：统一全书的译名和写法，按约定为首次出现的译名附上外文原名，补上译者注，再通读全书，检查各章的语气是否一致、上下文是否衔接。
 
 图中橙色的两步需要你确认：
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 28}}}%%
+%%{init: {"flowchart": {"rankSpacing": 32, "subGraphTitleMargin": {"bottom": 12}}}}%%
 flowchart TD
-    accTitle: gilva 的翻译流程
-    accDescr: 先读原文、定领域、查术语；确认立项清单后试译两章；确认试译稿后翻译其余各章，经译名定稿、审校、核验、修改、抽查和冷读，最后统稿并交付。
+    accTitle: gilva 的整书翻译流程
+    accDescr: 你确认立项清单后，gilva 先试译两章，完成审校和冷读。你确认试译稿后，其余各章按同样的流程翻译和检查。全书统稿后，gilva 生成文件，检查成品，交付译稿和交付说明。
 
     domain[读原文、<br/>定领域、查术语] --> brief([你确认立项清单])
-    brief --> trial[试译两章]
+    brief --> trial[试译两章<br/>完成审校和冷读]
     trial --> sample([你确认试译稿])
-    sample --> translate[翻译其余各章]
-    translate --> terms[译名定稿]
-    terms --> review[审校、核验，<br/>修改后抽查]
-    review --> coldread[冷读中文稿、<br/>修改]
-    coldread --> unify[全书统稿]
-    unify --> deliver[交付译稿<br/>和交付说明]
+    subgraph chapters[其余各章重复以下步骤]
+        translate[翻译、译名定稿] --> review[审校、核验<br/>修改后抽查]
+        review --> coldread[逐章冷读、修改]
+    end
+    sample --> chapters
+    chapters --> unify[全书统稿]
+    unify --> check[生成文件、检查成品]
+    check --> deliver[交付译稿和交付说明]
 
     classDef step fill:#ffffff,stroke:#687376,color:#2d3436
     classDef confirm fill:#fbe9e4,stroke:#e17055,stroke-width:2px,color:#2d3436
-    class domain,trial,translate,terms,review,coldread,unify,deliver step
+    style chapters fill:#f5f7f7,stroke:#98a4a5,color:#2d3436
+    class domain,trial,translate,review,coldread,unify,check,deliver step
     class brief,sample confirm
 ```
 
-图中只列出主要步骤。从译名定稿到冷读的步骤逐章进行，如果检查不通过，译文会退回修改。
+gilva 把原文分成若干个翻译单元，按单元翻译和审校。每章审校完，再整章冷读。检查不通过的地方会退回修改。
 
 需要你确认的两步是：
 
@@ -200,6 +210,14 @@ flowchart TD
 - **试译稿**：请在这一步提出对文风和译名的意见。其余各章的文风和译名以试译稿为准。
 
 翻译过程中，有些事项需要你决定，例如有争议的译名、书名。遇到这类事项时，gilva 会再次询问。
+
+## 可以交付哪些文件
+
+立项时，你可以选择 Word 译稿、纯中文电子书或中英对照电子书。如果对照版包含原文全文，还要说明用途和是否公开传播。
+
+生成文件后，gilva 会重新读取成品，逐段检查有没有遗漏、错位或残留的排版标记。对于 HTML 和 EPUB 文件，gilva 还会逐行核对表格，检查内容有没有放错栏。
+
+如果有可用的阅读器或排版预览工具，gilva 还会初步检查目录和注释链接能否跳转、图片和生僻字能否正常显示。需要你在阅读器中自行检查的项目会列在 `交付说明.md` 里。
 
 ## 其他用法
 
@@ -239,7 +257,7 @@ rm ~/.claude/skills/gilva
 
 ### 在 Codex 中使用
 
-gilva 尚未在 Codex 中测试，建议先用一篇短文试用。前面提到的两本英文书是在 Codex 中翻译的，但当时翻译方法还没有整理成 skill。整理成 skill 之后，gilva 目前只在 Claude Code 中测试过。
+gilva 尚未在 Codex 中测试，建议先用一篇短文试用。最初的两本英文书是在 Codex 中翻译的，但当时翻译方法还没有整理成 skill。整理成 skill 之后，gilva 目前只在 Claude Code 中测试过。
 
 安装时，把第 3 步的命令换成：
 
