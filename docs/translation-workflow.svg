@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 624" width="520" height="624" role="img" aria-labelledby="atlas-title atlas-desc">
+<title id="atlas-title">gilva 整书翻译流程</title><desc id="atlas-desc">确认立项清单和试译稿后，按右侧八步翻译和检查其余各章，最后全书统稿、检查成品并交付。</desc>
+<style>text{font-family:"PingFang SC","Microsoft YaHei",sans-serif}</style>
+<rect width="520" height="624" fill="#fff"/>
+<rect x="284" y="8" width="228" height="608" rx="12" fill="#f0f4fb"/>
+<text x="128" y="48" font-size="22" font-weight="600" fill="#202e46" text-anchor="middle">整书流程</text>
+<text x="398" y="48" font-size="22" font-weight="600" fill="#345393" text-anchor="middle">逐章翻译与检查</text>
+<path d="M236 366H248Q260 366 260 354V52Q260 40 272 40H284M248 366Q260 366 260 378V572Q260 584 272 584H284" stroke="#879fc8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="20" y="74" width="216" height="40" rx="6" fill="#fff" stroke="#c2cbd6"/>
+<text x="128" y="100" font-size="17" font-weight="500" fill="#202e46" text-anchor="middle">读原文、定领域、查术语</text>
+<g transform="translate(326 82)"><path d="M2 5h12M8 2v3M12 5Q10 14 2 17M5 8Q6 12 11 14M12 22l5-13 5 13M14 18h6" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="100" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">翻译</text>
+<path d="M128 119v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 118v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="38" y="142" width="180" height="40" rx="20" fill="#fff1e6" stroke="#eb9c6e"/>
+<text x="128" y="168" font-size="18" font-weight="600" fill="#ac451d" text-anchor="middle">你确认立项清单</text>
+<g transform="translate(326 150)"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M16 4v8l2-2 2 2V4" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="168" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">译名定稿</text>
+<path d="M128 187v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 186v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="20" y="210" width="216" height="40" rx="6" fill="#fff" stroke="#c2cbd6"/>
+<text x="128" y="236" font-size="15.5" font-weight="500" fill="#202e46" text-anchor="middle">试译两章并完成审校、冷读</text>
+<g transform="translate(326 218)"><path d="M3 3h13v5M3 3v17h6M6 7h6M6 11h3M13 16l6-6 3 3-6 6-4 1z" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="236" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">审校</text>
+<path d="M128 255v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 254v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="38" y="278" width="180" height="40" rx="20" fill="#fff1e6" stroke="#eb9c6e"/>
+<text x="128" y="304" font-size="18" font-weight="600" fill="#ac451d" text-anchor="middle">你确认试译稿</text>
+<g transform="translate(326 286)"><path d="M12 2Q8 5 3 5v6q0 7 9 11 9-4 9-11V5q-5 0-9-3zM8 12l3 3 5-6" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="304" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">核验</text>
+<path d="M128 323v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 322v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="20" y="346" width="216" height="40" rx="6" fill="#345393" stroke="#345393"/>
+<text x="128" y="372" font-size="18" font-weight="600" fill="white" text-anchor="middle">翻译其余各章</text>
+<g transform="translate(326 354)"><path d="M3 17L17 3q1-1 2 0l2 2q1 1 0 2L7 21H3zM14 6l4 4M12 21h10" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="372" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">修改译文</text>
+<path d="M128 391v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 390v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="20" y="414" width="216" height="40" rx="6" fill="#fff" stroke="#c2cbd6"/>
+<text x="128" y="440" font-size="18" font-weight="500" fill="#202e46" text-anchor="middle">全书统稿</text>
+<g transform="translate(326 422)"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l6 6M7 9h7M7 12h4" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="440" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">抽查</text>
+<path d="M128 459v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 458v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="20" y="482" width="216" height="40" rx="6" fill="#fff" stroke="#c2cbd6"/>
+<text x="128" y="508" font-size="18" font-weight="500" fill="#202e46" text-anchor="middle">生成文件、检查成品</text>
+<g transform="translate(326 490)"><path d="M1 12Q12-3 23 12 12 27 1 12ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="508" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">冷读中文稿</text>
+<path d="M128 527v18m-5 -5 5 5 5 -5" stroke="#788597" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M338 526v20m-4 -4 4 4 4 -4" stroke="#8ba0c3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="20" y="550" width="216" height="40" rx="6" fill="#fff" stroke="#c2cbd6"/>
+<text x="128" y="576" font-size="18" font-weight="500" fill="#202e46" text-anchor="middle">交付译稿和交付说明</text>
+<g transform="translate(326 558)"><path d="M14 3H4v18h16V11M9 14l1-4 8-8 3 3-8 8zM8 17h8" stroke="#345393" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</g><text x="370" y="576" font-size="18" font-weight="500" fill="#202e46" text-anchor="start">修改译文</text>
+</svg>

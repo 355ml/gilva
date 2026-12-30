@@ -172,39 +172,16 @@ mkdir -p ~/.claude/skills && ln -sfn ~/gilva/skills/gilva ~/.claude/skills/gilva
 
 准备工作与短文相同。gilva 会挑选文体差别较大的两章，按完整流程试译，再请你确认试译稿。如果全书只有一两章，试译稿就是全文初稿，确认后直接进入统稿。
 
-流程图中有几个步骤前面没有提到：
+图中橙色的两步需要你确认：
+
+![整书翻译流程。左栏标出立项清单和试译稿两次确认，右栏依次展示翻译、译名定稿、审校、核验、修改译文、抽查、冷读和再次修改。](docs/translation-workflow.svg)
+
+图中有四个步骤值得说明。
 
 - **译名定稿**：审校之前，把人名、地名和术语的译名查清、定下来。有争议的会列成短清单，请你决定。
 - **核验**：由另一个 AI 对照原文，判断审校意见是否成立。
 - **抽查**：译文修改后，再抽取一部分检查，确认没有改出新的错误。
 - **统稿**：统一全书的译名和写法，按约定为首次出现的译名附上外文原名，补上译者注，再通读全书，检查各章的语气是否一致、上下文是否衔接。
-
-图中橙色的两步需要你确认：
-
-```mermaid
-%%{init: {"flowchart": {"rankSpacing": 32, "subGraphTitleMargin": {"bottom": 12}}}}%%
-flowchart TD
-    accTitle: gilva 的整书翻译流程
-    accDescr: 你确认立项清单后，gilva 先试译两章，完成审校和冷读。你确认试译稿后，其余各章按同样的流程翻译和检查。全书统稿后，gilva 生成文件，检查成品，交付译稿和交付说明。
-
-    domain[读原文、<br/>定领域、查术语] --> brief([你确认立项清单])
-    brief --> trial[试译两章<br/>完成审校和冷读]
-    trial --> sample([你确认试译稿])
-    subgraph chapters[其余各章重复以下步骤]
-        translate[翻译、译名定稿] --> review[审校、核验<br/>修改后抽查]
-        review --> coldread[逐章冷读、修改]
-    end
-    sample --> chapters
-    chapters --> unify[全书统稿]
-    unify --> check[生成文件、检查成品]
-    check --> deliver[交付译稿和交付说明]
-
-    classDef step fill:#ffffff,stroke:#687376,color:#2d3436
-    classDef confirm fill:#fbe9e4,stroke:#e17055,stroke-width:2px,color:#2d3436
-    style chapters fill:#f5f7f7,stroke:#98a4a5,color:#2d3436
-    class domain,trial,translate,review,coldread,unify,check,deliver step
-    class brief,sample confirm
-```
 
 gilva 把原文分成若干个翻译单元，按单元翻译和审校。每章审校完，再整章冷读。检查不通过的地方会退回修改。
 
