@@ -153,10 +153,14 @@ class Book:
         if self.process not in ("完整", "精简"):
             die(f"structure.json 的 process 是 {self.process!r}，可用值：完整、精简")
         self.units, self.chapters, self.chapter_ids = {}, [], {}
+        self.section_ranges = {}
         for ch in verify(self.root / "structure.json", st.get("chapters") or [], ["chapter", "sections"]):
             names = []
+            sections = self.section_ranges.setdefault(ch["chapter"], {})
             for s in verify(self.root / "structure.json", ch["sections"], ["section", "first", "last", "unit"]):
                 ids = self.span(s["first"], s["last"])
+                # 同一节分给多个单元时，冷读仍只复述一次。
+                sections.setdefault(str(s["section"]), []).append((s["first"], s["last"]))
                 got = self.units.setdefault(s["unit"], [])
                 got += [i for i in ids if i not in got]
                 self.chapter_ids.setdefault(ch["chapter"], []).extend(ids)
@@ -709,8 +713,18 @@ def chapter_progress(book, ch, units):
             todo.append(f"{m['mid']} 未回查")
         elif m["resolution"] == "译文问题" and m.get("severity") in ("P1", "P2") and resp.get(m["mid"], {}).get("action") != "已改":
             todo.append(f"{m['mid']} 判为译文问题（{m['severity']}），没有“已改”记录")
+    expected = book.section_ranges[ch]
+    counts = collections.Counter(str(s["section"]) for s in cr["summaries"])
+    todo.extend(f"缺少复述：{section}" for section in expected if section not in counts)
+    for section, count in counts.items():
+        if section not in expected:
+            todo.append(f"多余复述：{section}")
+        if count > 1:
+            todo.append(f"重复复述：{section}")
     for s in cr["summaries"]:
-        if s.get("matches_notes") is None:
+        if not isinstance(s["reader_summary"], str) or not s["reader_summary"].strip():
+            todo.append(f"复述为空：{s['section']}")
+        elif s.get("matches_notes") is None:
             todo.append(f"{s['section']} 复述未与 chapter_notes 对照")
         elif s["matches_notes"] is False and not s.get("resolution"):
             todo.append(f"{s['section']} 复述对不上，待回查（回查后在该条写 resolution）")

@@ -35,7 +35,8 @@
 输出
 写进 <输出文件路径>，格式如下：
 - marks：每条含 mid、id、zh_quote、type、note。mid 写成“块编号-R-序号”，如 ch03-b0012-R-1。“读着绊”的 note 先写清单里对应的那一种，例如“长定语：……”。
-- summaries：每节含 section、reader_summary。
+- summaries：按下表顺序每节写一条，包括没有标题的引子。section 照抄节号，写成字符串，不用标题代替。reader_summary 写你对这一节的复述。
+<各节编号和起止块>
 - 要写临时脚本的，只放在 <临时目录>。
 
 完成标准：本章每一块都读过；每条标记的 zh_quote 都能在对应块里逐字找到；每一节都有 reader_summary。

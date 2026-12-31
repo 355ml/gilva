@@ -247,7 +247,11 @@ def main():
             p.error(f"E.7 需要 --chapter，一次一章，可用值：{', '.join(chapters)}")
         ch = a.chapter[0]
         sheet = save(f"{ch}.zh.md", chapter_sheet([ch]))
+        ranges = [
+            f"- {section}：" + "、".join(f"{first}—{last}" for first, last in spans)
+            for section, spans in bk.section_ranges[ch].items()]
         finish(f"{ch}.E.7", template(cold, None), {
+            "各节编号和起止块": "\n".join(ranges),
             "书籍定位，写明书的类型和目标读者": positioning(bk), "前文提要": earlier(ch),
             "第 <N> 章": ch, "N": ch, "本章中文稿，每块带块编号": f"在 {sheet}，方括号里是块编号",
             "输出文件路径": bk.root / "reviews" / f"{ch}.coldread.json"})

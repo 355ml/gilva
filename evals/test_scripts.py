@@ -30,6 +30,13 @@ class Base(unittest.TestCase):
     def status(self, *a):
         return run("book.py", "status", self.d, *a)
 
+    def split_ch01(self):
+        st = self.read("structure.json")
+        st["chapters"][0]["sections"] = [
+            {"section": "0", "first": "ch01-b0001", "last": "ch01-b0002", "unit": "ch01-r1"},
+            {"section": "1", "first": "ch01-b0003", "last": "ch01-b0004", "unit": "ch01-r1"}]
+        self.write("structure.json", st)
+
     def set_zh(self, i, zh, unit="ch01-r1"):
         t = self.read(f"translations/{unit}.json")
         next(b for b in t["blocks"] if b["id"] == i)["zh"] = zh
@@ -142,6 +149,29 @@ class Status(Base):
         t["blocks"][0]["note"] = "备注"
         self.write("translations/ch01-r1.json", t)
         self.assertIn("单元完成", self.status("--unit", "ch01-r1").stdout)
+
+    def test_coldread_requires_one_summary_per_section(self):
+        self.split_ch01()
+        self.finish_ch01()
+        for sections, problems in [
+            (["1"], ["缺少复述：0"]),
+            (["1", "1"], ["缺少复述：0", "重复复述：1"]),
+            (["0", "1", "2"], ["多余复述：2"]),
+            (["0", "1"], []),
+        ]:
+            with self.subTest(sections=sections):
+                summaries = [{"section": s, "reader_summary": "复述", "matches_notes": True} for s in sections]
+                self.write("reviews/ch01.coldread.json", {"marks": [], "summaries": summaries})
+                out = self.status().stdout
+                self.assertIn("ch01: 待回查" if problems else "ch01: 完成", out)
+                for problem in problems:
+                    self.assertIn(problem, out)
+
+    def test_blank_summary_cannot_complete_chapter(self):
+        self.finish_ch01()
+        self.write("reviews/ch01.coldread.json", {"marks": [], "summaries": [
+            {"section": "1", "reader_summary": "  ", "matches_notes": True}]})
+        self.assertIn("复述为空：1", self.status().stdout)
 
     def test_marks_visible_while_coldread_edits_pending(self):
         self.finish_ch01()
@@ -283,6 +313,14 @@ class Prompts(Base):
                   ["E.8", "--unit", "ch01-r1"], ["E.9", "--unit", "ch01-r1", "--about", "指代"], ["E.10", "--chapter", "ch01"], ["E.11"]):
             left = set(re.findall(r"<[^<>\n]+>", self.prompt("--card", *a))) - {"<块编号>", "<序号>"}
             self.assertFalse(left, (a, left))
+
+    def test_coldread_lists_sections_including_untitled_intro(self):
+        self.split_ch01()
+        text = self.prompt("--card", "E.7", "--chapter", "ch01")
+        self.assertIn("0：ch01-b0001—ch01-b0002", text)
+        self.assertIn("1：ch01-b0003—ch01-b0004", text)
+        for hidden in ("ch02-b0001", "The Town That Counted Everything", "structure.json", "chapter_notes"):
+            self.assertNotIn(hidden, text)
 
     def test_coldread_is_isolated(self):
         text = self.prompt("--card", "E.7", "--chapter", "ch01")

@@ -135,6 +135,8 @@
 {"chapter": "ch03", "marks": [{"mid": "ch03-b0012-R-1", "id": "ch03-b0012", "zh_quote": "…", "type": "读着绊", "note": "…", "resolution": "译文问题", "category": "C1", "severity": "P3"}], "summaries": [{"section": "3.2", "reader_summary": "…", "matches_notes": true}]}
 ```
 
+`summaries` 按本章在 `structure.json` 中的节号顺序填写。每个节号只写一条复述，跨单元的同一节合起来写。没有标题的引子如果单独编了节号，也要复述。`reader_summary` 不能为空。
+
 `type` 取值：读不懂、读着绊、像是错了、不知是什么。“读着绊”的 `note` 以冷读提示词模板里对应的常见样子开头，如“长定语：……”。`matches_notes` 由统筹填写。标记的 `resolution`、`category`、`severity` 由译者回查后写进本单元的 `marks.json`，脚本读的时候合并；直接填在冷读记录里的也认。`resolution` 取值：译文问题、原文本身就难、冷读误读，判为译文问题时 `category` 和 `severity` 必填。`matches_notes` 为 false 的，回查后在同一条写 `resolution`。
 
 回查结论（`<unit>.marks.json`，数组）：
