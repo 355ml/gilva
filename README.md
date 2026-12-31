@@ -1,8 +1,8 @@
 # gilva
 
-gilva 是一个 skill，用来把英文书和长文译成中文。skill 是写给 AI 的工作说明，安装在 AI 编程工具中。
+gilva 是一个英译中翻译工具，适用于整本书和长文。翻译与审校相互独立，兼顾原文的准确传达和中文的自然表达。
 
-gilva 可在 [Claude Code](https://claude.com/claude-code) 和 [Codex](https://openai.com/codex/) 中使用。目前只在 Claude Code 中测试过完整的翻译流程。
+gilva 以 skill 的形式安装在 [Claude Code](https://claude.com/claude-code) 或 [Codex](https://openai.com/codex/) 中。skill 是一套写给 AI 的工作说明，告诉它如何翻译、审校和交付译稿。
 
 gilva 的翻译方法最初来自两本英文书的翻译实践。此后，我们又根据翻译和审校另外三本书时发现的问题，修订了翻译流程和检查规则。
 
@@ -42,6 +42,7 @@ gilva 的翻译和检查都由 AI 完成，不能代替专业译者或编辑的�
 
 | 项目 | 要求或现状 |
 |---|---|
+| 测试情况 | Claude Code 已测试完整翻译流程。Codex 已跑通短文精简流程，尚未用 gilva 测试完整流程或翻译整本书 |
 | Claude Code | 需要安装并登录。翻译和检查译稿时，Claude Code 需要调用多个独立的 AI（子代理） |
 | 文件和网络访问 | 需要允许 Claude Code 读写本地文件、运行 Python 脚本，并联网查证术语和专有名词 |
 | Python | 需要 3.8 或更高版本，用于记录进度、检查漏译和核对译稿 |
@@ -238,7 +239,9 @@ rm ~/.claude/skills/gilva
 
 ### 在 Codex 中使用
 
-最初的两本英文书是在 Codex 中翻译的，当时这套翻译方法还没有整理成 skill。整理成 skill 后，我们在 Codex CLI 中验证了 gilva 的安装和加载，还没有测试完整的翻译流程。建议先用一篇短文试用。
+最初的两本英文书是在 Codex 中翻译的，当时这套翻译方法还没有整理成 skill。
+
+整理成 skill 后，我们在 Codex CLI 中验证了 gilva 的安装和加载。另一次测试中，Codex 直接使用仓库里的翻译规则和脚本，按精简流程译完了 [The Last Timetable](evals/files/short-essay.md)（431 个英文词）。我们还没有在 Codex 中用 gilva 测试完整流程或翻译整本书。建议先用一篇短文试用。
 
 安装时，把第 3 步的命令换成：
 
