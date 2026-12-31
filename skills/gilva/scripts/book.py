@@ -497,7 +497,7 @@ class Book:
         out = [t for t in self.terms if not (t.get("gloss_at_first") or "").strip()]
         if ids is None:
             return out
-        text = "\n".join(self.src[i].get("text", "") for i in ids).lower()
+        text = "\n".join(term_text(self.src[i].get("text", "")) for i in ids).lower()
         return [t for t in out if (en := t["en"].lower()) in text and re.search(rf"(?<!\w){re.escape(en)}(?!\w)", text)]
 
     def order(self):
@@ -583,7 +583,7 @@ class Book:
             return self._unsettled[unit]
         out = self._unsettled[unit] = []
         ids = set(self.units[unit])
-        text = "\n".join(self.src[i]["text"] for i in self.need(unit)).lower()
+        text = "\n".join(term_text(self.src[i]["text"]) for i in self.need(unit)).lower()
         for t in self.pending():
             en = t["en"].lower()
             # 先查子串再用正则：待定的词条上千时，逐条跑正则太慢
@@ -612,6 +612,28 @@ NEAR = 5
 TAIL = r"(?:s|es|ed|d|ing|ly|['’]s|s['’])?(?!\w)"
 
 
+# 只认词外成对的强调标记。下划线是正则的词字符，不能把标识符里的下划线也当作分隔符。
+EMPHASIS = re.compile(
+    r"(?P<code>`+).*?(?P=code)(?!`)"  # 跳过行内代码
+    r"|(?<![\w\\])(?P<mark>_{1,3}|\*{1,3})(?![_*\s])(?P<body>.+?)(?<![_*\s\\])(?P=mark)(?!\w)",
+    re.S,
+)
+
+
+def term_text(text, *, keep_offsets=False):
+    """仅在术语匹配时忽略强调标记。需要返回原文位置时，用等宽空格占位。"""
+    if "_" not in text and "*" not in text:
+        return text
+
+    def unwrap(m):
+        if m["code"]:
+            return m[0]
+        pad = " " * len(m["mark"]) if keep_offsets else ""
+        return pad + m["body"] + pad
+
+    return EMPHASIS.sub(unwrap, text)
+
+
 def loose(en):
     """buy side 也认 buy-side，撇号直的弯的都认。"""
     return re.sub(r"['’]", "['’]", re.sub(r"(?:\\ |\\-)+", lambda m: r"[\s-]+", re.escape(en)))
@@ -619,6 +641,11 @@ def loose(en):
 
 def english(en, text, longer=()):
     """英文词在原文里单独出现的位置。只有几个字母的要整个词对上，免得 art 配到 article；落在更长的词条里的不算。"""
+    return _english(en, term_text(text, keep_offsets=True), longer)
+
+
+def _english(en, text, longer):
+    """在已处理强调标记的文本里匹配，全书扫描时每块只处理一次。"""
     rx = rf"(?<!\w){loose(en)}{TAIL if len(en) <= 7 else ''}"
     spans = [m.span() for x in longer for m in re.finditer(rf"(?<!\w){loose(x)}", text, re.I)]
     # 大写开头的是专名，不认小写的普通词：Universa 不该配到 universal
@@ -1256,6 +1283,7 @@ def cmd_terms(book, a):
         return old_names(book)
     order = book.order()
     zh = {i: b for u in book.units for i, b in book.trans(u)[0].items()}
+    source = {i: term_text(book.src[i]["text"]) for i in order if i in zh}
     text = {i: b.get("zh", "") for i, b in zh.items()}
     n = 0
     for t in book.terms:
@@ -1263,7 +1291,7 @@ def cmd_terms(book, a):
             continue
         # “agent”落在“principal-agent problem”里的，归那一条管
         longer = [x["en"] for x in book.terms if t["en"].lower() in x["en"].lower() and x["en"].lower() != t["en"].lower()]
-        hits = [i for i in order if i in zh and english(t["en"], book.src[i]["text"], longer)]
+        hits = [i for i, s in source.items() if _english(t["en"], s, longer)]
         # 同一个词在几个领域各有译名时，用了其中任何一个都算用了定译；用得对不对由审校按语境规则判断
         ok_zh = [x["zh"] for x in book.terms if x["en"].lower() == t["en"].lower()]
         miss = [i for i in hits if not any(z in zh[i].get("zh", "") for z in ok_zh) and not zh[i].get("keep_original")]

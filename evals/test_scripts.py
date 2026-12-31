@@ -1249,6 +1249,34 @@ class FourthBook(Base):
         self.assertEqual(book.english("agent", "The principal-agent problem", ["principal-agent problem"]), [])
         self.assertTrue(book.english("heuristic", "heuristically"))
 
+    def test_markdown_term_boundaries(self):
+        sys.path.insert(0, str(SKILL / "scripts"))
+        import book
+        s = 'The _Crania_, __Crania__ and *Crania*.'
+        self.assertEqual(book.english("Crania", s), [5, 16, 30])
+        self.assertEqual(book.english("Globigerina mud", "_Globigerina_ mud"), [1])
+        self.assertEqual(book.english("agent", "principal-_agent_ problem", ["principal-agent problem"]), [])
+        self.assertEqual(book.english("art", "fine_art art_work _article_ _art"), [])
+        self.assertEqual(book.english("fine_art", "_fine_art_"), [1])
+        self.assertEqual(book.english("init", "`__init__` and _init_"), [16])
+        self.assertEqual(book.english("art", r"\_art\_"), [])
+
+    def test_emphasized_terms_in_unit_checks(self):
+        self.locale()
+        self.src("ch01-b0002", text="A _Crania_.")
+        self.src("ch01-b0003", text="A _Crania_ and another _Crania_.")
+        self.src("ch01-b0004", text="A fossil_Crania.")
+        self.set_zh("ch01-b0002", "一隻髑髏貝。")
+        self.add({"en": "Crania", "zh": "髑髏貝", "status": "待定", "gloss_at_first": ""})
+        r = run("book.py", "terms", self.d, "--term", "Crania")
+        self.assertIn("原文出现 2 块，没用定译 1 块", r.stdout)
+        self.assertIn("ch01-b0003", r.stdout)
+        for flag in ("--pending", "--gloss"):
+            self.assertIn("Crania", run("book.py", "terms", self.d, flag, "--unit", "ch01-r1").stdout)
+        r = run("prompt.py", self.d, "--card", "E.16", "--unit", "ch01-r1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("ch01-b0002", (self.d / "work/terms.1.md").read_text(encoding="utf-8"))
+
     def test_italics_and_temp_dir_in_prompt(self):
         self.src("ch01-b0004", html="<p>A ledger is a form of <i>attention</i>.</p>")
         out = run("prompt.py", self.d, "--card", "E.2", "--unit", "ch01-r1").stdout.strip()

@@ -202,7 +202,7 @@ def main():
     if a.card == "E.16":
         units = bk.pick([a.unit] if a.unit else None)
         ids = {i for x in units for i in bk.units[x]}
-        text = {i: re.sub(r"<[^>]+>", "", bk.src[i]["text"]) for x in bk.units for i in bk.need(x)}
+        text = {i: B.term_text(re.sub(r"<[^>]+>", "", bk.src[i]["text"])) for x in bk.units for i in bk.need(x)}
 
         def spot(en):
             """第一次出现的地方：(块编号, 前后一小段原文)。"""
