@@ -1,5 +1,7 @@
 # gilva
 
+**简体中文** · [繁體中文（臺灣）](README.zh-TW.md)
+
 gilva 可以把英文书和长文译成大陆简体中文或台湾繁体中文。翻译与审校相互独立，兼顾原文的准确传达和中文的自然表达。
 
 gilva 以 skill 的形式安装在 [Claude Code](https://claude.com/claude-code) 或 [Codex](https://openai.com/codex/) 中。skill 是一套写给 AI 的工作说明，告诉它如何翻译、审校和交付译稿。
