@@ -32,7 +32,7 @@ def load_notes(bk):
             B.die(f"{path.name} 第 {n} 条的块编号 {x['id']} 不存在")
         if not x["after"] or bool(x.get("note")) == bool(x.get("insert")):
             B.die(f"{path.name} 第 {n} 条要写 after，再在 note 和 insert 里写一个")
-    return [(x["id"], x["after"], f"（译者注：{x['note']}）" if x.get("note") else x["insert"]) for x in notes]
+    return [(x["id"], x["after"], f"（{bk.note_label}：{x['note']}）" if x.get("note") else x["insert"]) for x in notes]
 
 
 def akin(en, text):
@@ -71,24 +71,24 @@ def plan(bk):
     for t, g in glossed:
         i, _ = bk.first_use(t, clean, order)
         # 括注里带着说明，清单里又给同一个词写了注，读者会连着看两遍
-        if i and g.startswith("（译者注："):
+        if i and g.startswith(B.NOTE_PREFIXES):
             here[i].append((t, g))
     for i, after, text in notes:
         zh = clean[i]
         for t, g in here[i]:
-            if text.startswith("（译者注：") and t["en"] in g and (t["en"] in text or t["zh"] in after):
+            if text.startswith(B.NOTE_PREFIXES) and t["en"] in g and (t["en"] in text or t["zh"] in after):
                 bad.append(f"{i} “{t['zh']}”在术语表和 annotations.jsonl 里各有一条注，会插两遍；留一条")
         if (n := zh.count(after)) != 1:
             bad.append(f"{i} “{after}”在译文里出现 {n} 次，要正好一次")
             continue
         end = zh.index(after) + len(after) - after.endswith("。")
         if end in put[i]:
-            bad.append(f"{i} “{after}”后面已有{put[i][end]}；两条合成一条，写进术语表的 gloss_at_first，如“（译者注：原文，说明）”")
-        elif zh.startswith("（译者注：", end):
+            bad.append(f"{i} “{after}”后面已有{put[i][end]}；两条合成一条，写进术语表的 gloss_at_first，如“（{bk.note_label}：原文，说明）”")
+        elif zh.startswith(B.NOTE_PREFIXES, end):
             bad.append(f"{i} “{after}”后面已有别的译者注；先在译文里删掉旧的")
         else:
             put[i][end] = text
-            if text.startswith("（译者注：") and any(m.start() < end < m.end() for m in B.PAREN.finditer(zh)):
+            if text.startswith(B.NOTE_PREFIXES) and any(m.start() < end < m.end() for m in B.PAREN.finditer(zh)):
                 look.append(f"{i} 译者注插进了作者自己的括号里，会套成两层；after 写到后括号为止：{after}")
     new = dict(now)
     for i, adds in put.items():

@@ -30,6 +30,11 @@ class Base(unittest.TestCase):
     def status(self, *a):
         return run("book.py", "status", self.d, *a)
 
+    def locale(self, target="zh-TW"):
+        st = self.read("structure.json")
+        st["target_locale"] = target
+        self.write("structure.json", st)
+
     def split_ch01(self):
         st = self.read("structure.json")
         st["chapters"][0]["sections"] = [
@@ -56,6 +61,90 @@ class Base(unittest.TestCase):
         h = json.loads(run("book.py", "sample", self.d, "--unit", "ch01-r1", "--kind", "revised").stderr.split("：", 1)[1])
         self.write(f"reviews/{name}.spotcheck.{kind + '.' if kind != 'final' else ''}{n}.json",
                    {"kind": kind, "sampled": ["ch01-b0003"], "hashes": h, "findings": [], "passed": True, **more})
+
+
+class Locale(Base):
+    def test_legacy_and_invalid(self):
+        before = self.read("structure.json")
+        self.assertIn("大陆简体（zh-CN）", self.status().stdout)
+        self.assertEqual(before, self.read("structure.json"))
+        self.locale()
+        self.assertIn("台湾繁体（zh-TW）", self.status().stdout)
+        for value in ("zh-HK", "", None, []):
+            self.locale(value)
+            r = self.status()
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("target_locale", r.stderr)
+
+    def alarms(self, text):
+        self.set_zh("ch01-b0002", text)
+        out = run("book.py", "check", self.d, "--unit", "ch01-r1").stdout
+        return [row for row in map(json.loads, out.splitlines()) if row.get("id") == "ch01-b0002"]
+
+    def test_tw_alarms(self):
+        text = "1871年，或許大概有1,500人。"
+        self.assertIn("数字分节", {w["check"] for w in self.alarms(text)})
+        self.locale()
+        self.assertFalse(self.alarms(text + "吃過麵才回床上看一群人。"))
+        warnings = self.alarms(text + "“纔喫牀羣麪” 这套软件、軟件，待核對。")
+        self.assertTrue({"地区用字", "简体残字", "引号", "工作备注"} <= {w["check"] for w in warnings})
+        for a, b in zip("纔喫牀羣麪", "才吃床群麵"):
+            self.assertTrue(any(f"「{a}」是否用「{b}」" in w["snippet"] for w in warnings))
+
+    def test_tw_original_quote_waiver(self):
+        self.locale()
+        text = "1871年，他或許讀過，大概引自「喫飯」。"
+        w, = self.alarms(text)
+        self.write("waivers.jsonl", dict(w, reason="保留原文"))
+        self.assertFalse(self.alarms(text))
+        self.assertTrue(self.alarms("他說，" + text)[0]["stale"])
+
+    def test_same_evidence_gate(self):
+        g = self.read("glossary.json")
+        g["terms"][0]["source"] = " "
+        self.write("glossary.json", g)
+        for locale in ("zh-CN", "zh-TW"):
+            self.locale(locale)
+            self.assertIn("缺出处", run("book.py", "terms", self.d, "--pending").stdout)
+            r = run("prompt.py", self.d, "--card", "E.2", "--unit", "ch01-r1")
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("译名缺出处", r.stderr)
+
+    def test_new_domain_requires_review(self):
+        self.locale()
+        self.write("notes/ch01-r1.term_candidates.jsonl", {"en": "ledger", "domain": "计算机", "zh": "帳本"})
+        self.assertIn("候选还没处理", run("book.py", "terms", self.d, "--pending", "--unit", "ch01-r1").stdout)
+
+    def test_tw_context_and_exceptions(self):
+        self.locale()
+        text = "1871年，他大概也許讀過「品質」和「質量」，用了 `軟件`。"
+        self.assertFalse(self.alarms(text))
+        found = self.alarms(text + "裏面有軟件。")
+        self.assertEqual([w["check"] for w in found], ["地区用字", "地区用字"])
+        self.assertIn("裡", found[0]["snippet"])
+        self.assertIn("軟體", found[1]["snippet"])
+
+    def test_tw_baseline_ignores_notes(self):
+        self.locale()
+        def baseline():
+            r = run("book.py", "baseline", self.d, "--unit", "ch01-r1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout
+        src = self.read("source/sections/ch01.json")
+        src[1]["text"] = "A sample of English prose. " * 10
+        self.write("source/sections/ch01.json", src)
+        text = "這是臺灣繁體中文的測試。" * 7
+        self.set_zh("ch01-b0002", text)
+        before = baseline()
+        self.set_zh("ch01-b0002", text + "（譯者註：補充說明（附例）。）")
+        self.assertEqual(before, baseline())
+
+    def test_tw_numbers(self):
+        src = self.read("source/sections/ch01.json")
+        src[1]["text"] = "In the 1960s sales reached 30,000."
+        self.write("source/sections/ch01.json", src)
+        self.locale()
+        self.assertFalse(self.alarms("20世紀60年代，銷量達到3萬。"))
 
 
 class Status(Base):
@@ -303,6 +392,27 @@ class Prompts(Base):
         r = run("prompt.py", self.d, *a)
         self.assertEqual(r.returncode, 0, r.stderr)
         return Path(r.stdout.strip()).read_text(encoding="utf-8")
+
+    def test_locale_cards(self):
+        self.locale("zh-CN")
+        self.assertIn("style-defaults.md", self.prompt("--card", "E.1", "--unit", "ch02-r1"))
+        self.locale()
+        for args in (["E.1", "--unit", "ch02-r1"], ["E.2", "--unit", "ch01-r1"],
+                     ["E.7", "--chapter", "ch01"], ["E.10"], ["E.11"]):
+            text = self.prompt("--card", *args)
+            self.assertIn("台湾繁体（zh-TW）", text)
+            self.assertNotIn("style-defaults.md", text)
+            if args[0] in ("E.7", "E.11"):
+                for hidden in ("style-zh-TW.md", "glossary.json", "structure.json", "The Town That Counted Everything"):
+                    self.assertNotIn(hidden, text)
+            else:
+                self.assertIn("style-zh-TW.md", text)
+        g = self.read("glossary.json")
+        g["terms"][0]["status"] = "待定"
+        self.write("glossary.json", g)
+        card = self.prompt("--card", "E.16")
+        self.assertIn("style-zh-TW.md", card)
+        self.assertNotIn("用大陆媒体", card)
 
     def test_no_placeholder_left(self):
         import re
@@ -929,6 +1039,31 @@ class Annotate(Base):
         r = run("book.py", "terms", self.d)
         self.assertNotIn("没定要不要", r.stderr)
         self.assertNotIn("括注“不要”", r.stdout)
+
+    def test_tw_gloss_note_and_readback(self):
+        self.locale()
+        self.write("glossary.json", {"version": 3, "terms": [
+            {"en": "ledger", "zh": "帳冊", "gloss_at_first": "（ledger）"},
+            {"en": "attention", "zh": "注意力", "gloss_at_first": "（attention）"}]})
+        self.set_zh("ch01-b0002", "他說：「帳冊」寫得明白。")
+        self.set_zh("ch01-b0003", "我問：「你說的『注意力』指什麼？」")
+        self.notes({"id": "ch01-b0002", "after": "明白", "note": "說明（補充）"})
+        run("book.py", "snapshot", self.d, "--unit", "ch01-r1")
+        self.assertEqual(run("annotate.py", self.d, "--write").returncode, 0)
+        self.assertEqual(self.zh("ch01-b0002"), "他說：「帳冊」（ledger）寫得明白（譯者註：說明（補充））。")
+        self.assertIn("『注意力』（attention）", self.zh("ch01-b0003"))
+        self.assertIn("改了 0 块", run("annotate.py", self.d, "--write").stderr)
+        sys.path.insert(0, str(SKILL / "scripts"))
+        import book
+        self.assertEqual(book.bare(self.zh("ch01-b0002")), "他說：「帳冊」寫得明白。")
+        st = self.read("structure.json")
+        st["chapters"] = st["chapters"][:1]
+        self.write("structure.json", st)
+        self.write("source/sections/ch02.json", [])
+        path = self.d / "tw.md"
+        path.write_text("\n\n".join(b["zh"] for b in self.read("translations/ch01-r1.json")["blocks"]), encoding="utf-8")
+        r = run("readback.py", self.d, path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_gloss_goes_to_first_use_and_can_be_rerun(self):
         self.terms(Edwin="（Edwin Tarrant）")

@@ -23,11 +23,19 @@
 
 例: book.py status ~/books/ledger --unit ch03-r1
 """
-import argparse, collections, datetime, difflib, hashlib, html, json, math, random, re, shutil, sys, time
+import argparse, collections, csv, datetime, difflib, hashlib, html, json, math, random, re, shutil, sys, time
 from pathlib import Path
 
 TRANSLATE = {"heading", "paragraph", "quote", "list", "figure_caption", "table_caption", "table", "note"}
 KNOWN = TRANSLATE | {"image", "decoration", "anchor", "reference", "formula", "code"}
+LOCALES = {
+    "zh-CN": ("大陆简体", "style-defaults.md", "译者注"),
+    "zh-TW": ("台湾繁体", "style-zh-TW.md", "譯者註"),
+}
+NOTE_PREFIXES = tuple(f"（{label}：" for _, _, label in LOCALES.values())
+# 仅生成检查词的繁体形式，不改写书稿。
+TW_CHECK = str.maketrans("许来显几数绝顶约将没无别导由于从虽却仅应须会对换为现译图页",
+                         "許來顯幾數絕頂約將沒無別導由於從雖卻僅應須會對換為現譯圖頁")
 # 默认限定语词表：principles.md 1.3 列出的词。对应说法宁宽勿窄，减少误报。
 LIMITERS = {
     "may": ["可能", "也许", "或许", "可以", "未必", "不一定"], "might": ["可能", "也许", "或许", "未必", "不一定"],
@@ -45,6 +53,7 @@ FORMS = {"seem": "seems?|seemed",
 # 词表里的词落在这些说法里时不是限定语，查之前先去掉
 NOT_LIMITING = re.compile(r"\bat some point\b|\bmost notably\b|(?:\bnot|n['’]t) nearly\b|(?:\bcould|\bcan)(?:not|n['’]t)? possibly\b"
                           r"|\bso that (?:\w+ ){1,3}might\b", re.I)
+TW_NUMBERS = str.maketrans("萬億餘紀", "万亿余纪")
 SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12, "万": 1e4, "亿": 1e8, "万亿": 1e12}
 # 复审“无问题”的块时优先抽这些；标题和图表题太短，看不出审校有没有漏
 BODY = {"paragraph", "quote", "list", "note"}
@@ -134,12 +143,21 @@ def waiver_hash(zh):
     return zh_hash(bare(zh))
 
 
+def missing_source(t):
+    source = t.get("source")
+    return t.get("status") == "已定" and not (isinstance(source, str) and source.strip())
+
+
 class Book:
     def __init__(self, root):
         self.root = Path(root)
         st = load(self.root / "structure.json")
         if st is None:
             die(f"{self.root}/structure.json 不存在；先完成立项（setup.md），格式见 formats.md")
+        self.target_locale = st.get("target_locale", "zh-CN")
+        if not isinstance(self.target_locale, str) or self.target_locale not in LOCALES:
+            die("structure.json 的 target_locale 必须是 zh-CN 或 zh-TW")
+        self.locale_name, self.style_file, self.note_label = LOCALES[self.target_locale]
         self.files, self.src = [], {}
         for f in sorted((self.root / "source/sections").glob("*.json")):
             blocks = verify(f, rows(f), ["id", "type"], {"type": KNOWN})
@@ -169,6 +187,20 @@ class Book:
             self.chapters.append((ch["chapter"], names))
         self.unit_of = {i: u for u, ids in self.units.items() for i in ids}
         self.cfg = load(self.root / "check_config.json", {})
+        self.limiters = self.cfg.get("limiters", LIMITERS)
+        self.work_notes = self.cfg.get("work_notes", WORK_NOTES)
+        self.guard = GUARD
+        if self.target_locale == "zh-TW":
+            with (Path(__file__).resolve().parents[1] / "references/zh-TW.tsv").open(encoding="utf-8") as f:
+                self.tw_forms = {row["待核"]: row["正文建議"] for row in csv.DictReader(f, delimiter="\t")}
+            self.tw_pattern = re.compile("|".join(map(re.escape, sorted(self.tw_forms, key=len, reverse=True))))
+
+            def both(words):
+                return list(dict.fromkeys(words + [w.translate(TW_CHECK) for w in words]))
+
+            self.limiters = {k: both(v) for k, v in self.limiters.items()}
+            self.work_notes = both(self.work_notes)
+            self.guard = both(GUARD)
         g = load(self.root / "glossary.json", {})
         self.gver = g.get("version")
         self.terms = verify(self.root / "glossary.json", g.get("terms", []), ["en", "zh"], {"status": {"已定", "待定", "存疑"}})
@@ -266,14 +298,14 @@ class Book:
         n = sum(max(j - i, l - k) for tag, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if tag != "equal")
         if n > MINOR_CHARS:
             yield f"改了 {n} 个字，超过 {MINOR_CHARS} 个"
-        guard = GUARD + [w for ws in self.cfg.get("limiters", LIMITERS).values() for w in ws if len(w) > 1]
+        guard = self.guard + [w for ws in self.limiters.values() for w in ws if len(w) > 1]
         x, y = (FIXED.sub("〇", s.replace("已经", "已").replace("多半", "多")) for s in (a, b))
         # 单字在去掉固定词以后比，多字的词照原文比
         moved = [w for w in dict.fromkeys(guard) if (x.count(w) != y.count(w) if len(w) == 1 else a.count(w) != b.count(w))]
         if moved:
             yield f"动了表示否定、因果、程度或把握的字词：{'、'.join(moved)}"
         # 数词逐个比；阿拉伯数字整个比
-        if any(re.findall(p, x) != re.findall(p, y) for p in (r"\d+(?:[.,，]\d+)*", r"[一二两三四五六七八九十百千万亿半]")):
+        if any(re.findall(p, x) != re.findall(p, y) for p in (r"\d+(?:[.,，]\d+)*", r"[一二两兩三四五六七八九十百千万萬亿億半]")):
             yield "动了数字"
         # “一支”去掉了不比，但“一支”换成“几支”“每支”要拦
         elif any((a.count("一" + c) - b.count("一" + c)) * (len(re.findall(f"(?<!少)[几数多每各]{c}", a)) - len(re.findall(f"(?<!少)[几数多每各]{c}", b))) < 0
@@ -510,21 +542,23 @@ class Book:
     def after_quote(text, at, zh):
         """译名外面正好套着一层引号的，括注放在引号外。返回插入位置。"""
         end = at + len(zh)
-        return end + 1 if at and text[at - 1] + text[end:end + 1] in ("“”", "‘’") else end
+        return end + 1 if at and text[at - 1] + text[end:end + 1] in ("“”", "‘’", "「」", "『』") else end
 
     @staticmethod
     def gloss_forms(t, g):
         """译名带括注的几种写法。"""
-        return [t["zh"] + q + g for q in ("", "”", "’")]
+        return [t["zh"] + q + g for q in ("", "”", "’", "」", "』")]
 
     def pending(self):
-        """术语表里还没定稿的词条。"""
-        return [t for t in self.terms if t.get("status") in ("待定", "存疑")]
+        """两种地区使用同一标准，已定但没有依据的词条也要补查。"""
+        return [t for t in self.terms if t.get("status") in ("待定", "存疑") or missing_source(t)]
 
     def candidates(self, unit):
         """译者交了、统筹还没处理的术语候选：不在术语表里，也没标“不收”。"""
         path = self.root / "notes" / f"{unit}.term_candidates.jsonl"
-        known, out = {t["en"].lower() for t in self.terms}, []
+        known = {(t["en"].lower(), t.get("domain", "")) for t in self.terms}
+        names = {en for en, _ in known}
+        out = []
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines() if path.exists() else [], 1):
             if not line.strip():
                 continue
@@ -536,7 +570,10 @@ class Book:
             if c.get("status") == "不收":
                 if not c.get("reason"):
                     die(f"{path.name} 第 {n} 行（{en}）标了“不收”，但没写 reason")
-            elif en.lower() not in known:
+                continue
+            # 老候选没写领域时沿用按英文匹配的办法。新领域必须另定译名。
+            domain = c.get("domain")
+            if en.lower() not in names or (domain and (en.lower(), domain) not in known):
                 out.append(c)
         return out
 
@@ -551,7 +588,8 @@ class Book:
             en = t["en"].lower()
             # 先查子串再用正则：待定的词条上千时，逐条跑正则太慢
             if t.get("first_occurrence") in ids or (en in text and re.search(rf"(?<!\w){re.escape(en)}", text)):
-                out.append(f"译名{t['status']}：{t['en']} → {t['zh']}")
+                reason = "缺出处" if missing_source(t) else t["status"]
+                out.append(f"译名{reason}：{t['en']} → {t['zh']}")
         out += [f"候选还没处理：{c['en']} → {c.get('zh', '')}" for c in self.candidates(unit)]
         return out
 
@@ -733,6 +771,8 @@ def chapter_progress(book, ch, units):
 
 
 def cmd_status(book, a):
+    if not a.unit:
+        print(f"目标地区：{book.locale_name}（{book.target_locale}）")
     if book.pending():
         print(f"术语表还有 {len(book.pending())} 条译名没定稿：不能统稿，全书不算完成（terms --pending 列出）")
     lost = [i for i, b in book.src.items() if b["type"] in TRANSLATE and i not in book.unit_of]
@@ -761,7 +801,7 @@ def words(en):
 
 
 # 译者注，里面可以再套一层括号；括号里只有外文的括注，如“（John Polkinghorne）”
-REMARK = re.compile(r"（译者注：[^（）]*(?:（[^（）]*）[^（）]*)*）")
+REMARK = re.compile(r"（(?:译者注|譯者註)：[^（）]*(?:（[^（）]*）[^（）]*)*）")
 FOREIGN = re.compile(r"（[^（）\u4e00-\u9fff]*[A-Za-z][^（）\u4e00-\u9fff]*）")
 
 
@@ -796,6 +836,7 @@ def rewritten(en, n, zh):
     认得的：1960s 写成“20世纪60年代”，2000s 写成“21世纪”，30,000 写成“3万”，more than $20 billion 写成“200多亿”，
     $200 to $400 billion 写成“2000亿～4000亿”，1-in-10,000 写成“万分之一”。
     """
+    zh = zh.translate(TW_NUMBERS)
     over = re.search(r"\b(?:more than|over|above|upwards? of|exceed\w*|at least|plus)\b", en, re.I)
     big = [float(x) * SCALE[k] for x, k in re.findall(rf"(\d+(?:\.\d+)?)\s*{'[多余]?' if over else ''}(万亿|亿|万)", zh)]
     unit = "(thousand|million|billion|trillion)\\b"
@@ -815,12 +856,28 @@ def rewritten(en, n, zh):
     return True
 
 
+def taiwan_alarms(book, i, zh):
+    covered = set()
+    for m in book.tw_pattern.finditer(zh):
+        covered.update(range(*m.span()))
+        word = m[0]
+        context = zh[max(0, m.start() - 8):m.end() + 8]
+        yield i, "地区用字", f"{context}：核对「{word}」是否用「{book.tw_forms[word]}」"
+    # 常见残字只提示，尤其是一简对多繁的字，不能自动替换。
+    for m in re.finditer("[这们说话书读国时会个为发过还没进实让问学应译页图写简体开关间条点电网车门风买卖听见从来几对样经长数万亿质约线观现机动总认无业产带标记检验录钟头边达转师场规类与种软词语爱乐]", zh):
+        if m.start() in covered:
+            continue
+        yield i, "简体残字", f"{zh[max(0, m.start() - 8):m.end() + 8]}：核对「{m[0]}」"
+    if re.search("[“”]|‘[^’\n]+’", zh):
+        yield i, "引号", "横排引号用「」和『』，原样引文除外"
+
+
 def alarms(book, unit):
     for i, why in untranslated(book, unit):
         yield i, "缺译", why
     tr, _ = book.trans(unit)
     old, _ = book.trans(unit, "translations_old")
-    limiters = book.cfg.get("limiters", LIMITERS)
+    limiters = book.limiters
     base = book.cfg.get("length_baseline", 1.6)
     for i in tr.keys() - set(book.units[unit]):
         yield i, "缺译", "译文里有本单元不存在的块编号"
@@ -844,8 +901,13 @@ def alarms(book, unit):
         for n in dict.fromkeys(re.findall(r"\d+(?:\.\d+)?", plain)):
             if n not in have and not rewritten(plain, n, flat):
                 yield i, "数字", n
+        if book.target_locale == "zh-TW":
+            yield from taiwan_alarms(book, i, re.sub(r"`[^`]*`|<[^>]*>", " ", prose(zh)))
         for x in dict.fromkeys(re.findall(r"(?<![\d,，.])\d[,，]\d{3}(?![\d,，])", prose(zh))):
-            yield i, "数字分节", f"{x}：四位数不分节"
+            if book.target_locale == "zh-CN":
+                yield i, "数字分节", f"{x}：四位数不分节"
+            elif "，" in x:
+                yield i, "数字分节", f"{x}：千分位用半角逗号"
         hedged = NOT_LIMITING.sub(" ", en)
         for w, says in limiters.items():
             # 大写的 May 是月份
@@ -855,7 +917,7 @@ def alarms(book, unit):
             for x in t.get("banned", []):
                 if x in zh and re.search(rf"\b{re.escape(t['en'])}", en, re.I):
                     yield i, "术语", f"{t['en']} 用了禁用译法“{x}”，应为“{t['zh']}”"
-        for x in book.cfg.get("work_notes", WORK_NOTES):
+        for x in book.work_notes:
             if x in zh:
                 yield i, "工作备注", x
         for x in ("**", "#", "&") + (() if "html" in b else ("<",)):
@@ -909,7 +971,7 @@ def cmd_check(book, a):
         if all(curl.values()):
             show("撇号", snippet=f"外文里的撇号两种写法混用，用“{few}”的较少：{'、'.join(curl[few])}")
         for t in book.terms:
-            if t.get("status") == "已定" and not t.get("source"):
+            if missing_source(t):
                 show("术语出处", term=t["en"], snippet="状态已定但出处为空")
     if n > MAX_ALARMS:
         print(f"只列了前 {MAX_ALARMS} 条，其余用 --unit 分单元看。各项合计：{dict(kinds)}", file=sys.stderr)
@@ -1175,7 +1237,7 @@ def old_names(book):
 
 def cmd_terms(book, a):
     if a.pending:
-        rows = [f"{t['en']} → {t['zh']}（{t['status']}）{t.get('source') or ''}" for t in book.pending()] if not a.unit else []
+        rows = [f"{t['en']} → {t['zh']}（{'缺出处' if missing_source(t) else t['status']}）{t.get('source') or ''}" for t in book.pending()] if not a.unit else []
         for u in book.pick(a.unit):
             # 不给单元号时，术语表的条目上面已经列过，这里只补候选
             rows += [f"{u} {x}" for x in book.unsettled(u) if a.unit or x.startswith("候选")]

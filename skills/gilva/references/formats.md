@@ -47,7 +47,7 @@
   reviews/<chapter>.coldread.json      冷读记录
   reviews/<unit>.marks.json            冷读标记的回查结论
   reviews/final.spotcheck.<n>.json     第 n 次统稿改动抽查
-  reviews/terms.<n>.json               第 n 组译名查证：每条 en、zh（定下的译名）、verdict（维持、改名、不收、交用户定）、gloss（首现括注，不括注的写“不要”）、source、reason
+  reviews/terms.<n>.json               第 n 组译名查证：每条 en、domain（所属领域）、zh（定下的译名）、verdict（维持、改名、不收、交用户定）、gloss（首现括注，不括注的写“不要”）、source、reason
   reviews/final.consistency.<n>.json   第 n 份全书一致性，写法同审校记录，意见编号用 N
   reviews/final.readthrough.<n>.json   第 n 份全书连读，写法同冷读记录，标记编号写成 `<块编号>-T<n>-<序号>`；回查结论直接写在这个文件里，不写进 marks.json
   work/                                导出的稿子和提示词，随时可重新生成
@@ -80,8 +80,10 @@
 结构对照表：
 
 ```json
-{"chapters": [{"chapter": "ch03", "sections": [{"section": "3.2", "first": "ch03-b0010", "last": "ch03-b0041", "unit": "ch03-r1"}]}]}
+{"target_locale": "zh-TW", "chapters": [{"chapter": "ch03", "sections": [{"section": "3.2", "first": "ch03-b0010", "last": "ch03-b0041", "unit": "ch03-r1"}]}]}
 ```
+
+新书必填顶层 `target_locale`，取 `zh-CN`（大陆简体）或 `zh-TW`（台湾繁体）。仅旧项目缺省时按 `zh-CN` 读，不回写。示例中的中文仅示意格式。译文、括注等面向读者的内容按目标地区写，字段、状态、文件名和脚本读取的标题保持不变。
 
 走精简流程的（`setup.md`），在最外层加 `"process": "精简"`；不写就是完整流程。章的顺序就是全书阅读顺序。原注也要列成 section，分给单元，否则会被报为未分配。
 
@@ -103,7 +105,7 @@
 {"en": "…", "zh": "…", "domain": "统计学", "banned": ["旧译法或禁用译法"], "context_rule": "本学科语境用此译法；日常义按字面译", "core": true, "status": "已定", "source": "实际查到的网址或资料名", "first_occurrence": "ch03-b0012", "gloss_at_first": "（原文）"}
 ```
 
-`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑；后两种送审前要定稿。单元的术语候选用同样的格式，统筹判定不进术语表的，`status` 改成“不收”，加 `reason`。`gloss_at_first` 是首次出现处要加的括注，术语定稿时照守则的括注标准填；要连说明一起给的，写成“（译者注：原文，说明）”。不括注的写“不要”；空着或不写都算还没定，`terms --gloss` 会列出来。
+`domain` 写词所属的领域，与守则“定位”一节的写法一致；同一个词在几个领域译法不同的，各写一条，用 `context_rule` 区分，也不要把一条的译名列进另一条的 `banned`。`status` 取值：已定、待定、存疑；后两种送审前要定稿。单元的术语候选用同样的格式，统筹判定不进术语表的，`status` 改成“不收”，加 `reason`。`gloss_at_first` 是首次出现处要加的括注，术语定稿时照守则的括注标准填；要连说明一起给的，按地区写成“（译者注：原文，说明）”或「（譯者註：原文，說明）」。不括注的写“不要”；空着或不写都算还没定，`terms --gloss` 会列出来。
 
 审校记录（每块一条）：
 

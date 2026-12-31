@@ -147,7 +147,14 @@ def main():
         tmp.mkdir(parents=True, exist_ok=True)
         for k, v in {**fill, "临时目录": tmp}.items():
             text = text.replace(f"<{k}>", str(v))
-        print(save(f"prompts/{name}.md", text + "\n"))
+        region = f"目标读者：{bk.locale_name}（{bk.target_locale}）。"
+        if a.card in ("E.7", "E.11"):
+            region += "按当地阅读习惯判断措辞和句式是否自然。"
+        else:
+            region += f"先读地区体例：{SKILL / 'references' / bk.style_file}。本书守则有明确例外时从其规定。"
+            if bk.target_locale == "zh-TW":
+                region += "直接用臺灣繁體中文撰寫譯文，核對臺灣用語和譯名。保留工作記錄規定的欄位與狀態值。"
+        print(save(f"prompts/{name}.md", region + "\n\n" + text + "\n"))
 
     def next_n(record, card):
         """下一个编号。已写的记录和已生成的提示词都算占用，几份提示词可以先后生成、一起派，不会写进同一个文件。"""
@@ -277,7 +284,7 @@ def main():
             finish(name, template(src, "E.10") + "\n\n" + template(src, "共用"), {
                 **fill, "全书中文稿": save("final.all.zh.md", quiet(B.cmd_export, bk, unit=list(bk.units), as_="zh")),
                 "翻译原则": SKILL / "references/principles.md", "审校规则": SKILL / "references/review-rules.md",
-                "体例默认值": SKILL / "references/style-defaults.md", "格式文件": SKILL / "references/formats.md",
+                "体例默认值": SKILL / "references" / bk.style_file, "格式文件": SKILL / "references/formats.md",
                 "守则": bk.root / "本书守则.md", "术语表": bk.root / "glossary.json", "书目录": bk.root,
                 "补充材料": "\n".join(f"- 另外读：{Path(x).resolve()}" for x in a.extra)})
             return
