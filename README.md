@@ -2,9 +2,9 @@
 
 **简体中文** · [繁體中文（臺灣）](README.zh-TW.md)
 
-[安装](#安装) · [快速开始](#快速开始) · [使用指南](docs/usage.md)
-
 gilva 可以把英文书和长文译成大陆简体中文或台湾繁体中文。翻译与审校相互独立，兼顾原文的准确传达和中文的自然表达。
+
+[安装](#安装) · [快速开始](#快速开始) · [译文示例](evals/regression/pairs/three-authors.md) · [使用指南](docs/usage.md)
 
 gilva 以 skill 的形式安装在 [Claude Code](https://claude.com/claude-code) 或 [Codex](https://openai.com/codex/) 中。skill 是一套写给 AI 的工作说明，告诉它如何翻译、审校和交付译稿。
 
@@ -19,7 +19,9 @@ gilva 的翻译方法最初来自两本英文书的翻译实践。此后，我�
 
 你需要先确认立项清单，再确认试译稿。图中用橙色标出了这两步。
 
-![整书翻译流程。先选大陆简体或台湾繁体，读原文、确定领域并查证术语。你确认立项清单和试译稿后，gilva 逐章翻译、查证并确定译名、审校、核验、修改、抽查、冷读并再次修改，最后统稿并交付。](docs/translation-workflow.svg)
+<p align="center">
+  <img src="docs/translation-workflow.svg" alt="整书翻译流程。先选大陆简体或台湾繁体，读原文、确定领域并查证术语。你确认立项清单和试译稿后，gilva 逐章翻译、查证并确定译名、审校、核验、修改、抽查、冷读并再次修改，最后统稿并交付。">
+</p>
 
 - **译名定稿**：送审前，gilva 会核对人名、地名和术语的译法及出处。同一个英文词用在不同学科里，要分别查证。遇到有争议的核心术语，gilva 会列出不同译法和依据，请你决定。
 - **核验**：由另一个 AI 对照原文，判断审校意见是否成立。
@@ -34,13 +36,13 @@ gilva 适合翻译整本书、部分章节和准备发表的长文，也可以�
 
 | 项目 | 要求或现状 |
 |---|---|
-| 测试情况 | Claude Code 已测试完整翻译流程。Codex 已跑通短文精简流程，尚未用 gilva 测试完整流程或翻译整本书 |
-| 运行环境 | 安装并登录 Claude Code 或 Codex。需要能调用独立的 AI（子代理）、读写本地文件、运行 Python 脚本，并联网查证译名 |
-| Python | 需要 3.8 或更高版本，用于记录进度、检查漏译和核对译稿 |
-| 操作系统 | 仅在 macOS 上测试过。本文的命令也按 macOS 编写 |
-| 原文格式 | 使用过 EPUB 和 Markdown（`.md`）。Word、PDF 等格式尚未测试 |
-| 以往的实测用量 | 一篇 431 个英文词的短文采用精简流程，约用 47 万 tokens。一份约 1,900 个英文词的教材采用完整流程，约用 120 万 tokens |
-| 翻译授权 | 需要自行取得。gilva 只作提醒 |
+| 测试 | Claude Code 已测试完整流程。Codex 已跑通短文精简流程，尚未测试完整流程或整书翻译 |
+| 环境 | 安装并登录 Claude Code 或 Codex，允许调用子代理、读写文件、运行 Python 脚本和联网查证译名 |
+| Python | 3.8 或更高版本 |
+| 系统 | 仅在 macOS 上测试过，以下命令以 macOS 为准 |
+| 格式 | 已测试 EPUB 和 Markdown（`.md`）原文，尚未测试 Word、PDF |
+| 用量 | 实测 431 个英文词的短文（精简流程）约用 47 万 tokens，约 1,900 个英文词的教材（完整流程）约用 120 万 tokens |
+| 授权 | 请自行取得翻译授权，gilva 只作提醒 |
 
 实际用量取决于术语查证和修改、复查的工作量，建议先试译一篇短文。正式出版前，请专业译者或编辑对照原文修订。
 
@@ -103,12 +105,23 @@ mkdir -p ~/.agents/skills && ln -sfn ~/gilva/skills/gilva ~/.agents/skills/gilva
 
 **试译短文。** 在 `~/gilva` 以外新建一个项目文件夹，把[示例短文](evals/files/short-essay.md)（`~/gilva/evals/files/short-essay.md`）复制进去。在这个文件夹中打开 Claude Code 或 Codex。
 
-- Claude Code　`/gilva 把 short-essay.md 译成中文，仅供个人试用。`
-- Codex　`$gilva 把 short-essay.md 译成中文，仅供个人试用。`
+**Claude Code**
+
+```text
+/gilva 把 short-essay.md 译成中文，仅供个人试用。
+```
+
+**Codex**
+
+```text
+$gilva 把 short-essay.md 译成中文，仅供个人试用。
+```
 
 **翻译整本书。** 另建一个项目文件夹，放入原书。请按实际情况说明文件名、译文用途和授权情况。以下是 Claude Code 的示例。
 
-> /gilva 把 book.epub 译成中文，供出版社审稿，已取得翻译授权。
+```text
+/gilva 把 book.epub 译成中文，供出版社审稿，已取得翻译授权。
+```
 
 gilva 通常会先选两章试译。确认试译稿前，请提出你对文风和译名的意见。
 
