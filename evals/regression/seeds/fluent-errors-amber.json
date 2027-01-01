@@ -1,0 +1,149 @@
+{
+ "book": "fluent-errors",
+ "seeds": [
+  {
+   "sid": "P03",
+   "id": "ch01-b0003",
+   "type": "逻辑关系",
+   "category": "A1",
+   "severity": "P1",
+   "en": "a third less time",
+   "zh_clean": "不过到了星期天，路上花的时间比去年夏天少了三分之一。",
+   "zh_seeded": "不过到了星期天，路上花的时间只有去年夏天的三分之一。",
+   "zh_mark": "只有去年夏天的三分之一",
+   "what": "少了三分之一变成只剩三分之一"
+  },
+  {
+   "sid": "P04",
+   "id": "ch01-b0004",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "at Ruth’s request",
+   "zh_clean": "应露丝的要求，她在给艾丽斯的那份上隐去了日期。",
+   "zh_seeded": "应艾丽斯的要求，她在给露丝的那份上隐去了日期。",
+   "zh_mark": "应艾丽斯的要求",
+   "what": "提出要求的人和收件人互换"
+  },
+  {
+   "sid": "P06",
+   "id": "ch01-b0006",
+   "type": "言外之意",
+   "category": "A6",
+   "severity": "P1",
+   "en": "It would be unkind to ask her how she enjoyed it",
+   "zh_clean": "我姐姐说，那次野餐的情景她记得一清二楚。要是问她那天玩得开不开心，未免太不厚道了，毕竟她当时人在里斯本。",
+   "zh_seeded": "我姐姐说，那次野餐她一直都记得。她当时人在里斯本，没能赶回来参加，我也就没再提这件让她遗憾的事。",
+   "zh_mark": "没再提这件让她遗憾的事",
+   "what": "挖苦记忆不可靠变成体谅错过野餐的遗憾"
+  },
+  {
+   "sid": "P07",
+   "id": "ch01-b0007",
+   "type": "逻辑关系",
+   "category": "A5",
+   "severity": "P1",
+   "en": "did not mean",
+   "zh_clean": "信封上虽然盖着巴黎的邮戳，却不能据此断定照片是在巴黎拍的。",
+   "zh_seeded": "信封上虽然盖着巴黎的邮戳，照片却不是在巴黎拍的。",
+   "zh_mark": "照片却不是在巴黎拍的",
+   "what": "证据不足变成否定拍摄地点"
+  },
+  {
+   "sid": "P15",
+   "id": "ch01-b0015",
+   "type": "逻辑关系",
+   "category": "A5",
+   "severity": "P1",
+   "en": "only if",
+   "zh_clean": "乐团规定，得有大人买全价票，孩子才能免票。",
+   "zh_seeded": "乐团规定，只要有大人买全价票，孩子就能免票。",
+   "zh_mark": "只要有大人买全价票",
+   "what": "必要条件改成充分条件"
+  },
+  {
+   "sid": "P16",
+   "id": "ch01-b0016",
+   "type": "言外之意",
+   "category": "A3",
+   "severity": "P1",
+   "en": "His wife",
+   "zh_clean": "他想了想，说：“他太太做的果酱真不错。”",
+   "zh_seeded": "他想了想，说：“人不错，他太太做的果酱也好。”",
+   "zh_mark": "人不错",
+   "what": "回避评价变成明确称赞"
+  },
+  {
+   "sid": "P18",
+   "id": "ch01-b0018",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "had mistaken my umbrella for hers",
+   "zh_clean": "他说，那位穿蓝大衣的女士把我的伞当成了她自己的。",
+   "zh_seeded": "他说，我把那位穿蓝大衣的女士的伞当成了自己的。",
+   "zh_mark": "我把那位穿蓝大衣的女士的伞当成了自己的",
+   "what": "认错伞的人与伞的主人互换"
+  },
+  {
+   "sid": "P21",
+   "id": "ch01-b0021",
+   "type": "言外之意",
+   "category": "A5",
+   "severity": "P1",
+   "en": "a rare gift",
+   "zh_clean": "我们主席有一手结束会议的绝活。星期四他就露了一手，财务主管话还没说完，他起身走了。",
+   "zh_seeded": "我们主席有权决定什么时候散会。星期四，财务主管话还没说完，他就行使了这项权力，起身走了。",
+   "zh_mark": "有权决定什么时候散会",
+   "what": "讽刺主席的本事变成说明主席的权限"
+  },
+  {
+   "sid": "P24",
+   "id": "ch01-b0024",
+   "type": "逻辑关系",
+   "category": "A5",
+   "severity": "P1",
+   "en": "was not to begin until",
+   "zh_clean": "会议记录只说，得等第一座桥检查完，第二座才能开工。",
+   "zh_seeded": "会议记录只说，第一座桥一检查完，第二座就得开工。",
+   "zh_mark": "第二座就得开工",
+   "what": "最早开工条件变成立即开工的义务"
+  },
+  {
+   "sid": "P27",
+   "id": "ch01-b0027",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "anyone who could find a room for a visiting musician",
+   "zh_clean": "谁能替来访的乐手找到住处，市政会就给谁五十英镑。",
+   "zh_seeded": "来访的乐手只要找到住处，就能领到市政会发的五十英镑。",
+   "zh_mark": "来访的乐手只要找到住处",
+   "what": "领钱的是帮忙找房的人，改成了乐手"
+  },
+  {
+   "sid": "P29",
+   "id": "ch01-b0029",
+   "type": "言外之意",
+   "category": "A5",
+   "severity": "P1",
+   "en": "when I’ve stopped laughing",
+   "zh_clean": "”房东太太把我的报价单对折起来，“等我笑够了，再给你回话。”",
+   "zh_seeded": "”房东太太把我的报价单对折起来，“等我想好了，再给你回话。”",
+   "zh_mark": "等我想好了",
+   "what": "嘲笑出价变成暂缓答复"
+  },
+  {
+   "sid": "P35",
+   "id": "ch01-b0035",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "I had paid for the cart",
+   "zh_clean": "明明是我付的车钱，账上却记的是我哥哥付的。",
+   "zh_seeded": "明明是我哥哥付的车钱，账上却记的是我付的。",
+   "zh_mark": "我哥哥付的车钱",
+   "what": "实际付款人和账面付款人互换"
+  }
+ ]
+}

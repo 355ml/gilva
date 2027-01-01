@@ -10,6 +10,7 @@
 |---|---|
 | `books/three-authors/` | 主样本书：法拉第《蜡烛的化学史》、密尔《论自由》、杰罗姆《三人同舟》各一段，都是公有领域文本，55 块、约 5,300 词，一个单元。出处见书目录的 `SOURCES.md`。译文是走精简流程得到的干净稿，目录里留着当时的审校、冷读和修订记录 |
 | `books/three-pieces/` | 旧样本书：三篇自拟的英文短文，37 块、2243 词。太容易，只留着防退步 |
+| `books/fluent-errors/` | 36 段独立的英文短文和原译，专测中文通顺但意思变了的错误。见[分组跑法](#通顺的错译) |
 | `seeds/<书名>.json` | 植入清单，也就是答案。three-authors 16 处、十种类型；three-pieces 23 处、九种类型。字段说明见 `seed.py` 开头 |
 | `known/<书名>.json` | 干净译文里本来就有、经判定成立的问题。审校报到这些地方不算误报 |
 | `pairs/three-authors.md` | 主样本书的原文译文对照稿，给人核对用。改了干净译文要重新导出 |
@@ -44,6 +45,30 @@ python3 evals/regression/measure.py evals/regression/books/three-authors evals/r
 一次完整的测试要派 12 个子代理（3 次，每次 4 个），在 three-authors 上每个约 11 万到 15 万 token。只改了审校规则或审校提示词的，可以不跑冷读，每次 3 个。
 
 审校记录里引文找不到的，照 `unit-cycle.md` 退回原子代理补正后再送核验。
+
+### 通顺的错译
+
+`fluent-errors` 用同一份原译生成两份试卷。每份改动 12 段，人物关系、逻辑关系和言外之意各 4 段。两份改动的位置互不重叠，另有 12 段始终保留原译。不要把两份清单合在一起。
+
+在仓库根目录运行以下命令生成一轮试卷。两份试卷分别交给独立会话，按上面的步骤审校。不要让同一位审校者看到同一段的两种译法。
+
+```bash
+r=evals/regression
+work=$(mktemp -d)
+for form in amber cedar; do
+  python3 "$r/seed.py" "$r/books/fluent-errors" "$r/seeds/fluent-errors-$form.json" "$work/$form"
+done
+```
+
+审校结束后，每份试卷用各自的清单计分。正式比较时每轮都生成新副本，重复三轮。
+
+```bash
+for form in amber cedar; do
+  python3 "$r/measure.py" "$r/books/fluent-errors" "$r/seeds/fluent-errors-$form.json" "$work/$form" --known "$r/known/fluent-errors.json" --out "$work/$form.json"
+done
+```
+
+每轮合计 24 处。脚本按引文重叠计分，汇总前要核对意见有没有指出清单里写的错误。例如审校引用整段却只指出月份写法，就不能算查出了同段里颠倒的人物关系。
 
 ## 怎么读结果
 
@@ -204,4 +229,4 @@ python3 evals/regression/measure.py evals/regression/books/three-authors evals/r
 2. **用另一家模型找漏。** 让另一家的模型对干净译文做一次 A 审校，它报出而本机三次都没报的问题，由人判定后记进 `known/`，并标明“同模型审校未报”。这类条目攒到十几处，就能量“换模型审校”有没有用。
 3. **量译文质量的改动不用这份样本**，用成对比较，办法另记。
 
-在那之前，这两份样本都用来防退步：改了规则或提示词之后，检出率掉下来、误报冒出来，就说明改坏了。
+在那之前，这些样本都用来防退步：改了规则或提示词之后，检出率掉下来、误报冒出来，就说明改坏了。

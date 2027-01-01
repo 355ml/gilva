@@ -955,6 +955,42 @@ class Regression(Base):
         self.out = self.d.parent / "副本"
         return self.tool("seed.py", self.d, self.d / "seeds.json", self.out)
 
+    def test_fluent_errors(self):
+        root = HERE / "regression"
+        book = root / "books/fluent-errors"
+        known = root / "known/fluent-errors.json"
+        def blocks(path):
+            data = json.loads((path / "translations/ch01-r1.json").read_text(encoding="utf-8"))
+            return {b["id"]: b["zh"] for b in data["blocks"]}
+
+        clean = blocks(book)
+        self.assertEqual(len(clean), 36)
+        changed = set()
+        for name in ("amber", "cedar"):
+            seeds = root / "seeds" / f"fluent-errors-{name}.json"
+            copy = self.d.parent / name
+            r = self.tool("seed.py", book, seeds, copy)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            text = blocks(copy)
+            self.assertEqual(text.keys(), clean.keys())
+            ids = {i for i in clean if text[i] != clean[i]}
+            self.assertEqual(len(ids), 12)
+            self.assertFalse(changed & ids)
+            changed.update(ids)
+            # 同一段里的“二位”是原译已有的问题，不能算查出了逐客语气的变化。
+            self.write(copy / "reviews/ch01-r1.A.json", [
+                dict(id="ch01-b0010", result="有问题", findings=[
+                    dict(fid="ch01-b0010-A-1", category="A3", severity="P2",
+                         en_quote="our table", zh_quote="二位", problem="人数未说明", direction="删去人数")])])
+            r = self.tool("measure.py", book, seeds, copy, "--known", known, "--out", self.d / "result.json")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            result = self.read("result.json")["runs"][0]
+            rec = result["检出率"]
+            self.assertEqual({k: v["n"] for k, v in rec["按类型"].items()},
+                             {"人物关系": 4, "逻辑关系": 4, "言外之意": 4})
+            self.assertEqual(rec["全部"]["hit"], 0)
+            self.assertEqual(result["误报"]["已知真问题"], 1)
+
     def test_seed_copy_hides_answers(self):
         t = self.read("translations/ch01-r1.json")
         t["blocks"][1]["note"] = "译者备注"

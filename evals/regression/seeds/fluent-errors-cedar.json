@@ -1,0 +1,149 @@
+{
+ "book": "fluent-errors",
+ "seeds": [
+  {
+   "sid": "P02",
+   "id": "ch01-b0002",
+   "type": "逻辑关系",
+   "category": "A1",
+   "severity": "P1",
+   "en": "Not all of them",
+   "zh_clean": "其中有些人事先并不知道面试要录像。",
+   "zh_seeded": "六个人事先都不知道面试要录像。",
+   "zh_mark": "六个人事先都不知道",
+   "what": "并非所有人都知情变成全都不知情"
+  },
+  {
+   "sid": "P05",
+   "id": "ch01-b0005",
+   "type": "言外之意",
+   "category": "A6",
+   "severity": "P1",
+   "en": "receiving their undivided attention",
+   "zh_clean": "他们回信向我保证，头一份从去年十一月起就一直锁在柜子里，备受他们的悉心关照。",
+   "zh_seeded": "他们回信向我保证，头一份从去年十一月起就一直锁在柜子里，由他们妥善保管。",
+   "zh_mark": "妥善保管",
+   "what": "讥讽搁置不理变成妥善保管"
+  },
+  {
+   "sid": "P08",
+   "id": "ch01-b0008",
+   "type": "逻辑关系",
+   "category": "A5",
+   "severity": "P1",
+   "en": "I doubt we would have caught it",
+   "zh_clean": "要是司机按原计划停车加油，我们恐怕就赶不上了。",
+   "zh_seeded": "就算司机按原计划停车加油，我们大概也赶得上。",
+   "zh_mark": "我们大概也赶得上",
+   "what": "对能否赶上火车的判断相反"
+  },
+  {
+   "sid": "P10",
+   "id": "ch01-b0010",
+   "type": "言外之意",
+   "category": "A6",
+   "severity": "P1",
+   "en": "no wish to hurry",
+   "zh_clean": "“我可没想催二位。”",
+   "zh_seeded": "“二位也该走了。”",
+   "zh_mark": "也该走了",
+   "what": "嘴上否认催促变成直接逐客"
+  },
+  {
+   "sid": "P20",
+   "id": "ch01-b0020",
+   "type": "言外之意",
+   "category": "A6",
+   "severity": "P1",
+   "en": "we could always swim to France",
+   "zh_clean": "”梅那口气，就好像我提议游到法国去，她也会说是可以。",
+   "zh_seeded": "”梅那口气，就好像哪怕我提议游到法国去，她也愿意陪我试试。",
+   "zh_mark": "她也愿意陪我试试",
+   "what": "认为建议不切实际变成愿意尝试"
+  },
+  {
+   "sid": "P22",
+   "id": "ch01-b0022",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "the widow had released her",
+   "zh_clean": "我问能不能刊登，她说自己答应过死者的遗孀，绝不发表，不过遗孀已经同意她不必再守这个承诺了。",
+   "zh_seeded": "我问能不能刊登，她说死者的遗孀答应过她，绝不发表，不过她已经同意遗孀不必再守这个承诺了。",
+   "zh_mark": "死者的遗孀答应过她",
+   "what": "许诺的人从编辑变为遗孀"
+  },
+  {
+   "sid": "P23",
+   "id": "ch01-b0023",
+   "type": "逻辑关系",
+   "category": "A1",
+   "severity": "P1",
+   "en": "a good hour before",
+   "zh_clean": "那天，最后一只箱子卸下船后，又过了足足一个钟头，海关的人才到。",
+   "zh_seeded": "那天，海关的人到了以后，又过了足足一个钟头，最后一只箱子才卸下船。",
+   "zh_mark": "海关的人到了以后",
+   "what": "卸货和海关到场的先后顺序颠倒"
+  },
+  {
+   "sid": "P25",
+   "id": "ch01-b0025",
+   "type": "言外之意",
+   "category": "A5",
+   "severity": "P1",
+   "en": "the author would have to pay for it",
+   "zh_clean": "我渐渐明白了，这句行话翻过来就是，出书的钱得由作者自己掏。",
+   "zh_seeded": "我渐渐明白了，在这一行，作者要为这样的尝试付出代价。",
+   "zh_mark": "付出代价",
+   "what": "自费出版变成泛指承担后果"
+  },
+  {
+   "sid": "P31",
+   "id": "ch01-b0031",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "The dealer had been waiting for her",
+   "zh_clean": "琴商一直在等她出价",
+   "zh_seeded": "她一直在等琴商出价",
+   "zh_mark": "她一直在等琴商出价",
+   "what": "等对方出价的人从琴商变成了妮娜"
+  },
+  {
+   "sid": "P33",
+   "id": "ch01-b0033",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "My aunt had picked it out",
+   "zh_clean": "我姨妈在一家酒店工作，这钟是她代表酒店员工给那对新人挑的。",
+   "zh_seeded": "我姨妈在一家酒店工作，这钟是酒店的同事们替她给那对新人挑的。",
+   "zh_mark": "酒店的同事们替她",
+   "what": "实际挑钟者从姨妈变成同事"
+  },
+  {
+   "sid": "P34",
+   "id": "ch01-b0034",
+   "type": "人物关系",
+   "category": "A2",
+   "severity": "P1",
+   "en": "cost the stationmaster his job",
+   "zh_clean": "在站台上，我听见汤姆又说了一遍那句让站长丢了饭碗的警告。",
+   "zh_seeded": "在站台上，我听见汤姆又说了一遍那句让自己丢了饭碗的警告。",
+   "zh_mark": "让自己丢了饭碗",
+   "what": "把丢工作的人改为汤姆"
+  },
+  {
+   "sid": "P36",
+   "id": "ch01-b0036",
+   "type": "逻辑关系",
+   "category": "A1",
+   "severity": "P1",
+   "en": "Of the families who had returned by then",
+   "zh_clean": "那时已经搬回来的那些人家，住在自家老房子里的还不到一半。",
+   "zh_seeded": "原先住在山谷里的那些人家，搬回自家老房子的还不到一半。",
+   "zh_mark": "原先住在山谷里的那些人家",
+   "what": "分母从已返回的家庭扩大到全部原住户"
+  }
+ ]
+}
